@@ -1,0 +1,350 @@
+import * as Drive from './drive'
+import { AUDIO_EXT, CONTAINER_EXT, IMAGE_EXT, extOf, baseOf } from './drive'
+import * as Local from './localfs'
+import { BlobSource, RangeSource, mp4Info, type ByteSource, type MediaInfo, type Tags } from './mp4'
+import { id3Info } from './id3'
+import { naturalCompare, isDiscName, stripDisc, chapterName, cleanChapterTitle } from './names'
+import { library } from './library'
+import { putCover, loadCover } from './db'
+import { dominantColor } from './colors'
+import { google } from './google'
+import { newBook, type Book, type LibraryFolder, type Track } from './model'
+import { Observable } from './signal'
+
+// Finds the books in a folder (the same rules as the phones): a folder of audio files is one book; a
+// folder of M4Bs (or the top level) has one book per file; CD1/CD2/CD3 folders become one book.
+
+interface Node {
+  name: string
+  isDir: boolean
+  /** Drive file id, or the path within the picked folder. */
+  id: string
+  /** Where the player finds it. */
+  ref: string
+  file?: File
+  handle?: FileSystemHandle
+}
+
+interface Found {
+  key: string
+  files: Node[]
+  fallbackTitle: string
+  cover: Node | null
+  pdf: Node | null
+  parts: number[]
+}
+
+const isAudio = (n: Node) => !n.isDir && AUDIO_EXT.has(extOf(n.name))
+const isImage = (n: Node) => !n.isDir && IMAGE_EXT.has(extOf(n.name))
+const isPdf = (n: Node) => !n.isDir && extOf(n.name) === 'pdf'
+const byName = (a: Node, b: Node) => naturalCompare(a.name, b.name)
+
+function pickCover(images: Node[]): Node | null {
+  const preferred = ['cover', 'folder', 'front', 'art', 'poster']
+  const rank = (n: Node) => { const i = preferred.findIndex(p => baseOf(n.name).toLowerCase().includes(p)); return i < 0 ? 99 : i }
+  return images.length ? [...images].sort((a, b) => rank(a) - rank(b))[0] : null
+}
+
+type Lister = (dir: Node) => Promise<Node[]>
+
+async function walk(list: Lister, dir: Node, depth: number, out: Found[], keyOf: (n: Node) => string) {
+  if (depth > 8) return
+  const kids = await list(dir)
+  const audio = kids.filter(isAudio).sort(byName)
+  const images = kids.filter(isImage)
+  const pdfs = kids.filter(isPdf).sort(byName)
+  const dirs = kids.filter(k => k.isDir).sort(byName)
+  const folderCover = pickCover(images)
+
+  if (!audio.length && dirs.length >= 2 && dirs.every(d => isDiscName(d.name))) {
+    const discs = await Promise.all(dirs.map(async d => [d, await list(d)] as const))
+    if (discs.every(([, k]) => !k.some(x => x.isDir) && k.some(isAudio))) {
+      const parts = discs.map(([, k]) => k.filter(isAudio).sort(byName))
+      const discCover = discs.map(([, k]) => pickCover(k.filter(isImage))).find(Boolean) ?? null
+      out.push({ key: keyOf(dir), files: parts.flat(), fallbackTitle: dir.name, cover: folderCover ?? discCover, pdf: pdfs[0] ?? null, parts: parts.map(p => p.length) })
+      return
+    }
+  }
+  if (audio.length) {
+    const allContainers = audio.every(a => CONTAINER_EXT.has(extOf(a.name)))
+    const loose = (depth === 0 && (dirs.length > 0 || allContainers)) || (allContainers && audio.length > 1)
+    if (loose) {
+      for (const f of audio) {
+        const base = baseOf(f.name).toLowerCase()
+        const cover = images.find(i => baseOf(i.name).toLowerCase() === base) ?? (audio.length === 1 ? folderCover : null)
+        const pdf = pdfs.find(p => baseOf(p.name).toLowerCase() === base) ?? (audio.length === 1 ? pdfs[0] ?? null : null)
+        out.push({ key: keyOf(f), files: [f], fallbackTitle: baseOf(f.name), cover, pdf, parts: [] })
+      }
+    } else {
+      out.push({ key: keyOf(dir), files: audio, fallbackTitle: dir.name, cover: folderCover, pdf: pdfs[0] ?? null, parts: [] })
+    }
+  }
+  for (const d of dirs) await walk(list, d, depth + 1, out, keyOf)
+}
+
+// Reading a book's files
+
+async function sourceOf(n: Node): Promise<ByteSource | null> {
+  if (n.file) return new BlobSource(n.file)
+  if (n.handle) return new BlobSource(await (n.handle as FileSystemFileHandle).getFile())
+  if (n.ref.startsWith('drive:')) {
+    const t = await google.accessToken()
+    if (!t) return null
+    return RangeSource.open(Drive.mediaURL(n.id), { Authorization: `Bearer ${t}` })
+  }
+  return null
+}
+
+async function infoOf(n: Node): Promise<MediaInfo> {
+  const empty: MediaInfo = { chapters: [], durationMs: 0, tags: {} }
+  const src = await sourceOf(n)
+  if (!src) return empty
+  const ext = extOf(n.name)
+  try {
+    if (CONTAINER_EXT.has(ext)) return await mp4Info(src)
+    if (ext === 'mp3') return await id3Info(src)
+  } catch { /* unreadable index: fall back to the browser */ }
+  return empty
+}
+
+/** The browser's own idea of a file's length (for formats Ember doesn't read itself). */
+export function probeDuration(url: string): Promise<number> {
+  return new Promise(resolve => {
+    const a = new Audio()
+    a.preload = 'metadata'
+    const done = (v: number) => { a.removeAttribute('src'); a.load(); resolve(v) }
+    a.onloadedmetadata = () => done(isFinite(a.duration) ? Math.round(a.duration * 1000) : 0)
+    a.onerror = () => done(0)
+    setTimeout(() => done(0), 20_000)
+    a.src = url
+  })
+}
+
+async function playableURL(n: Node): Promise<string | null> {
+  if (n.file) return URL.createObjectURL(n.file)
+  if (n.handle) return URL.createObjectURL(await (n.handle as FileSystemFileHandle).getFile())
+  return Drive.fileKey(n.ref)
+}
+
+interface Scanned {
+  title: string; author: string; narrator: string; desc: string; series: string; seriesIndex: number | null
+  durationMs: number; tracks: { ref: string; title: string; durationMs: number }[]
+  chapters: { title: string; startMs: number; endMs: number }[]; cover: Blob | null
+}
+
+async function read(f: Found): Promise<Scanned> {
+  let tags: Tags = {}
+  const tracks: { ref: string; title: string; durationMs: number }[] = []
+  const chapters: { title: string; startMs: number; endMs: number }[] = []
+  let offset = 0
+  for (let i = 0; i < f.files.length; i++) {
+    const n = f.files[i]
+    const info = await infoOf(n)
+    let duration = info.durationMs
+    if (duration <= 0) {
+      const u = await playableURL(n)
+      if (u) {
+        duration = await probeDuration(u)
+        if (u.startsWith('blob:')) URL.revokeObjectURL(u)
+      }
+    }
+    if (i === 0) tags = info.tags
+    const fileTitle = baseOf(n.name)
+    const trackTitle = info.tags.title
+    tracks.push({ ref: n.ref, title: trackTitle || fileTitle, durationMs: duration })
+    if (f.files.length === 1) {
+      const found = info.chapters
+      if (!found.length) chapters.push({ title: tags.album || tags.title || f.fallbackTitle, startMs: 0, endMs: duration })
+      else found.forEach((c, ci) => {
+        const end = ci + 1 < found.length ? found[ci + 1].startMs : duration
+        chapters.push({ title: c.title || `Chapter ${ci + 1}`, startMs: c.startMs, endMs: Math.max(end, c.startMs) })
+      })
+    } else {
+      chapters.push({ title: cleanChapterTitle(trackTitle, fileTitle), startMs: offset, endMs: offset + duration })
+    }
+    offset += duration
+  }
+  let title = f.fallbackTitle
+  const album = (tags.album || (f.files.length === 1 ? tags.title : '') || '').trim()
+  if (album) title = f.parts.length ? stripDisc(album) : album
+  if (f.parts.length) renumber(chapters, tracks, title)
+  let cover = tags.cover ?? null
+  if (!cover && f.cover) {
+    try {
+      if (f.cover.file) cover = f.cover.file
+      else if (f.cover.handle) cover = await (f.cover.handle as FileSystemFileHandle).getFile()
+      else if (f.cover.ref.startsWith('drive:')) cover = await Drive.download(f.cover.id)
+    } catch { /* no cover */ }
+  }
+  return {
+    title,
+    author: (tags.albumArtist || tags.artist || '').trim(),
+    narrator: (tags.composer || '').trim(),
+    desc: (tags.desc || tags.comment || '').trim(),
+    series: (tags.series || '').trim(),
+    seriesIndex: tags.seriesIndex ?? null,
+    durationMs: offset,
+    tracks: tracks.map(t => ({ ...t, title: chapterName(t.title, title, 0) })),
+    chapters: chapters.map((c, i) => ({ ...c, title: chapterName(c.title, title, i) })),
+    cover,
+  }
+}
+
+/** Disc 2's "Track 01" would read "Chapter 1" again: number straight through when numbers restart. */
+function renumber(chapters: { title: string }[], tracks: { title: string }[], bookTitle: string) {
+  const numbers = (titles: string[]) => titles.map((t, i) => {
+    const m = /^(Chapter|Part) (\d+)$/.exec(chapterName(t, bookTitle, i))
+    return m ? ([m[1], parseInt(m[2], 10)] as const) : null
+  })
+  const nums = numbers(chapters.map(c => c.title))
+  const seq = nums.filter(Boolean).map(n => n![1])
+  if (seq.every((v, i) => i === 0 || v > seq[i - 1])) return
+  chapters.forEach((c, i) => { const n = nums[i]; if (n) c.title = `${n[0]} ${i + 1}` })
+  const tn = numbers(tracks.map(t => t.title))
+  tracks.forEach((t, i) => { const n = tn[i]; if (n) t.title = `${n[0]} ${i + 1}` })
+}
+
+async function hashId(s: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s))
+  return 'b-' + [...new Uint8Array(d)].slice(0, 10).map(x => x.toString(16).padStart(2, '0')).join('')
+}
+
+// Scanning folders
+
+class Scans extends Observable {
+  running: string | null = null
+  status = ''
+  errors: string[] = []
+
+  private set(s: string) { this.status = s; this.changed() }
+
+  async scan(folder: LibraryFolder): Promise<number> {
+    if (this.running || folder.kind === 'added') return 0
+    this.running = folder.id
+    this.errors = []
+    this.set(`Looking through ${folder.name}…`)
+    try {
+      const found: Found[] = []
+      let ok = true
+      if (folder.kind === 'drive') {
+        const list: Lister = async d => (await Drive.list(d.id)).map(f => ({
+          name: f.name, isDir: Drive.isFolder(f), id: f.id, ref: Drive.isFolder(f) ? '' : `drive:${f.id}/${f.name}`,
+        }))
+        await walk(list, { name: folder.name, isDir: true, id: folder.driveId!, ref: '' }, 0, found, n => n.id)
+      } else {
+        const h = await Local.handleOf(folder.id)
+        if (!h || !(await Local.allowed(h))) throw new Error(`Ember needs your OK to read ${folder.name} again.`)
+        const list: Lister = async d => (await Local.listDir(d.handle as FileSystemDirectoryHandle, d.id)).map(e => ({
+          name: e.name, isDir: e.isDir, id: e.path, ref: e.isDir ? '' : `local:${folder.id}/${e.path}`, handle: e.handle,
+        }))
+        await walk(list, { name: folder.name, isDir: true, id: '', ref: '', handle: h }, 0, found, n => n.id || '.')
+      }
+      const keep = new Set<string>()
+      let i = 0
+      for (const f of found) {
+        i++
+        this.set(`Reading ${f.fallbackTitle} (${i} of ${found.length})`)
+        try {
+          keep.add(await this.upsert(folder, f))
+        } catch (e: any) {
+          ok = false
+          this.errors.push(`${f.fallbackTitle}: ${e?.message ?? e}`)
+        }
+      }
+      if (ok) {
+        for (const b of library.books()) if (b.folderId === folder.id && !keep.has(b.id)) await library.deleteBook(b.id)
+      }
+      await library.putFolder({ ...folder, lastScanAt: Date.now() })
+      this.set(found.length ? `Found ${found.length} ${found.length === 1 ? 'book' : 'books'} in ${folder.name}` : `No audiobooks found in ${folder.name}`)
+      return found.length
+    } catch (e: any) {
+      this.errors.push(e?.message ?? String(e))
+      this.set(e?.message ?? String(e))
+      return 0
+    } finally {
+      this.running = null
+      this.changed()
+    }
+  }
+
+  private async upsert(folder: LibraryFolder, f: Found): Promise<string> {
+    const id = await hashId(`${folder.id}|${f.key}`)
+    const existing = library.book(id)
+    const fileCount = f.files.length
+    // A book already read with the same files keeps what it has (rescans are quick).
+    if (existing && library.tracks(id).length === fileCount && library.tracks(id).every((t, i) => t.ref === f.files[i].ref) && existing.durationMs > 0) {
+      return id
+    }
+    const s = await read(f)
+    const b: Book = existing ?? newBook(id, s.title)
+    b.source = folder.kind === 'drive' ? 'drive' : 'local'
+    b.folderId = folder.id
+    b.path = f.key
+    b.durationMs = s.durationMs
+    if (!b.userEdited || !existing) {
+      b.title = s.title
+      b.author = s.author
+      b.narrator = s.narrator
+      if (s.desc) b.desc = s.desc
+      if (s.series) { b.series = s.series; b.seriesIndex = s.seriesIndex }
+    }
+    if (f.pdf) b.pdf = f.pdf.ref.startsWith('drive:') ? `drive:${f.pdf.id}` : `local:${folder.id}/${f.pdf.id}`
+    if (s.cover && (!b.cover || !existing)) {
+      const coverId = `c-${id}`
+      await putCover(coverId, s.cover)
+      b.cover = coverId
+      b.coverColor = await dominantColor(s.cover)
+    }
+    const tracks: Track[] = s.tracks.map((t, idx) => ({ bookId: id, idx, ref: t.ref, title: t.title, durationMs: t.durationMs }))
+    await library.setTracks(id, tracks)
+    if (!b.chaptersEdited) await library.setChapters(id, s.chapters)
+    await library.putBook(b)
+    if (b.cover) await loadCover(b.cover)
+    return id
+  }
+
+  /** Books you drop onto Ember: saved in the browser, read like a folder. */
+  async addFiles(files: File[]): Promise<number> {
+    const audio = files.filter(f => AUDIO_EXT.has(extOf(f.name)))
+    if (!audio.length) return 0
+    this.running = 'files'
+    this.set('Adding your files…')
+    try {
+      let folder = library.folder('added')
+      if (!folder) {
+        folder = { id: 'added', name: 'Added to this browser', kind: 'added' }
+        await library.putFolder(folder)
+      }
+      // Files dropped together from one folder are one book; separate M4Bs are a book each.
+      const groups = new Map<string, File[]>()
+      for (const f of audio) {
+        const rel = (f as any).webkitRelativePath as string | undefined
+        const dir = rel && rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : ''
+        const key = dir || (CONTAINER_EXT.has(extOf(f.name)) ? f.name : '(loose)')
+        groups.set(key, [...(groups.get(key) ?? []), f])
+      }
+      const images = files.filter(f => IMAGE_EXT.has(extOf(f.name)))
+      let n = 0
+      for (const [key, list] of groups) {
+        list.sort((a, b) => naturalCompare(a.name, b.name))
+        const nodes: Node[] = []
+        for (const f of list) {
+          const ref = `file:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${f.name}`
+          await Drive.saveBlob(ref, f)
+          nodes.push({ name: f.name, isDir: false, id: ref, ref, file: f })
+        }
+        const cover = pickCover(images.map(f => ({ name: f.name, isDir: false, id: f.name, ref: '', file: f })))
+        const title = key === '(loose)' ? baseOf(list[0].name) : key.includes('/') ? key.slice(key.lastIndexOf('/') + 1) : baseOf(key)
+        await this.upsert(folder, { key: `${key}|${Date.now()}`, files: nodes, fallbackTitle: title, cover, pdf: null, parts: [] })
+        n++
+      }
+      this.set(`Added ${n} ${n === 1 ? 'book' : 'books'}`)
+      return n
+    } finally {
+      this.running = null
+      this.changed()
+    }
+  }
+}
+
+export const scans = new Scans()

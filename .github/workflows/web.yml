@@ -1,0 +1,91 @@
+name: Web
+
+# Ember for the web (web/ folder).
+#  - web branch: unit tests, a build, checks in a real browser (playing, bookmarks, the log, sync) and
+#    screenshots of the demo library (saved to ci-logs under web-run/<n>).
+#  - Run by hand with "publish": the same, then the site goes live on GitHub Pages.
+# The Google sign-in client id comes from the repository variable EMBER_WEB_CLIENT_ID (it's public by
+# design and locked to the site's address; it's kept out of the code anyway). No secrets are used.
+on:
+  push:
+    branches: [web]
+    paths: ['web/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.EMBER_WEB_CLIENT_ID }}
+          EMBER_WEB_VERSION: web-${{ github.run_number }}
+        run: npm run build
+      - name: Browser checks and screenshots
+        run: |
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          mkdir -p ../web-out
+          node ci/check.mjs http://localhost:4173/ 2>&1 | tee ../web-out/check.txt
+          node ci/shots.mjs http://localhost:4173/ ../web-out 2>&1 | tee ../web-out/shots.txt
+      - name: Save logs and screenshots to ci-logs
+        if: always()
+        working-directory: .
+        run: |
+          git config user.name "Ember CI"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p /tmp/web && cp -r web-out/. /tmp/web/ 2>/dev/null || true
+          cp -r web/dist /tmp/web-dist 2>/dev/null || true
+          git fetch -q origin ci-logs || true
+          git stash -u -q || true
+          git checkout -q -B ci-logs origin/ci-logs
+          git clean -fdq
+          rm -rf web-run && mkdir -p web-run/${{ github.run_number }} && cp -r /tmp/web/. web-run/${{ github.run_number }}/
+          git add web-run
+          git commit -qm "Web run ${{ github.run_number }}" || true
+          git push -q origin ci-logs || (git pull -q --rebase origin ci-logs && git push -q origin ci-logs) || true
+      - name: Pages files
+        if: ${{ inputs.publish }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/web-dist
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
