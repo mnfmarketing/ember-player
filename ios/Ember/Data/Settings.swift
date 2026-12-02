@@ -66,6 +66,20 @@ final class Settings {
     /// Bluetooth outputs (their ids) you've marked as your car.
     var carDevices: [String] { didSet { d.set(carDevices, forKey: "carDevices") } }
 
+    // From the Fold's Ember-28 to 31.
+    /// The player's middle label shows percent complete instead of time left.
+    var showPercent: Bool { didSet { d.set(showPercent, forKey: "showPercent") } }
+    /// When other apps play sound: 0 pause, 1 lower Ember's volume, 2 keep playing together.
+    var otherAudio: Int { didSet { d.set(otherAudio, forKey: "otherAudio"); Player.shared?.activateSession() } }
+    /// A book counts as finished this close to the end (seconds; 0 = only at the very end).
+    var finishWithinSec: Int { didSet { d.set(finishWithinSec, forKey: "finishWithinSec") } }
+    /// Even out loudness between books.
+    var levelLoudness: Bool { didSet { d.set(levelLoudness, forKey: "levelLoudness") } }
+    /// Near the end of a Drive book, download the next in its series.
+    var autoGetNext: Bool { didSet { d.set(autoGetNext, forKey: "autoGetNext") } }
+    /// Books › Authors lists narrators instead.
+    var byNarrator: Bool { didSet { d.set(byNarrator, forKey: "byNarrator") } }
+
     init() {
         let d = UserDefaults.standard
         func int(_ k: String, _ def: Int) -> Int { d.object(forKey: k) == nil ? def : d.integer(forKey: k) }
@@ -77,6 +91,12 @@ final class Settings {
         yearlyGoalBooks = int("yearlyGoalBooks", 24)
         lastBookID = d.string(forKey: "lastBookID")
         bookTimeLeft = bool("bookTimeLeft", false)
+        showPercent = bool("showPercent", false)
+        otherAudio = int("otherAudio", 1)
+        finishWithinSec = int("finishWithinSec", 120)
+        levelLoudness = bool("levelLoudness", false)
+        autoGetNext = bool("autoGetNext", true)
+        byNarrator = bool("byNarrator", false)
         seriesAutoPlay = bool("seriesAutoPlay", true)
         sleepFade = bool("sleepFade", false)
         lastSleepMinutes = int("lastSleepMinutes", 30)

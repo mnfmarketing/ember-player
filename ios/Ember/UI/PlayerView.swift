@@ -13,6 +13,7 @@ struct PlayerView: View {
     @State private var locked = false
     @State private var drag: CGFloat = 0
     @State private var car = false
+    @State private var pdf = false
 
     enum PlayerSheet: Identifiable {
         case chapters, sleep, speed, log, marks, sound, clip
@@ -49,29 +50,19 @@ struct PlayerView: View {
                     .onTapGesture(count: 2) { }
                 Spacer(minLength: 16)
                 titleRow(l, soft: soft)
+                // Listening log, PDF and Car under the title, as on the Fold.
                 HStack(spacing: 8) {
                     Pill(title: "Listening log", icon: "clock.arrow.circlepath") { sheet = .log }
-                    if !l.isEpisode { Pill(title: "Bookmarks", icon: "bookmark") { sheet = .marks } }
-                    Pill(title: "Clip", icon: "scissors") { sheet = .clip }
-                    Spacer()
+                    if let b = app.library.book(l.id), b.pdf != nil { Pill(title: "PDF", icon: "doc.richtext") { pdf = true } }
+                    Pill(title: "Car", icon: "car.fill") { if column { app.carModeOpen = true } else { car = true } }
                 }
                 .padding(.top, 10)
-                scrubber(l, soft: soft).padding(.top, 18)
+                chapterLine(l, soft: soft).padding(.top, 12)
+                scrubber(l, soft: soft).padding(.top, 6)
                 transport.padding(.top, 6)
-                roundButtons(soft: soft).padding(.top, 12)
-                HStack(spacing: 30) {
-                    Spacer()
-                    Button { if column { app.carModeOpen = true } else { car = true } } label: { Image(systemName: "car.fill").font(.title3).frame(width: 44, height: 44) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Car mode")
-                    RoutePicker().frame(width: 44, height: 44)
-                    CastButton().frame(width: 44, height: 44)
-                        .accessibilityLabel(app.cast.deviceName.map { "Casting to \($0)" } ?? "Cast to a Chromecast")
-                    Spacer()
-                }
-                .padding(.top, 6)
+                actionRow(soft: soft).padding(.top, 16)
                 if let name = app.cast.deviceName {
-                    Label("Playing on \(name)", systemImage: "tv").font(.caption.weight(.semibold)).foregroundStyle(soft)
+                    Label("Playing on \(name)", systemImage: "tv").font(.caption.weight(.semibold)).foregroundStyle(soft).padding(.top, 6)
                 }
             }
             .padding(.horizontal, 24)
@@ -91,6 +82,7 @@ struct PlayerView: View {
         }, including: column ? .none : .all)
         .overlay { if locked { PocketLock(locked: $locked) } }
         .fullScreenCover(isPresented: $car) { CarModeView() }
+        .sheet(isPresented: $pdf) { NavigationStack { PDFScreen(bookID: l.id) } }
         .onAppear {
             guard app.testPlayerSheet == "clip" else { return }
             app.testPlayerSheet = nil
@@ -111,37 +103,61 @@ struct PlayerView: View {
     }
 
     private func topBar(_ l: Player.Loaded, soft: Color) -> some View {
-        HStack {
+        HStack(spacing: 10) {
             if !column {
                 Button { dismiss() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 40, height: 40) }
                     .buttonStyle(.glass).buttonBorderShape(.circle)
                     .accessibilityLabel("Close player")
             }
             Spacer()
-            if !l.chapters.isEmpty {
-                Text("Chapter \(player.chapterIndex + 1) of \(l.chapters.count)").font(.subheadline.weight(.semibold)).foregroundStyle(soft)
+            RoutePicker().frame(width: 40, height: 40)
+            CastButton().frame(width: 40, height: 40)
+                .accessibilityLabel(app.cast.deviceName.map { "Casting to \($0)" } ?? "Cast to a Chromecast")
+            // Everything the player doesn't need on screen all the time.
+            Menu {
+                if !l.isEpisode { Button { sheet = .marks } label: { Label("Bookmarks & clips", systemImage: "bookmark") } }
+                if !l.isEpisode { Button { sheet = .sound } label: { Label("Sound & EQ", systemImage: "slider.horizontal.3") } }
+                Button { locked = true } label: { Label("Pocket lock", systemImage: "lock") }
+                Divider()
+                if !l.isEpisode {
+                    Button {
+                        if !column { dismiss() }
+                        app.openBook = BookRoute(id: l.id)
+                    } label: { Label("Book details", systemImage: "info.circle") }
+                }
+                ShareLink(item: "I'm listening to “\(l.title)”\(l.subtitle.isEmpty ? "" : " by \(l.subtitle)").") { Label("Share", systemImage: "square.and.arrow.up") }
+            } label: {
+                Image(systemName: "ellipsis").font(.headline).frame(width: 40, height: 40)
             }
-            Spacer()
-            if !l.isEpisode {
-                Button { sheet = .sound } label: { Image(systemName: "slider.horizontal.3").frame(width: 40, height: 40) }
-                    .buttonStyle(.glass).buttonBorderShape(.circle)
-                    .accessibilityLabel("Sound")
-            }
-            Button { locked = true } label: { Image(systemName: "lock").frame(width: 40, height: 40) }
-                .buttonStyle(.glass).buttonBorderShape(.circle)
-                .accessibilityLabel("Pocket lock")
+            .buttonStyle(.glass).buttonBorderShape(.circle)
+            .accessibilityLabel("More")
         }
         .padding(.top, 8)
     }
 
-    private func titleRow(_ l: Player.Loaded, soft: Color) -> some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(l.title).font(.title3.weight(.bold)).lineLimit(1)
-                Text(player.chapter?.title ?? l.subtitle).font(.body).foregroundStyle(soft).lineLimit(1)
+    /// "≡ The Ball · 3 of 6 ›": the chapter you're in, a tap away from the list.
+    @ViewBuilder
+    private func chapterLine(_ l: Player.Loaded, soft: Color) -> some View {
+        if let c = player.chapter, l.chapters.count > 1 {
+            Button { sheet = .chapters } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "list.bullet")
+                    Text(c.title).font(.headline).lineLimit(1)
+                    Text("· \(player.chapterIndex + 1) of \(l.chapters.count)").font(.subheadline).foregroundStyle(soft)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(soft)
+                }
             }
-            Spacer()
+            .buttonStyle(.plain)
+            .accessibilityLabel("Chapter \(player.chapterIndex + 1) of \(l.chapters.count), \(c.title). Open chapters")
         }
+    }
+
+    private func titleRow(_ l: Player.Loaded, soft: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(l.title).font(.title2.weight(.bold)).lineLimit(2).multilineTextAlignment(.center)
+            Text(l.subtitle).font(.subheadline).foregroundStyle(soft).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func scrubber(_ l: Player.Loaded, soft: Color) -> some View {
@@ -162,6 +178,16 @@ struct PlayerView: View {
             .accessibilityValue(Fmt.clock(Int64(shown)))
             HStack {
                 Text(Fmt.clock(Int64(shown))).monospacedDigit()
+                Spacer()
+                // Time left in the book at your speed, or percent complete: tap to switch.
+                Button { app.settings.showPercent.toggle() } label: {
+                    Text(app.settings.showPercent
+                        ? "\(l.durationMs > 0 ? Int(player.positionMs * 100 / l.durationMs) : 0)% complete"
+                        : "\(Fmt.duration(Int64(Double(max(l.durationMs - player.positionMs, 0)) / player.speed))) left" + (player.speed != 1 ? " · \(Fmt.speed(player.speed))" : ""))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Switches between time left and percent complete")
                 Spacer()
                 Button {
                     app.settings.bookTimeLeft.toggle()
@@ -184,7 +210,13 @@ struct PlayerView: View {
                 .accessibilityLabel("Skip back \(app.settings.skipBackSec) seconds")
             Spacer()
             Button { player.toggle() } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 52)).frame(width: 76, height: 76).contentTransition(.symbolEffect(.replace))
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(Color(red: 0.08, green: 0.07, blue: 0.1))
+                    .frame(width: 80, height: 80)
+                    .background(Circle().fill(.white))
+                    .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+                    .contentTransition(.symbolEffect(.replace))
             }
             .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
             Spacer()
@@ -198,17 +230,36 @@ struct PlayerView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: player.chapterIndex)
     }
 
-    private func roundButtons(soft: Color) -> some View {
+    /// Speed, Sleep, Bookmark and Clip: plain icons with labels. Press and hold Speed or Sleep for quick picks.
+    private func actionRow(soft: Color) -> some View {
         HStack(spacing: 0) {
-            Round(label: "Speed", text: Fmt.speed(player.speed)) { sheet = .speed }
-            Round(label: player.sleep.shortLabel ?? "Sleep", icon: player.sleep.isOn ? "moon.fill" : "moon", highlighted: player.sleep.isOn) { sheet = .sleep }
-            Round(label: "Bookmark", icon: "bookmark") { player.bookmarkHere() }
-            Round(label: "Chapters", icon: "list.bullet") { sheet = .chapters }
+            Action(label: "Speed", text: Fmt.speed(player.speed), highlighted: player.speed != 1) { sheet = .speed }
+                .contextMenu {
+                    ForEach([1.0, 1.25, 1.5, 1.75, 2.0], id: \.self) { sp in
+                        Button { player.setSpeed(sp) } label: {
+                            if abs(player.speed - sp) < 0.01 { Label(Fmt.speed(sp), systemImage: "checkmark") } else { Text(Fmt.speed(sp)) }
+                        }
+                    }
+                }
+            Action(label: player.sleep.shortLabel ?? "Sleep", icon: player.sleep.isOn ? "moon.fill" : "moon", highlighted: player.sleep.isOn) { sheet = .sleep }
+                .contextMenu {
+                    ForEach([15, 30, 45, 60], id: \.self) { m in
+                        Button("\(m) minutes") {
+                            app.settings.lastSleepMinutes = m
+                            player.sleep.start(minutes: m, positionMs: player.positionMs)
+                        }
+                    }
+                    Button("End of chapter") { player.sleep.startEndOfChapter(positionMs: player.positionMs, chapterEnd: player.chapterEnd) }
+                    if player.sleep.isOn { Button("Turn off", role: .destructive) { player.sleep.cancel() } }
+                }
+            Action(label: "Bookmark", icon: "bookmark") { player.bookmarkHere() }
+            Action(label: "Clip", icon: "scissors") { sheet = .clip }
         }
     }
 }
 
-private struct Round: View {
+/// One of the player's bottom-row actions: an icon (or the speed) over a label, nothing boxed in.
+private struct Action: View {
     var label: String
     var icon: String?
     var text: String?
@@ -216,21 +267,20 @@ private struct Round: View {
     let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 5) {
-            Button(action: action) {
+        Button(action: action) {
+            VStack(spacing: 6) {
                 Group {
-                    if let icon { Image(systemName: icon).font(.title3) } else { Text(text ?? "").font(.subheadline.weight(.bold)) }
+                    if let icon { Image(systemName: icon).font(.title2) } else { Text(text ?? "").font(.title3.weight(.semibold)).monospacedDigit() }
                 }
-                .frame(width: 50, height: 50)
+                .frame(height: 30)
+                .foregroundStyle(highlighted ? Color.accentColor : .white)
+                Text(label).font(.caption).foregroundStyle(highlighted ? Color.accentColor : .white.opacity(0.75)).lineLimit(1)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .tint(highlighted ? Color.accentColor : nil)
-            Text(label).font(.caption).foregroundStyle(.white.opacity(0.8))
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -281,9 +331,16 @@ struct ChaptersSheet: View {
                             player.goTo(chapter: i)
                             dismiss()
                         } label: {
+                            // Heard chapters get a check and dim; the one you're in is highlighted.
+                            let heard = i < player.chapterIndex
                             HStack {
-                                if i == player.chapterIndex { Image(systemName: "waveform").foregroundStyle(Color.accentColor) }
-                                Text(c.title).foregroundStyle(.primary)
+                                if i == player.chapterIndex {
+                                    Image(systemName: "waveform").foregroundStyle(Color.accentColor)
+                                } else if heard {
+                                    Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
+                                }
+                                Text(c.title).foregroundStyle(i == player.chapterIndex ? Color.accentColor : heard ? .secondary : .primary)
+                                    .fontWeight(i == player.chapterIndex ? .semibold : .regular)
                                 Spacer()
                                 Text(Fmt.clock(c.endMs - c.startMs)).foregroundStyle(.secondary).monospacedDigit()
                             }

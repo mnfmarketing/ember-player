@@ -67,7 +67,11 @@ final class Player {
     /// Called when your place changes in a way your other devices should hear about soon.
     @ObservationIgnored var onSyncWorthy: ((String) -> Void)?
 
+    /// The one player, for settings that change how it talks to iOS.
+    nonisolated(unsafe) static weak var shared: Player?
+
     init(library: Library, settings: Settings) {
+        defer { Player.shared = self }
         self.library = library
         self.settings = settings
         av.automaticallyWaitsToMinimizeStalling = true
@@ -637,9 +641,18 @@ final class Player {
         SleepMarks.set(bookID: loaded?.id ?? "", positionMs: positionMs, awakeMs: awake)
     }
 
-    private func activateSession() {
+    /// Settings › Playback › When other apps play sound (same three choices as the Fold).
+    /// 0: spoken audio, so directions and other spoken prompts pause the book and it picks up after.
+    /// 1: ordinary audio, so iOS lowers the book's volume under them instead (the default).
+    /// 2: mixes with other apps, so nothing stops it (iOS then shows no lock-screen controls).
+    func activateSession() {
         let s = AVAudioSession.sharedInstance()
-        try? s.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
+        let mode = UserDefaults.standard.object(forKey: "otherAudio") == nil ? 1 : UserDefaults.standard.integer(forKey: "otherAudio")
+        switch mode {
+        case 0: try? s.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
+        case 2: try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        default: try? s.setCategory(.playback, mode: .default, policy: .longFormAudio)
+        }
         try? s.setActive(true)
     }
 
