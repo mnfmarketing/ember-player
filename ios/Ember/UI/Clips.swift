@@ -127,6 +127,7 @@ struct ClipsView: View {
     @State private var editing: Clip?
     @State private var note = ""
     @State private var card: CardSource?
+    @State private var sharing: Clip?
 
     var body: some View {
         let clips = mediaID.map { id in all.filter { $0.mediaID == id }.sorted { $0.startMs < $1.startMs } } ?? all
@@ -151,6 +152,7 @@ struct ClipsView: View {
                             }
                             .contextMenu {
                                 Button { card = CardSource(clip: c) } label: { Label("Quote card", systemImage: "quote.bubble") }
+                                Button { sharing = c } label: { Label("Share audio (\(c.lengthMs / 1000)s)", systemImage: "waveform") }
                                 Button {
                                     note = c.note
                                     editing = c
@@ -166,6 +168,7 @@ struct ClipsView: View {
         }
         .navigationTitle("Clips")
         .navigationDestination(item: $card) { QuoteCardView(source: $0) }
+        .modifier(ClipAudioShare(clip: $sharing))
         .alert("Clip note", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             TextField("Quote or note", text: $note)
             Button("Cancel", role: .cancel) { editing = nil }

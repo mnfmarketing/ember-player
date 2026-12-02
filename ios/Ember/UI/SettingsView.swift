@@ -772,6 +772,9 @@ struct SearchView: View {
     @Query private var books: [Book]
     @Query private var shows: [Podcast]
     @Query(sort: [SortDescriptor(\Episode.publishedAt, order: .reverse)]) private var episodes: [Episode]
+    @Query private var chapters: [Chapter]
+    @Query private var marks: [Bookmark]
+    @Environment(Player.self) private var player
     @State private var q = ""
 
     var body: some View {
@@ -802,16 +805,60 @@ struct SearchView: View {
                 if !es.isEmpty {
                     Section("Episodes") { ForEach(Array(es)) { e in EpisodeRow(episode: e, showTitle: true) } }
                 }
+                // Real chapter names ("Chapter 12" would match everything), and your bookmark notes.
+                let byID = Dictionary(books.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+                let generic = /^(?i)(chapter|part|track)\s*\d+$/
+                let cs = chapters.filter { fold($0.title).contains(t) && $0.title.trimmingCharacters(in: .whitespaces).wholeMatch(of: generic) == nil && byID[$0.bookID] != nil }.prefix(40)
+                if !cs.isEmpty {
+                    Section("Chapters") {
+                        ForEach(Array(cs), id: \.persistentModelID) { c in
+                            let b = byID[c.bookID]!
+                            Button { playFrom(b.id, c.startMs) } label: {
+                                HStack {
+                                    CoverView(file: b.coverFile, title: b.displayTitle, color: b.coverColor, corner: 6).frame(width: 44, height: 44)
+                                    VStack(alignment: .leading) {
+                                        Text(c.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                        Text("\(b.displayTitle) · chapter \(c.idx + 1) · \(Fmt.clock(c.startMs))").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                let ms = marks.filter { fold($0.note + " " + $0.chapterTitle).contains(t) && byID[$0.bookID] != nil }.prefix(30)
+                if !ms.isEmpty {
+                    Section("Bookmarks") {
+                        ForEach(Array(ms), id: \.persistentModelID) { m in
+                            Button { playFrom(m.bookID, m.positionMs) } label: {
+                                VStack(alignment: .leading) {
+                                    Text(m.note.isEmpty ? m.chapterTitle : m.note).font(.subheadline).foregroundStyle(.primary)
+                                    Text("\(byID[m.bookID]!.displayTitle) · \(Fmt.clock(m.positionMs))").font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         .navigationTitle("Search")
         .searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Books, authors, shows")
-        .overlay { if q.isEmpty { ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Books, authors, narrators, series, shows and episodes.")) } }
+        .overlay { if q.isEmpty { ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Books, authors, narrators, series, chapter names, bookmarks, shows and episodes.")) } }
         .navigationDestination(for: BookRoute.self) { BookView(bookID: $0.id) }
         .navigationDestination(for: ShowRoute.self) { ShowView(podcastID: $0.id) }
     }
 
     private func fold(_ s: String) -> String { s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).trimmingCharacters(in: .whitespaces) }
+
+    private func playFrom(_ bookID: String, _ ms: Int64) {
+        if player.loaded?.id == bookID {
+            player.seek(to: ms)
+            player.resume()
+        } else {
+            app.library.setProgress(bookID, positionMs: ms)
+            player.playBook(bookID)
+        }
+        if UIDevice.current.userInterfaceIdiom == .phone { app.playerOpen = true }
+    }
 }
 
 /// Browse Google Drive folders and pick the one your books are in.
