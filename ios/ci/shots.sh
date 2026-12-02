@@ -29,6 +29,14 @@ shot() {  # device name route [wait] [extra args...]
   limit 60 xcrun simctl launch --terminate-running-process "$dev" $BID -EmberDemo YES -EmberRoute "$route" "$@"
   sleep "$wait"
   limit 30 xcrun simctl io "$dev" screenshot "$OUT/$name.png"
+  # No picture: note what Ember was doing (a stack sample shows where it's stuck).
+  if [ ! -s "$OUT/$name.png" ]; then
+    mkdir -p "$OUT/hangs"
+    ps -Ao pid,%cpu,etime,command | grep -E "Ember.app/Ember|Simulator|simctl" | grep -v grep > "$OUT/hangs/$name-ps.txt" 2>&1
+    for pid in $(pgrep -f "Ember.app/Ember"); do
+      limit 25 sample "$pid" 4 -file "$OUT/hangs/$name-$pid.txt"
+    done
+  fi
   crashes
 }
 
