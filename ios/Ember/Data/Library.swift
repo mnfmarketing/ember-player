@@ -677,3 +677,26 @@ struct DriveTrack {
 
     var stream: URL { DriveFiles.streamURL(.init(id: id, name: name, mimeType: "", size: 0)) }
 }
+
+extension Library {
+    /// Real time spent listening to a book (whatever the speed), from its listening log on every
+    /// device: each Play up to the Pause after it. A play with no pause after it is left out,
+    /// except the one playing now.
+    func listenedMs(_ bookID: String, playingHere: Bool) -> Int64 {
+        let events = listenLog(bookID, limit: 10_000)
+        var sum: Int64 = 0
+        for (device, list) in Dictionary(grouping: events, by: \.device) {
+            var start: Int64 = -1
+            for e in list.sorted(by: { ($0.at, $0.seq) < ($1.at, $1.seq) }) {
+                if e.kind == ListenEvent.play {
+                    start = e.at
+                } else if e.kind == ListenEvent.pause {
+                    if start >= 0, case let d = e.at - start, d > 0, d <= 12 * 3_600_000 { sum += d }
+                    start = -1
+                }
+            }
+            if start >= 0, device.isEmpty, playingHere, case let d = Clock.now - start, d > 0, d <= 12 * 3_600_000 { sum += d }
+        }
+        return sum
+    }
+}

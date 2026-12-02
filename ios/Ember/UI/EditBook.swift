@@ -279,6 +279,9 @@ struct ChapterEditorView: View {
     @Environment(Player.self) private var player
     @Environment(\.dismiss) private var dismiss
     let bookID: String
+    /// Open with Get chapter names showing.
+    var startLookup = false
+    @State private var lookup = false
     struct Row: Identifiable {
         let id = UUID()
         var title: String
@@ -318,6 +321,7 @@ struct ChapterEditorView: View {
                 Text(playing ? "Tap a time to move a chapter to where you are now." : "Play the book to set chapters at the spot you're listening to.")
             }
             Section {
+                Button { lookup = true } label: { Label("Get chapter names", systemImage: "text.magnifyingglass") }
                 Button {
                     let at = playing ? player.positionMs : (rows.last.map { $0.startMs + 60_000 } ?? 0)
                     let r = Row(title: "Chapter \(rows.count + 1)", startMs: at)
@@ -354,6 +358,15 @@ struct ChapterEditorView: View {
             guard !loaded else { return }
             loaded = true
             rows = app.library.chapters(bookID).map { Row(title: $0.title, startMs: $0.startMs) }
+            if startLookup { lookup = true }
+        }
+        .sheet(isPresented: $lookup) {
+            if let b = app.library.book(bookID) {
+                ChapterLookupSheet(book: b, current: rows.map { (startMs: $0.startMs, title: $0.title) }) { list in
+                    rows = list.map { Row(title: $0.title, startMs: $0.startMs) }
+                    message = "Check the names, then Save."
+                }
+            }
         }
         .task {
             guard let i = app.testChapterFocus else { return }

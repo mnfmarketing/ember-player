@@ -142,6 +142,9 @@ struct MiniPlayer: View {
                         .padding(.horizontal, 7).padding(.vertical, 3)
                         .background(.quaternary, in: Capsule())
                 }
+                if player.speed != 1, placement != .inline {
+                    Text(Fmt.speed(player.speed)).font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor).monospacedDigit()
+                }
                 Button { player.toggle() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3)
                         .frame(width: 36, height: 36)
@@ -168,8 +171,11 @@ struct MiniPlayer: View {
     }
 
     private func subtitle(_ l: Player.Loaded) -> String {
-        let left = max(player.chapterEnd - player.positionMs, 0)
-        if let ch = player.chapter { return "\(ch.title) · \(Fmt.duration(Int64(Double(left) / player.speed))) left" }
+        // Time left in the chapter, or how far through the book (the player's choice).
+        let tail = app.settings.showPercent
+            ? "\(l.durationMs > 0 ? Int(player.positionMs * 100 / l.durationMs) : 0)%"
+            : "\(Fmt.duration(Int64(Double(max(player.chapterEnd - player.positionMs, 0)) / player.speed))) left"
+        if let ch = player.chapter { return "\(ch.title) · \(tail)" }
         return l.subtitle
     }
 }

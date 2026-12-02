@@ -33,6 +33,15 @@ struct HomeView: View {
 
                 GoalCard(todayMs: s.todayMs, goalMin: app.settings.dailyGoalMin, streak: s.streak)
 
+                // After you finish a book in a series: the next one, ready to start.
+                let nextUp = Collections.nextUp(books)
+                if !nextUp.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Next in your series").font(.title3.weight(.bold))
+                        ForEach(nextUp.prefix(3)) { NextInSeriesCard(book: $0) }
+                    }
+                }
+
                 let upNext = app.settings.upNext.compactMap { id in books.first { $0.id == id } }
                 if !upNext.isEmpty {
                     BookRow(title: "Up Next", books: upNext, numbered: true)
@@ -48,6 +57,7 @@ struct HomeView: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { ProfileButton() } }
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: BookRoute.self) { BookView(bookID: $0.id) }
+        .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0) }
         .navigationDestination(item: Binding(get: { app.selectedTab == .home ? app.openBook : nil }, set: { app.openBook = $0 })) { BookView(bookID: $0.id) }
     }
 
@@ -96,7 +106,7 @@ private struct ContinueCard: View {
                     .tint(.white)
                     .foregroundStyle(Theme.deep(book.coverColor))
                     Spacer()
-                    Text("\(Fmt.duration(real(book.durationMs - pos))) left").font(.caption).foregroundStyle(Theme.soft(book.coverColor))
+                    Text(app.settings.showPercent ? "\(book.durationMs > 0 ? Int(pos * 100 / book.durationMs) : 0)% complete" : "\(Fmt.duration(real(book.durationMs - pos))) left").font(.caption).foregroundStyle(Theme.soft(book.coverColor))
                 }
             }
         }

@@ -101,3 +101,48 @@ enum BookInfo {
         return s.replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
+
+// MARK: Chapter names from the catalog
+
+extension BookInfo {
+    /// A book's published chapters (Audnexus, which Audiobookshelf also uses), by Audible ASIN.
+    struct CatalogChapters {
+        let chapters: [(startMs: Int64, title: String)]
+        let runtimeMs: Int64
+    }
+
+    static func chapters(asin: String) async -> CatalogChapters? {
+        guard !asin.isEmpty, let url = URL(string: "https://api.audnex.us/books/\(asin)/chapters?region=us") else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 20)
+        req.setValue("Ember-Audiobooks/1.0", forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let arr = o["chapters"] as? [[String: Any]] else { return nil }
+        let list = arr.compactMap { c -> (Int64, String)? in
+            guard let start = (c["startOffsetMs"] as? NSNumber)?.int64Value else { return nil }
+            return (start, ((c["title"] as? String) ?? "").trimmingCharacters(in: .whitespaces))
+        }
+        guard !list.isEmpty else { return nil }
+        return CatalogChapters(chapters: list.map { (startMs: $0.0, title: $0.1) }, runtimeMs: (o["runtimeLengthMs"] as? NSNumber)?.int64Value ?? 0)
+    }
+
+    /// How catalog chapters fit your book: exact times when the lengths agree, otherwise stretched.
+    /// With the same number of chapters as now, the names can also go on your own times.
+    struct Fit {
+        let chapters: [(startMs: Int64, title: String)]
+        let exact: Bool
+        let namesOnly: [(startMs: Int64, title: String)]?
+    }
+
+    static func fit(_ cat: CatalogChapters, bookLengthMs: Int64, current: [(startMs: Int64, title: String)]) -> Fit {
+        let named = cat.chapters.enumerated().map { i, c in (startMs: c.startMs, title: c.title.isEmpty ? "Chapter \(i + 1)" : c.title) }
+        let exact = bookLengthMs <= 0 || cat.runtimeMs <= 0 || abs(cat.runtimeMs - bookLengthMs) <= max(90_000, bookLengthMs / 100)
+        let timed = exact
+            ? named.map { (startMs: bookLengthMs > 0 ? min($0.startMs, max(bookLengthMs - 1000, 0)) : $0.startMs, title: $0.title) }
+            : named.map { (startMs: Int64(Double($0.startMs) * Double(bookLengthMs) / Double(cat.runtimeMs)), title: $0.title) }
+        let namesOnly = current.count == named.count && current.count > 1
+            ? current.enumerated().map { i, c in (startMs: c.startMs, title: named[i].title) }
+            : nil
+        return Fit(chapters: timed, exact: exact, namesOnly: namesOnly)
+    }
+}
