@@ -18,6 +18,10 @@ struct FinishedSheet: View {
                     .padding(.top, 28)
                 Text("You finished it").font(.subheadline.weight(.semibold)).foregroundStyle(.tint).padding(.top, 14)
                 Text(b.displayTitle).font(.title2.weight(.bold)).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 24)
+                let listened = app.library.listenedMs(b.id, playingHere: false)
+                if listened >= 60_000 {
+                    Text("\(Fmt.duration(listened)) with this book").font(.subheadline).foregroundStyle(.secondary).padding(.top, 4)
+                }
                 Text("How was it?").foregroundStyle(.secondary).padding(.top, 16)
                 HStack(spacing: 8) {
                     ForEach(1...5, id: \.self) { n in
