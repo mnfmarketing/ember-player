@@ -155,6 +155,11 @@ enum Fmt {
         return "\(max(ms, 0) / 1000)s"
     }
 
+    /// "2" for 2.0, "2.5" for 2.5 (series numbers).
+    static func seriesNumber(_ n: Double) -> String {
+        n.rounded() == n ? String(Int(n)) : String(n)
+    }
+
     static func speed(_ s: Double) -> String {
         let r = (s * 100).rounded() / 100
         if r == r.rounded() { return String(format: "%.1f×", r) }

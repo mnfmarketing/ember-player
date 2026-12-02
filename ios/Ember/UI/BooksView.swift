@@ -8,6 +8,8 @@ struct BooksView: View {
     /// Chips that are on, comma-separated tags (1 listening, 2 not started, 3 finished); "" = All.
     @AppStorage("booksFilters") private var filters = ""
     @AppStorage("booksSort") private var sort = "recent"
+    /// 0 All, 1 Series, 2 Authors (or narrators).
+    @AppStorage("booksView") private var view = 0
     @State private var picking = false
     @State private var addingExternal = false
     @Environment(\.horizontalSizeClass) private var hSize
@@ -15,6 +17,12 @@ struct BooksView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                Picker("Show", selection: $view) {
+                    Text("All").tag(0)
+                    Text("Series").tag(1)
+                    Text("Authors").tag(2)
+                }
+                .pickerStyle(.segmented)
                 // Chips like the Fold's: each turns on and off, and several can be on
                 // (Listening + Not started hides finished books). All turns them all off.
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -46,11 +54,16 @@ struct BooksView: View {
                     }
                     .padding(.top, 40)
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 18) {
-                        ForEach(shown) { b in
-                            NavigationLink(value: BookRoute(id: b.id)) { BookTile(book: b) }
-                                .buttonStyle(.plain)
-                                .bookMenu(b)
+                    switch view {
+                    case 1: seriesGrid
+                    case 2: peopleList
+                    default:
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 18) {
+                            ForEach(shown) { b in
+                                NavigationLink(value: BookRoute(id: b.id)) { BookTile(book: b) }
+                                    .buttonStyle(.plain)
+                                    .bookMenu(b)
+                            }
                         }
                     }
                 }
@@ -69,6 +82,12 @@ struct BooksView: View {
                         Label("Author", systemImage: "person").tag("author")
                         Label("Progress", systemImage: "chart.bar").tag("progress")
                     }
+                    if view == 2 {
+                        Picker("People", selection: Bindable(app.settings).byNarrator) {
+                            Label("Authors", systemImage: "person").tag(false)
+                            Label("Narrators", systemImage: "waveform").tag(true)
+                        }
+                    }
                 } label: { Image(systemName: "line.3.horizontal.decrease") }
                 .accessibilityLabel("Sort")
                 Button { app.openDownloads = true } label: { DownloadIcon() }
@@ -86,6 +105,7 @@ struct BooksView: View {
         }
         .sheet(isPresented: $addingExternal) { AddExternalView() }
         .navigationDestination(for: BookRoute.self) { BookView(bookID: $0.id) }
+        .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0) }
         .navigationDestination(item: Binding(get: { app.selectedTab == .books ? app.openBook : nil }, set: { app.openBook = $0 })) { BookView(bookID: $0.id) }
         .navigationDestination(isPresented: Binding(get: { app.openDownloads }, set: { app.openDownloads = $0 })) { DownloadsView() }
     }
@@ -102,13 +122,75 @@ struct BooksView: View {
         filters = next.sorted().map(String.init).joined(separator: ",")
     }
 
-    private var shown: [Book] {
+    /// Books that match the chips.
+    private var filtered: [Book] {
         let on = picked
         var statuses: Set<Int> = []
         if on.contains(1) { statuses.insert(Book.statusInProgress) }
         if on.contains(2) { statuses.insert(Book.statusNew) }
         if on.contains(3) { statuses.insert(Book.statusFinished) }
-        var list = statuses.isEmpty ? books : books.filter { statuses.contains($0.status) }
+        return statuses.isEmpty ? books : books.filter { statuses.contains($0.status) }
+    }
+
+    /// Each series with a book that matches the chips, as a stack (counts are for the whole series).
+    @ViewBuilder private var seriesGrid: some View {
+        let matching = Set(filtered.map { Collections.seriesKey($0.series) }.filter { !$0.isEmpty })
+        let groups = Dictionary(grouping: books.filter { matching.contains(Collections.seriesKey($0.series)) }) { Collections.seriesKey($0.series) }
+            .values.map { g in g.sorted { ($0.seriesIndex ?? .greatestFiniteMagnitude) < ($1.seriesIndex ?? .greatestFiniteMagnitude) } }
+        let ordered: [[Book]] = {
+            switch sort {
+            case "recent": return groups.sorted { ($0.map(\.lastPlayedAt).max() ?? 0) > ($1.map(\.lastPlayedAt).max() ?? 0) }
+            case "added": return groups.sorted { ($0.map(\.addedAt).max() ?? .distantPast) > ($1.map(\.addedAt).max() ?? .distantPast) }
+            case "author": return groups.sorted { ($0[0].author.lowercased(), $0[0].series.lowercased()) < ($1[0].author.lowercased(), $1[0].series.lowercased()) }
+            case "progress": return groups.sorted { $0.map(\.progress).reduce(0, +) / Double($0.count) > $1.map(\.progress).reduce(0, +) / Double($1.count) }
+            default: return groups.sorted { $0[0].series.localizedStandardCompare($1[0].series) == .orderedAscending }
+            }
+        }()
+        if ordered.isEmpty {
+            ContentUnavailableView("No series", systemImage: "square.stack", description: Text("Add a series name and number in a book's Edit details, and Ember groups them here."))
+        } else {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 18) {
+                ForEach(ordered, id: \.first!.id) { g in
+                    NavigationLink(value: CollectionRoute(kind: .series, name: g[0].series.trimmingCharacters(in: .whitespaces))) {
+                        SeriesStackTile(name: g[0].series.trimmingCharacters(in: .whitespaces), books: g)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    /// Authors, or narrators (a book read by two shows under both).
+    @ViewBuilder private var peopleList: some View {
+        let byNarrator = app.settings.byNarrator
+        let keys: (Book) -> [String] = byNarrator ? { Collections.narrators($0) } : { $0.author.isEmpty ? [] : [$0.author] }
+        let matching = Set(filtered.flatMap(keys))
+        let groups = Dictionary(grouping: books.flatMap { b in keys(b).map { ($0, b) } }.filter { matching.contains($0.0) }, by: \.0)
+            .map { ($0.key, $0.value.map(\.1)) }
+            .sorted { $0.0.localizedStandardCompare($1.0) == .orderedAscending }
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(groups, id: \.0) { name, list in
+                NavigationLink(value: CollectionRoute(kind: byNarrator ? .narrator : .author, name: name)) {
+                    HStack(spacing: 12) {
+                        CoverView(file: list[0].coverFile, title: list[0].displayTitle, color: list[0].coverColor, corner: 6).frame(width: 48, height: 48)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(.body.weight(.medium)).foregroundStyle(.primary)
+                            Text("\(list.count) \(list.count == 1 ? "book" : "books") · \(list.filter { $0.status == Book.statusFinished }.count) finished").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    }
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Divider()
+            }
+        }
+    }
+
+    private var shown: [Book] {
+        var list = filtered
         switch sort {
         case "recent": list.sort { ($0.lastPlayedAt, $0.addedAt) > ($1.lastPlayedAt, $1.addedAt) }
         case "title": list.sort { $0.displayTitle.localizedStandardCompare($1.displayTitle) == .orderedAscending }

@@ -70,7 +70,7 @@ final class Settings {
     /// The player's middle label shows percent complete instead of time left.
     var showPercent: Bool { didSet { d.set(showPercent, forKey: "showPercent") } }
     /// When other apps play sound: 0 pause, 1 lower Ember's volume, 2 keep playing together.
-    var otherAudio: Int { didSet { d.set(otherAudio, forKey: "otherAudio"); Player.shared?.activateSession() } }
+    var otherAudio: Int { didSet { d.set(otherAudio, forKey: "otherAudio"); Task { @MainActor in Player.shared?.activateSession() } } }
     /// A book counts as finished this close to the end (seconds; 0 = only at the very end).
     var finishWithinSec: Int { didSet { d.set(finishWithinSec, forKey: "finishWithinSec") } }
     /// Even out loudness between books.
