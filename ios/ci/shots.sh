@@ -96,18 +96,12 @@ fi
 # Just a few (commit message [few-shots]).
 if [ "${EMBER_SHOTS:-all}" = few ]; then
   xcrun simctl ui "$PHONE" appearance light
-  # Ember-iOS-6: the Fold's Ember-27 to 31.
-  shot "$PHONE" "p-f-01-player" player 8
-  shot "$PHONE" "p-f-02-player-percent" player 8 -showPercent YES
-  shot "$PHONE" "p-f-03-book-page" book 8
-  shot "$PHONE" "p-f-04-books-series" books 7 -booksView 1 -booksFilters ""
-  shot "$PHONE" "p-f-05-books-narrators" books 7 -booksView 2 -byNarrator YES
-  shot "$PHONE" "p-f-06-home-next-in-series" home 7
-  shot "$PHONE" "p-f-07-settings-playback" settings-playback 7
-  xcrun simctl ui "$PHONE" appearance dark
-  shot "$PHONE" "p-f-08-book-page-dark" book 8
-  shot "$PAD" "t-f-01-player-column" player 9
-  shot "$PAD" "t-f-02-books-series" books 9 -booksView 1
+  # Ember-iOS-6: the Fold's Ember-27 to 31 (the player came through in ios-run/41).
+  shot "$PHONE" "p-f-01-book-page" book 12
+  shot "$PHONE" "p-f-02-books-series" books 10 -booksView 1 -booksFilters ""
+  shot "$PHONE" "p-f-03-books-narrators" books 10 -booksView 2 -byNarrator YES
+  shot "$PHONE" "p-f-04-home-next-in-series" home 10
+  shot "$PHONE" "p-f-05-settings-playback" settings-playback 10
   crashes
   xcrun simctl shutdown all > /dev/null 2>&1 < /dev/null || true
   exit 0
