@@ -339,7 +339,53 @@ class PlaybackService : MediaLibraryService() {
         if (!active.playWhenReady || active.mediaItemCount == 0) stopSelf()
     }
 
+    // ---- Other apps' sound (Settings › Playback › When other apps play sound) ----
+
+    private var otherAudioMode = -1
+    private var pausedForCall = false
+    private var modeListener: Any? = null
+
+    /**
+     * 0: pause for other apps' sounds and carry on after (Android's speech behaviour).
+     * 1: let Android lower Ember's volume under short sounds (directions, chimes) instead of pausing.
+     * 2: never give way: other apps play over Ember; only phone and video calls pause it.
+     */
+    private fun applyOtherAudio(mode: Int) {
+        if (mode == otherAudioMode) return
+        otherAudioMode = mode
+        val attrs = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            // Android lowers the volume under short sounds for music, but pauses spoken word.
+            .setContentType(if (mode == 0) C.AUDIO_CONTENT_TYPE_SPEECH else C.AUDIO_CONTENT_TYPE_MUSIC)
+            .build()
+        exo.setAudioAttributes(attrs, mode != 2)
+        watchCalls(mode == 2)
+    }
+
+    /** With audio focus off, calls don't pause Ember by themselves, so watch the phone's mode. */
+    private fun watchCalls(on: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return
+        val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        (modeListener as? android.media.AudioManager.OnModeChangedListener)?.let { am.removeOnModeChangedListener(it) }
+        modeListener = null
+        if (!on) return
+        val l = android.media.AudioManager.OnModeChangedListener { m ->
+            val inCall = m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_IN_COMMUNICATION ||
+                m == android.media.AudioManager.MODE_RINGTONE || m == android.media.AudioManager.MODE_CALL_SCREENING
+            if (inCall && exo.isPlaying) {
+                pausedForCall = true
+                exo.pause()
+            } else if (!inCall && pausedForCall) {
+                pausedForCall = false
+                exo.play()
+            }
+        }
+        am.addOnModeChangedListener(mainExecutor, l)
+        modeListener = l
+    }
+
     override fun onDestroy() {
+        watchCalls(false)
         running = false
         // Tell the watch nothing is playing any more.
         val ctx = applicationContext
@@ -528,6 +574,7 @@ class PlaybackService : MediaLibraryService() {
         }
         exo.skipSilenceEnabled = s.skipSilence
         leveler.enabled = s.levelLoudness
+        applyOtherAudio(settings.otherAudio)
         sound.apply(s)
     }
 

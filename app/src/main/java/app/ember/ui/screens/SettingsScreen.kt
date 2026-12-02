@@ -136,6 +136,7 @@ private val settingIndex = listOf(
     SettingHit("Rate books when you finish them", "playback", "rating storygraph goodreads finished"),
     SettingHit("Play the next book in a series", "playback", "series autoplay auto-play"),
     SettingHit("Count a book as finished", "playback", "finished credits end done mark complete"),
+    SettingHit("When other apps play sound", "playback", "interrupt interrupted other apps navigation maps waze directions duck mix pause stops audio focus"),
     SettingHit("Even out loudness", "sound", "loudness volume level normalize quiet loud leveling"),
     SettingHit("Clip length", "playback", "clips quote"),
     SettingHit("Bedtime", "sleep", "night timer automatic"),
@@ -256,6 +257,24 @@ fun SettingsScreen(
                     "Put your phone face down to pause. Turn it back up within 30 minutes to pick up again.",
                     settings.flipToPause,
                 ) { vm.setFlipToPause(it) }
+                ChoiceRow(
+                    "When other apps play sound",
+                    listOf(1, 2, 0),
+                    settings.otherAudio,
+                    {
+                        when (it) {
+                            1 -> "Lower the volume"
+                            2 -> "Keep playing"
+                            else -> "Pause"
+                        }
+                    },
+                    { vm.setOtherAudio(it) },
+                    note = when (settings.otherAudio) {
+                        1 -> "Directions, notifications and other short sounds play over your book at a lower volume. Music or videos still pause it."
+                        2 -> "Ember never stops for other apps; both play at once. Phone and video calls still pause it and pick up after."
+                        else -> "Ember pauses for any sound from another app and carries on after short ones."
+                    },
+                )
                 ChoiceRow(
                     "Count a book as finished",
                     listOf(0, 60, 120, 300),

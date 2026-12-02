@@ -98,6 +98,8 @@ data class Settings(
     val autoGetNext: Boolean = true,
     /** The player's middle label shows percent complete instead of time left. */
     val showPercent: Boolean = false,
+    /** When other apps play sound: 0 pause and carry on, 1 lower the volume, 2 keep playing. */
+    val otherAudio: Int = 1,
     /** A book counts as finished once this little is left (0 = only at the very end). */
     val finishWithinSec: Int = 120,
 )
@@ -158,6 +160,7 @@ class SettingsStore(private val context: Context) {
         val levelLoudness = booleanPreferencesKey("level_loudness")
         val autoGetNext = booleanPreferencesKey("auto_get_next")
         val showPercent = booleanPreferencesKey("show_percent")
+        val otherAudio = intPreferencesKey("other_audio")
         val finishWithin = intPreferencesKey("finish_within_sec")
     }
 
@@ -219,6 +222,7 @@ class SettingsStore(private val context: Context) {
         levelLoudness = this[Keys.levelLoudness] ?: false,
         autoGetNext = this[Keys.autoGetNext] ?: true,
         showPercent = this[Keys.showPercent] ?: false,
+        otherAudio = this[Keys.otherAudio] ?: 1,
         finishWithinSec = this[Keys.finishWithin] ?: 120,
     )
 
@@ -245,6 +249,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setByNarrator(on: Boolean) = context.dataStore.edit { it[Keys.byNarrator] = on }
     suspend fun setLevelLoudness(on: Boolean) = context.dataStore.edit { it[Keys.levelLoudness] = on }
     suspend fun setAutoGetNext(on: Boolean) = context.dataStore.edit { it[Keys.autoGetNext] = on }
+    suspend fun setOtherAudio(mode: Int) = context.dataStore.edit { it[Keys.otherAudio] = mode }
     suspend fun toggleShowPercent() = context.dataStore.edit { it[Keys.showPercent] = !(it[Keys.showPercent] ?: false) }
     suspend fun setFinishWithin(sec: Int) = context.dataStore.edit { it[Keys.finishWithin] = sec }
 
