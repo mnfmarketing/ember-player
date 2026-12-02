@@ -1,0 +1,139 @@
+12-02 20:13:50.312  2581  2581 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 20:13:50.313  2581  2581 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-02 20:13:50.313  2581  2581 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-02 20:13:50.313  2581  2581 I AndroidRuntime: Using default boot image
+12-02 20:13:50.313  2581  2581 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-02 20:13:50.313  2581  2581 I AndroidRuntime: Leaving lock profiling enabled
+12-02 20:13:50.313  2581  2581 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-02 20:13:50.314  2581  2581 I app_process: Core platform API reporting enabled, enforcing=false
+12-02 20:13:50.308  2581  2581 W app_process: type=1400 audit(0.0:31): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8345 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-02 20:13:50.346  2581  2581 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-02 20:13:50.346  2581  2581 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-02 20:13:50.308  2581  2581 W app_process: type=1400 audit(0.0:32): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8345 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-02 20:13:50.349  2581  2581 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-02 20:13:50.308  2581  2581 W app_process: type=1400 audit(0.0:33): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8345 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-02 20:13:50.357  2581  2581 I app_process: The ClassLoaderContext is a special shared library.
+12-02 20:13:50.358  2581  2581 I app_process: The ClassLoaderContext is a special shared library.
+12-02 20:13:50.308  2581  2581 W app_process: type=1400 audit(0.0:34): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8345 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-02 20:13:50.368  2581  2581 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-02 20:13:50.370  2581  2581 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-02 20:13:50.376  2581  2596 V UiAutomation: Init UiAutomation@d272845[id=1, flags=0]
+12-02 20:13:50.548   699   699 E AvrcpMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-02 20:13:50.548   699   699 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="Pride and Prejudice" artist="Jane Austen" album="Pride and Prejudice" duration=600000 trackPosition=1/1 }
+12-02 20:13:50.548   699   699 E AvrcpMediaPlayerWrapper:   └ Current Playstate: PlaybackState {state=3, position=265989, buffered position=383100, speed=1.0, updated=86763, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:50.548   699   699 E AvrcpMediaPlayerWrapper:   └ QueueItem(0): { mediaId="NowPlayingId0" title="Pride and Prejudice" artist="Chapter 1" album="" duration=0 trackPosition=1/1 }
+12-02 20:13:50.548   699   699 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for app.ember.audiobooks
+12-02 20:13:50.548   699   699 D AvrcpMediaPlayerList: sendMediaUpdate
+12-02 20:13:50.549   699   699 D AvrcpMediaPlayerList: sendMediaUpdate state=PlaybackState {state=3, position=265989, buffered position=383100, speed=1.0, updated=86763, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:50.549   699   699 D AvrcpTargetService: onMediaUpdated: track_changed=false state=true queue=false
+12-02 20:13:50.549   699   699 D AvrcpNativeInterface: sendMediaUpdate: metadata=false playStatus=true queue=false
+12-02 20:13:50.549   699   699 D AvrcpTargetJni: sendMediaUpdateNative
+12-02 20:13:50.549   699   699 I bt_stack: [INFO:avrcp_service.cc(346)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-02 20:13:51.113   407   407 I perfetto: probes_producer.cc:329  Producer stop (id=8)
+12-02 20:13:51.113   408   408 I perfetto: ng_service_impl.cc:1948 Tracing session 8 ended, total sessions:0
+12-02 20:13:51.114   407   407 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-02 20:13:51.274     0     0 W perfetto: disabled ftrace
+12-02 20:13:46.107   503  1890 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extras)} from uid 2000
+12-02 20:13:51.394   503  1890 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 2000; state: ENABLED
+12-02 20:13:51.395   503  1890 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 2000; state: DISABLED
+12-02 20:13:51.430  2581  2581 W AccessibilityNodeInfoDumper: Fetch time: 37ms
+12-02 20:13:51.431   503  1890 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@ba04878
+12-02 20:13:51.431  2581  2596 V UiAutomation: Init UiAutomation@d272845[id=-1, flags=0]
+12-02 20:13:51.434  2581  2581 D AndroidRuntime: Shutting down VM
+12-02 20:13:51.547   699   699 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): app.ember.audiobooks : PlaybackState {state=3, position=266995, buffered position=383100, speed=1.0, updated=87761, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:51.547   719   719 V MediaTimeout: processState: PlaybackState {state=3, position=266995, buffered position=383100, speed=1.0, updated=87761, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:51.759  1395  1940 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@1e3987
+12-02 20:13:51.759  1395  1940 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-02 20:13:51.767  1566  2057 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-02 20:13:51.768  1395  1940 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-02 20:13:51.768  1395  1940 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-02 20:13:51.769  1566  2057 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-02 20:13:51.774  1004  1742 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-02 20:13:51.774  1004  1742 D SmsNumberUtils: destAddr is not formatted.
+12-02 20:13:51.774  1004  1742 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-02 20:13:51.903  2599  2599 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 20:13:51.904  2599  2599 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-02 20:13:51.904  2599  2599 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-02 20:13:51.904  2599  2599 I AndroidRuntime: Using default boot image
+12-02 20:13:51.904  2599  2599 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-02 20:13:51.904  2599  2599 I AndroidRuntime: Leaving lock profiling enabled
+12-02 20:13:51.904  2599  2599 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-02 20:13:51.905  2599  2599 I app_process: Core platform API reporting enabled, enforcing=false
+12-02 20:13:51.900  2599  2599 W app_process: type=1400 audit(0.0:35): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8345 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-02 20:13:51.900  2599  2599 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-02 20:13:51.900  2599  2599 W app_process: type=1400 audit(0.0:38): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8345 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-02 20:13:51.936  2599  2599 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-02 20:13:51.936  2599  2599 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-02 20:13:51.938  2599  2599 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-02 20:13:51.938  2599  2599 I app_process: The ClassLoaderContext is a special shared library.
+12-02 20:13:51.943  2599  2599 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-02 20:13:51.944  2599  2599 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-02 20:13:51.951  2599  2599 D AndroidRuntime: Shutting down VM
+12-02 20:13:51.964   503  2403 I MediaFocusControl: abandonAudioFocus() from uid/pid 10130/2416 clientId=android.media.AudioManager@43f6869androidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@b05a2ee
+12-02 20:13:52.072   356   456 D AudioFlinger: mixer(0x7eac9ea18040) throttle end: throttle time(2)
+12-02 20:13:53.548   699   699 E AvrcpMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-02 20:13:53.549   699   699 E AvrcpMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="Pride and Prejudice" artist="Jane Austen" album="Pride and Prejudice" duration=600000 trackPosition=1/1 }
+12-02 20:13:53.549   699   699 E AvrcpMediaPlayerWrapper:   └ Current Playstate: PlaybackState {state=3, position=268998, buffered position=383100, speed=1.0, updated=89764, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:53.549   699   699 E AvrcpMediaPlayerWrapper:   └ QueueItem(0): { mediaId="NowPlayingId0" title="Pride and Prejudice" artist="Chapter 1" album="" duration=0 trackPosition=1/1 }
+12-02 20:13:53.549   699   699 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for app.ember.audiobooks
+12-02 20:13:53.549   699   699 D AvrcpMediaPlayerList: sendMediaUpdate
+12-02 20:13:53.549   699   699 D AvrcpMediaPlayerList: sendMediaUpdate state=PlaybackState {state=3, position=268998, buffered position=383100, speed=1.0, updated=89764, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:53.549   699   699 D AvrcpTargetService: onMediaUpdated: track_changed=false state=true queue=false
+12-02 20:13:53.549   699   699 D AvrcpNativeInterface: sendMediaUpdate: metadata=false playStatus=true queue=false
+12-02 20:13:53.549   699   699 D AvrcpTargetJni: sendMediaUpdateNative
+12-02 20:13:53.549   699   699 I bt_stack: [INFO:avrcp_service.cc(346)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-02 20:13:54.548   719   719 V MediaTimeout: processState: PlaybackState {state=3, position=269994, buffered position=383100, speed=1.0, updated=90762, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:54.548   699   699 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): app.ember.audiobooks : PlaybackState {state=3, position=269994, buffered position=383100, speed=1.0, updated=90762, actions=7340031, custom actions=[], active item id=0, error=null}
+12-02 20:13:55.398   300   300 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a07000 0x3f93eb000]
+12-02 20:13:55.407   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-02 20:13:55.408  2615  2615 I Gralloc4: mapper 4.x is not supported
+12-02 20:13:55.411  2615  2615 D HostConnection: createUnique: call
+12-02 20:13:55.411  2615  2615 D HostConnection: HostConnection::get() New Host Connection established 0x7e6699a649d0, tid 2615
+12-02 20:13:55.411  2615  2615 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-02 20:13:55.411  2615  2615 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-02 20:13:55.417  2615  2615 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-02 20:13:55.539   503   538 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-02 20:13:55.539   503   642 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extras)} from uid 2000
+--
+12-02 20:13:58.553  2416  2416 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: FATAL EXCEPTION: main
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: Process: app.ember.audiobooks, PID: 2416
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: java.lang.IllegalArgumentException: packageName should be nonempty
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at androidx.media3.session.legacy.MediaSessionManager$RemoteUserInfo.<init>(MediaSessionManager.java:185)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at androidx.media3.session.legacy.MediaSessionCompat$MediaSessionImplApi28.getCurrentControllerInfo(MediaSessionCompat.java:4612)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at androidx.media3.session.legacy.MediaSessionCompat.getCurrentControllerInfo(MediaSessionCompat.java:861)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at androidx.media3.session.MediaSessionLegacyStub.onMediaButtonEvent(MediaSessionLegacyStub.java:326)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at androidx.media3.session.legacy.MediaSessionCompat$Callback$MediaSessionCallbackApi21.onMediaButtonEvent(MediaSessionCompat.java:1432)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at android.media.session.MediaSession$CallbackMessageHandler.handleMessage(MediaSession.java:1566)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-02 20:13:58.553  2416  2416 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-02 20:13:58.554   503   642 W ActivityTaskManager:   Force finishing activity app.ember.audiobooks/app.ember.ui.MainActivity
+12-02 20:13:58.555   324   362 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (22 us)
+12-02 20:13:58.555   300   300 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a07000 0x3f93eb000]
+12-02 20:13:58.556   503  2629 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-02 20:13:58.609  2416  2416 I Process : Sending signal. PID: 2416 SIG: 9
+12-02 20:13:58.621   280   280 I Zygote  : Process 2416 exited due to signal 9 (Killed)
+12-02 20:13:58.621   503  1019 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND Uid: 10130 AdministratorUids: [] RequestorUid: 10130 RequestorPackageName: app.ember.audiobooks] ], android.os.BinderProxy@2a6d84c)
+12-02 20:13:58.622   503  1019 D MediaSessionService: Media button session is changed to null
+12-02 20:13:58.623   356   457 W AudioFlinger::EffectBase: removeHandle_l 0x7eaaec1e19e0 handle not found 0x7eaa8c1e83a0
+12-02 20:13:58.623   699   699 I AvrcpMediaPlayerList: onMediaKeyEventSessionChanged: packageName=app.ember.audiobooks
+12-02 20:13:58.623   699   699 W AvrcpMediaPlayerList: app.ember.audiobooks is already the active player
+12-02 20:13:58.623   699   699 V AvrcpMediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-02 20:13:58.623   699   699 W AvrcpMediaPlayerWrapper: The session was destroyed app.ember.audiobooks
+12-02 20:13:58.623   699   699 D AvrcpMediaPlayerList: sessionUpdatedCallback(): packageName: app.ember.audiobooks
+12-02 20:13:58.623   699   699 D AvrcpMediaPlayerList: sendMediaUpdate
+12-02 20:13:58.623   699   699 D AvrcpMediaPlayerList: sendMediaUpdate state=null
+12-02 20:13:58.623   699   699 D AvrcpTargetService: onMediaUpdated: track_changed=true state=true queue=true
+12-02 20:13:58.623   699   699 D AvrcpNativeInterface: sendMediaUpdate: metadata=true playStatus=true queue=true
+12-02 20:13:58.623   699   699 D AvrcpTargetJni: sendMediaUpdateNative
+12-02 20:13:58.623   699   699 I bt_stack: [INFO:avrcp_service.cc(346)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=1 :  play_state=1 :  queue=1
+12-02 20:13:58.623   699   699 D AvrcpMediaPlayerList: Removing media player app.ember.audiobooks
+12-02 20:13:58.623   699   699 D AvrcpMediaPlayerList: app.ember.audiobooks doesn't have a browse service. Recycle player ID.
+12-02 20:13:58.623   503   642 I ActivityManager: Process app.ember.audiobooks (pid 2416) has died: fg  TOP 
+12-02 20:13:58.623   503   546 I libprocessgroup: Successfully killed process cgroup uid 10130 pid 2416 in 0ms
+12-02 20:13:58.623   503  1750 I WindowManager: WIN DEATH: Window{19ce473 u0 app.ember.audiobooks/app.ember.ui.MainActivity}

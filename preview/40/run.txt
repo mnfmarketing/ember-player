@@ -11,8 +11,8 @@
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put global hide_error_dialogs 1
 + adb shell settings put secure anr_show_background 0
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put secure anr_show_background 0
-+ adb install -r Ember-39.apk
-+ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-39.apk
++ adb install -r Ember-40.apk
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-40.apk
 Performing Streamed Install
 Success
 + adb shell pm grant app.ember.audiobooks android.permission.POST_NOTIFICATIONS
@@ -41,8 +41,8 @@ Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: app.ember.audiobooks/app.ember.ui.MainActivity
-TotalTime: 1432
-WaitTime: 1443
+TotalTime: 1007
+WaitTime: 1010
 Complete
 + sleep 4
 + adb shell am force-stop app.ember.audiobooks
@@ -53,8 +53,8 @@ Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extra
 Status: ok
 LaunchState: COLD
 Activity: app.ember.audiobooks/app.ember.ui.MainActivity
-TotalTime: 1303
-WaitTime: 1312
+TotalTime: 797
+WaitTime: 800
 Complete
 + sleep 30
 + adb logcat -c
@@ -89,45 +89,70 @@ Warning: Activity not started, intent has been delivered to currently running to
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
 ++ dirname ci/quick.sh
 + source ci/focus.sh
-++ say 'Search finds chapter names'
-++ echo '== Search finds chapter names'
+++ say 'The new setting'
+++ echo '== The new setting'
 ++ tee -a smoke-out/focus.txt
-== Search finds chapter names
-++ open_route 'search?q=Ball'
-++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route 'search?q=Ball'
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route 'search?q=Ball'
-Warning: Activity not started, intent has been delivered to currently running top-most instance.
-++ sleep 5
-++ shot f01-search-chapters 1
-++ sleep 1
-++ adb exec-out screencap -p
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
-++ say 'A link to a screen that doesn'\''t exist is ignored'
-++ echo '== A link to a screen that doesn'\''t exist is ignored'
-++ tee -a smoke-out/focus.txt
-== A link to a screen that doesn't exist is ignored
-++ open_route search/Ball
-++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route search/Ball
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route search/Ball
+== The new setting
+++ open_route settings/playback
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route settings/playback
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route settings/playback
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
 ++ sleep 3
-++ shot f02-bad-link-ignored 1
+++ shot f01-playback-settings 1
 ++ sleep 1
 ++ adb exec-out screencap -p
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ say 'Keep playing, then play a sound from another app: Ember should still be playing'
+++ echo '== Keep playing, then play a sound from another app: Ember should still be playing'
+++ tee -a smoke-out/focus.txt
+== Keep playing, then play a sound from another app: Ember should still be playing
+++ tap_text 'Keep playing'
+++ adb shell uiautomator dump /sdcard/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
+++ adb pull /sdcard/ui.xml /tmp/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 29.1 MB/s (31819 bytes in 0.001s)
+++ python3 - 'Keep playing'
+tapped Keep playing at 623,2038
+++ sleep 2
+++ shot f02-keep-playing 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ open_route player
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route player
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route player
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ sleep 3
+++ adb shell cmd media_session dispatch play
+++ adb shell dumpsys audio
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys audio
+++ grep -A6 'Audio Focus stack'
+++ tee -a smoke-out/focus.txt
+Audio Focus stack entries (last is top of stack):
+
+
+No external focus policy
+
+
+
+++ adb shell dumpsys media_session
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys media_session
+++ grep -E state=PlaybackState
+++ head -3
+++ tee -a smoke-out/focus.txt
+      state=PlaybackState {state=3, position=272992, buffered position=383100, speed=1.0, updated=93763, actions=7340031, custom actions=[], active item id=0, error=null}
 + selfcheck quick-end.json
 + adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_selfcheck quick-end.json
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_selfcheck quick-end.json
-Warning: Activity not started, intent has been delivered to currently running top-most instance.
 + sleep 5
 + adb pull /sdcard/Download/EmberTest/quick-end.json smoke-out/quick-end.json
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/Download/EmberTest/quick-end.json smoke-out/quick-end.json
-/sdcard/Download/EmberTest/quick-end.json: 1 file pulled, 0 skipped. 0.1 MB/s (2364 bytes in 0.042s)
+/sdcard/Download/EmberTest/quick-end.json: 1 file pulled, 0 skipped. 0.1 MB/s (2365 bytes in 0.041s)
 + finish_logs
 + adb logcat -d
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb logcat -d
 + grep -E 'FATAL EXCEPTION|AndroidRuntime' -A 25 smoke-out/logcat.txt
-+ true
 + grep -E 'ANR in app.ember' -A 4 smoke-out/logcat.txt
 + true
 + grep -iE 'ember|ExoPlayer|MediaSession|Room|SQLite' smoke-out/logcat.txt
