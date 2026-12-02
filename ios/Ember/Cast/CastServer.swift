@@ -28,13 +28,16 @@ final class CastServer: @unchecked Sendable {
         listener = l
         l.newConnectionHandler = { [weak self] c in self?.handle(c) }
         l.start(queue: q)
-        for _ in 0..<40 {
+        // Usually ready at once; a busy device can take a few seconds.
+        for _ in 0..<200 {
             if let p = l.port?.rawValue, p != 0 {
                 port = p
                 return true
             }
             try? await Task.sleep(for: .milliseconds(50))
         }
+        l.cancel()
+        listener = nil
         return false
     }
 
