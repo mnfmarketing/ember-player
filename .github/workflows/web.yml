@@ -49,7 +49,10 @@ jobs:
           EMBER_WEB_VERSION: web-${{ github.run_number }}
         run: npm run build
       - name: Browser checks and screenshots
+        env:
+          EMBER_CHROME: chrome
         run: |
+          set -o pipefail
           npm i --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
           npx vite preview --port 4173 --strictPort &

@@ -5,7 +5,8 @@ const base = process.argv[2] || 'http://localhost:4173/'
 const fails = []
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m) }
 
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+// On CI, Google Chrome (Playwright's own Chromium can't play AAC, which M4B audiobooks use).
+const browser = await chromium.launch({ channel: process.env.EMBER_CHROME || undefined, args: ['--autoplay-policy=no-user-gesture-required'] })
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
 const errs = []
 page.on('pageerror', e => errs.push(e.message))
