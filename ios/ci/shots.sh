@@ -105,11 +105,14 @@ fi
 if [ "${EMBER_SHOTS:-all}" = few ]; then
   xcrun simctl ui "$PHONE" appearance light
   # Ember-iOS-6: the Fold's Ember-27 to 31 (the player came through in ios-run/41).
-  shot "$PHONE" "p-f-01-book-page" book 12
-  shot "$PHONE" "p-f-02-books-series" books 10 -booksView 1 -booksFilters ""
-  shot "$PHONE" "p-f-03-books-narrators" books 10 -booksView 2 -byNarrator YES
-  shot "$PHONE" "p-f-04-home-next-in-series" home 10
-  shot "$PHONE" "p-f-05-settings-playback" settings-playback 10
+  # The simulator is often slow just after the warm-up: a settling shot first, the book page twice.
+  sleep 20
+  shot "$PHONE" "p-f-00-settle" home 10
+  shot "$PHONE" "p-f-01-books-narrators" books 10 -booksView 2 -byNarrator YES
+  shot "$PHONE" "p-f-02-book-page" book 15
+  shot "$PHONE" "p-f-03-books-series" books 12 -booksView 1 -booksFilters ""
+  shot "$PHONE" "p-f-04-settings-playback" settings-playback 10
+  shot "$PHONE" "p-f-05-book-page-again" book 15
   crashes
   xcrun simctl shutdown all > /dev/null 2>&1 < /dev/null || true
   exit 0
