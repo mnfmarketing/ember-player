@@ -80,6 +80,10 @@ private let settingIndex: [SettingHit] = [
     SettingHit(label: "Accent color", section: .appearance, words: "colour highlight book cover custom"),
     SettingHit(label: "Ask for a rating when a book ends", section: .playback, words: "finished storygraph goodreads rate"),
     SettingHit(label: "Clip length", section: .playback, words: "clips quote share"),
+    SettingHit(label: "When other apps play sound", section: .playback, words: "interrupt interrupted navigation maps waze directions duck mix pause stops"),
+    SettingHit(label: "Count a book as finished", section: .playback, words: "finished credits end done complete"),
+    SettingHit(label: "Even out loudness", section: .sound, words: "loudness volume level normalize quiet loud"),
+    SettingHit(label: "Download the next book in a series", section: .downloads, words: "drive offline next sequel series auto"),
     SettingHit(label: "Fade out", section: .sleep, words: "sleep volume quieter"),
     SettingHit(label: "Bedtime", section: .sleep, words: "sleep night automatic evening"),
     SettingHit(label: "Flip to pause", section: .sleep, words: "face down turn over"),
@@ -252,8 +256,9 @@ private struct DownloadsSection: View {
     var body: some View {
         Section {
             NavigationLink { DownloadsView() } label: { Label("Downloads", systemImage: "arrow.down.circle") }
+            Toggle("Download the next book in a series", isOn: Bindable(app.settings).autoGetNext)
         } footer: {
-            Text("What's downloading, and the episodes and Google Drive books saved on this \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"). Remove them there to free up space.")
+            Text("What's downloading, and the episodes and Google Drive books saved on this \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"). Remove them there to free up space. When a Google Drive book is in its last 45 minutes, the next one in its series downloads so it's ready offline.")
         }
     }
 }
@@ -406,6 +411,27 @@ private struct PlaybackSection: View {
             Text("Rewind after a pause goes back a little after short pauses, the full amount after a few minutes, and more after an hour or a night.")
         }
         Section {
+            Picker("When other apps play sound", selection: $s.otherAudio) {
+                Text("Lower the volume").tag(1)
+                Text("Keep playing").tag(2)
+                Text("Pause").tag(0)
+            }
+        } footer: {
+            switch s.otherAudio {
+            case 1: Text("Directions, notifications and other short sounds play over your book at a lower volume. Music, videos and calls still pause it.")
+            case 2: Text("Ember never stops for other apps; both play at once. iOS doesn't show lock-screen or AirPods controls in this mode, so use the app or Control Center to pause.")
+            default: Text("Ember pauses for spoken prompts from other apps and carries on after.")
+            }
+        }
+        Section {
+            Picker("Count a book as finished", selection: $s.finishWithinSec) {
+                Text("At the end").tag(0)
+                ForEach([60, 120, 300], id: \.self) { Text("\($0 / 60) min before the end").tag($0) }
+            }
+        } footer: {
+            Text("Credits and previews of the next book often fill the last minutes, so a book counts as finished this close to the end. It keeps playing if you're still listening.")
+        }
+        Section {
             Toggle("Ask for a rating when a book ends", isOn: $s.rateOnFinish)
         } footer: {
             Text("Rate it, then log it on StoryGraph or Goodreads in one tap.")
@@ -479,9 +505,10 @@ private struct SoundSection: View {
         Section {
             Toggle("Trim silence", isOn: changed($s.trimSilence))
             Toggle("Voice boost", isOn: changed($s.voiceBoost))
+            Toggle("Even out loudness", isOn: changed($s.levelLoudness))
         } footer: {
             let saved = UserDefaults.standard.double(forKey: "trimSavedMs")
-            Text("Trim silence hurries through the quiet between sentences\(saved > 60_000 ? " (it has saved you \(Fmt.duration(Int64(saved))) so far)" : ""). Voice boost makes quiet narrators louder without distorting. A book can have its own: open its Sound from the player or the book's page.")
+            Text("Trim silence hurries through the quiet between sentences\(saved > 60_000 ? " (it has saved you \(Fmt.duration(Int64(saved))) so far)" : ""). Voice boost makes quiet narrators louder without distorting. Even out loudness brings every book to about the same volume. A book can have its own: open its Sound from the player or the book's page.")
         }
     }
 

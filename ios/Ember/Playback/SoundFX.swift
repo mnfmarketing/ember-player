@@ -42,7 +42,7 @@ final class SoundFX {
     private(set) var trimming = false
     private var lastGains: [Int] = []
 
-    func set(eq: Bool, gains: [Int], boost: Bool, trim: Bool) {
+    func set(eq: Bool, gains: [Int], boost: Bool, trim: Bool, level: Bool = false) {
         if gains != lastGains {
             lastGains = gains
             let g = gains.map(Float.init) + [0, 0, 0, 0, 0]
@@ -51,9 +51,10 @@ final class SoundFX {
         }
         fx.pointee.eq = eq ? 1 : 0
         fx.pointee.boost = boost ? 1 : 0
+        fx.pointee.level = level ? 1 : 0
         fx.pointee.detect = trim ? 1 : 0
         trimming = trim
-        anyOn = eq || boost || trim
+        anyOn = eq || boost || trim || level
     }
 
     var silent: Bool { fx.pointee.silent != 0 }

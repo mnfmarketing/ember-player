@@ -118,6 +118,7 @@ final class Player {
 
     /// Loads a book at its saved place (and plays it unless `play` is false).
     func playBook(_ id: String, play: Bool = true) {
+        if softFinishedID == id, loaded?.id != id { softFinishedID = nil }
         if loaded?.id == id {
             if play { resume() }
             return
@@ -412,7 +413,7 @@ final class Player {
                 boost = b.voiceBoost
             }
         }
-        sound.set(eq: settings.eqOn, gains: SoundPresets.gains(settings), boost: boost, trim: trim)
+        sound.set(eq: settings.eqOn, gains: SoundPresets.gains(settings), boost: boost, trim: trim, level: settings.levelLoudness)
         if sound.anyOn, !tapped, let item = av.currentItem {
             tapped = true
             sound.attach(item)
@@ -493,9 +494,35 @@ final class Player {
                 try? library.context.save()
             }
         } else {
+            if softFinishedID == l.id { return }
+            let within = Int64(settings.finishWithinSec) * 1000
+            // Near the end, the next Drive book in the series downloads so it's ready offline.
+            if l.durationMs - positionMs <= 45 * 60_000, settings.autoGetNext, !nextFetched.contains(l.id) {
+                nextFetched.insert(l.id)
+                if let b = library.book(l.id), let next = nextInSeries(b), next.source == Book.sourceDrive, library.isDownloaded(next.id) == false {
+                    Task { await library.download(next.id) }
+                }
+            }
+            // Close enough to the end (credits, a preview of the next book): finished now, still playing.
+            if within > 0, l.durationMs > within * 3, positionMs >= l.durationMs - within, isPlaying, let b = library.book(l.id) {
+                softFinishedID = l.id
+                b.status = Book.statusFinished
+                b.finishedAt = Clock.now
+                b.lastPlayedAt = Clock.now
+                b.positionMs = b.durationMs
+                library.changed()
+                finished = b.id
+                onSyncWorthy?("finished")
+                return
+            }
             library.setProgress(l.id, positionMs: positionMs)
         }
     }
+
+    /// The book this session already counted as finished near its end.
+    @ObservationIgnored private var softFinishedID: String?
+    /// Books whose sequel this session already asked to download.
+    @ObservationIgnored private var nextFetched: Set<String> = []
 
     /// The end of each file skips the book's repeated outro.
     private func outroWatch() {
@@ -577,13 +604,17 @@ final class Player {
             return
         }
         if let b = library.book(l.id) {
-            b.status = Book.statusFinished
-            b.finishedAt = Clock.now
-            b.lastPlayedAt = Clock.now
-            b.positionMs = b.durationMs
-            library.changed()
-            finished = b.id
-            onSyncWorthy?("finished")
+            // Already counted as finished a little before the end: just move on.
+            if softFinishedID != b.id {
+                b.status = Book.statusFinished
+                b.finishedAt = Clock.now
+                b.lastPlayedAt = Clock.now
+                b.positionMs = b.durationMs
+                library.changed()
+                finished = b.id
+                onSyncWorthy?("finished")
+            }
+            softFinishedID = nil
             // Up Next first, then the next book in the series.
             for nextID in settings.upNext where nextID != b.id {
                 if let next = library.book(nextID), !next.isExternal {

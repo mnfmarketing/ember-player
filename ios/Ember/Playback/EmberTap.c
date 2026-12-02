@@ -22,6 +22,9 @@ typedef struct {
     double z1[MAXCH][BANDS], z2[MAXCH][BANDS];
     double gain;
     double quiet;
+    // Loudness leveling: the smoothed speech level and the gain applied.
+    double level, levelGain, blockSum;
+    long blockCount;
 } TapState;
 
 EmberFX *EmberFXCreate(void) {
@@ -148,8 +151,37 @@ static void tapProcess(MTAudioProcessingTapRef tap, CMItemCount frames, MTAudioP
     }
     s->eqWasOn = eq;
 
-    // Voice boost (+7 dB) and a limiter, which also catches anything the equalizer pushed too loud.
-    if (fx->boost || eq) {
+    // Even out loudness: bring speech toward about -20 dBFS (between -6 and +12 dB), ignoring pauses.
+    // The limiter below catches any peaks it lifts.
+    if (fx->level) {
+        long block = (long)(s->rate / 20);  // 50 ms
+        double levelCoef = exp(-0.05 / 3.0);
+        double gainCoef = exp(-1.0 / (1.5 * s->rate));
+        if (s->level <= 0) { s->level = 0.1; s->levelGain = 1; }
+        double g = s->levelGain;
+        for (long i = 0; i < n; i++) {
+            double sq = 0;
+            for (int c = 0; c < chs; c++) { double v = p[c][i * stride]; sq += v * v; }
+            s->blockSum += sq / chs;
+            if (++s->blockCount >= block) {
+                double rms = sqrt(s->blockSum / (double)s->blockCount);
+                if (rms > 0.006) s->level = s->level * levelCoef + rms * (1 - levelCoef);
+                s->blockSum = 0;
+                s->blockCount = 0;
+            }
+            double want = 0.1 / (s->level > 1e-4 ? s->level : 1e-4);
+            if (want < 0.5) want = 0.5;
+            if (want > 4.0) want = 4.0;
+            g = want + (g - want) * gainCoef;
+            for (int c = 0; c < chs; c++) p[c][i * stride] = (float)(p[c][i * stride] * g);
+        }
+        s->levelGain = g;
+    } else {
+        s->levelGain = 1;
+    }
+
+    // Voice boost (+7 dB) and a limiter, which also catches anything the equalizer or leveling pushed too loud.
+    if (fx->boost || eq || fx->level) {
         double pre = fx->boost ? 2.24 : 1.0;
         const double ceiling = 0.92;
         double release = 1.0 - exp(-1.0 / (0.15 * s->rate));

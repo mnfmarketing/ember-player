@@ -12,6 +12,8 @@ typedef struct EmberFX {
     float gains[5];
     int eq;
     int boost;
+    /// Even out loudness (a slow automatic gain toward one speech level).
+    int level;
     /// Watch for quiet stretches (trim silence).
     int detect;
     /// Bumped whenever the gains change, so the tap redesigns its filters.
