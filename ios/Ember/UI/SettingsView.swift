@@ -844,6 +844,7 @@ struct SearchView: View {
         .searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Books, authors, shows")
         .overlay { if q.isEmpty { ContentUnavailableView("Search everything", systemImage: "magnifyingglass", description: Text("Books, authors, narrators, series, chapter names, bookmarks, shows and episodes.")) } }
         .navigationDestination(for: BookRoute.self) { BookView(bookID: $0.id) }
+        .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0) }
         .navigationDestination(for: ShowRoute.self) { ShowView(podcastID: $0.id) }
     }
 

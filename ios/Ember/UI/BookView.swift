@@ -279,7 +279,6 @@ struct BookView: View {
             }
         }
         .environment(\.colorScheme, .dark)
-        .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0).environment(\.colorScheme, scheme) }
         .sheet(isPresented: $showLog) { ListenLogView(bookID: b.id, title: b.displayTitle) }
         .sheet(isPresented: $showMarks) { BookmarksView(bookID: b.id) }
         .sheet(isPresented: $showSound) { BookSoundView(book: b).presentationDetents([.medium, .large]) }

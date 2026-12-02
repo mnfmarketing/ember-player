@@ -295,5 +295,6 @@ struct DownloadsView: View {
         }
         .navigationTitle("Downloads")
         .navigationDestination(for: BookRoute.self) { BookView(bookID: $0.id) }
+        .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0) }
     }
 }
