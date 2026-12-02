@@ -19,6 +19,11 @@ struct BookView: View {
     @State private var readingPDF = false
     @State private var merging = false
     @State private var confirmSplit = false
+    @State private var lookupChapters = false
+    @State private var chaptersOpen = true
+    @State private var detailsOpen = false
+    @State private var finishOpen = false
+    @State private var moreText = false
 
     init(bookID: String) {
         self.bookID = bookID
@@ -47,12 +52,29 @@ struct BookView: View {
                     .frame(width: 200, height: 200)
                     .shadow(color: .black.opacity(0.5), radius: 20, y: 10)
                     .padding(.top, 8)
-                VStack(spacing: 3) {
+                VStack(spacing: 4) {
                     Text(b.title).font(.title2.weight(.bold)).multilineTextAlignment(.center)
-                    if !b.author.isEmpty { Text(b.author).font(.body).foregroundStyle(soft) }
-                    let extra = [b.narrator.isEmpty ? nil : "Narrated by \(b.narrator)",
-                                 b.series.isEmpty ? nil : (b.seriesIndex.map { "\(b.series), Book \(Int($0))" } ?? b.series)].compactMap { $0 }
-                    if !extra.isEmpty { Text(extra.joined(separator: " · ")).font(.subheadline).foregroundStyle(soft.opacity(0.85)).multilineTextAlignment(.center) }
+                    if !b.author.isEmpty {
+                        NavigationLink(value: CollectionRoute(kind: .author, name: b.author)) { Text(b.author).font(.body.weight(.medium)).foregroundStyle(soft) }
+                            .buttonStyle(.plain)
+                    }
+                    // Tap a narrator for everything they've read.
+                    if let first = Collections.narrators(b).first {
+                        NavigationLink(value: CollectionRoute(kind: .narrator, name: first)) {
+                            Text("Read by \(b.narrator)").font(.subheadline).foregroundStyle(soft.opacity(0.85)).multilineTextAlignment(.center)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if !b.series.isEmpty {
+                        NavigationLink(value: CollectionRoute(kind: .series, name: b.series.trimmingCharacters(in: .whitespaces))) {
+                            Text(b.series + (b.seriesIndex.map { " · Book \(Fmt.seriesNumber($0))" } ?? ""))
+                                .font(.subheadline.weight(.medium))
+                                .padding(.horizontal, 12).padding(.vertical, 4)
+                                .background(.white.opacity(0.14), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 4)
+                    }
                 }
                 .foregroundStyle(.white)
 
@@ -85,66 +107,82 @@ struct BookView: View {
                 }
                 }
 
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        Pill(title: "Listening log", icon: "clock.arrow.circlepath") { showLog = true }
-                        Pill(title: "Bookmarks", icon: "bookmark") { showMarks = true }
-                        if !b.isExternal {
-                            Pill(title: "Sound", icon: "slider.horizontal.3") { showSound = true }
-                            Pill(title: "Clips", icon: "scissors") { showClips = true }
+                if !b.isExternal {
+                    // How far along, and the chapter you're in.
+                    VStack(spacing: 6) {
+                        ProgressLine(value: b.durationMs > 0 ? Double(pos) / Double(b.durationMs) : 0, tint: .white)
+                        HStack {
+                            Text(b.status == Book.statusFinished ? "Finished" : b.status == Book.statusNew && !playing ? "Not started" : "\(b.durationMs > 0 ? Int(pos * 100 / b.durationMs) : 0)%")
+                            Spacer()
+                            Text(b.status == Book.statusInProgress || playing ? "\(Fmt.duration(max(b.durationMs - pos, 0))) left of \(Fmt.duration(b.durationMs))" : Fmt.duration(b.durationMs))
                         }
-                        if b.pdf != nil { Pill(title: "PDF", icon: "doc.richtext") { readingPDF = true } }
-                    }
-                    .padding(.horizontal, 2)
-                }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
-
-                HStack(spacing: 0) {
-                    if b.isExternal {
-                        Fact(label: "LISTENING IN", value: ExternalApp.from(b.externalApp).label, soft: soft)
-                        Divider().frame(height: 30).overlay(.white.opacity(0.25))
-                        Fact(label: b.status == Book.statusFinished ? "FINISHED" : "PROGRESS", value: b.status == Book.statusFinished ? "✓" : "\(b.positionMs)%", soft: soft)
-                    } else {
-                        Fact(label: "LENGTH", value: Fmt.duration(b.durationMs), soft: soft)
-                        Divider().frame(height: 30).overlay(.white.opacity(0.25))
-                        Fact(label: b.status == Book.statusFinished ? "FINISHED" : "LEFT", value: b.status == Book.statusFinished ? "✓" : Fmt.duration(max(b.durationMs - pos, 0)), soft: soft)
-                    }
-                    Divider().frame(height: 30).overlay(.white.opacity(0.25))
-                    VStack(spacing: 2) {
-                        Text("RATING").font(.caption).foregroundStyle(soft)
-                        HStack(spacing: 2) {
-                            ForEach(1...5, id: \.self) { n in
-                                Image(systemName: n <= b.rating ? "star.fill" : "star")
-                                    .font(.caption).foregroundStyle(n <= b.rating ? Color(hex: 0xF3D9A4) : .white.opacity(0.4))
-                                    .onTapGesture {
-                                        b.rating = b.rating == n ? 0 : n
-                                        app.library.changed()
-                                    }
+                        .font(.caption).foregroundStyle(soft)
+                        if chapters.count > 1, b.status == Book.statusInProgress || playing, chapters.indices.contains(current) {
+                            Button { chaptersOpen = true } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "list.bullet")
+                                    Text(chapters[current].title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    Text("· \(current + 1) of \(chapters.count)").font(.caption).foregroundStyle(soft)
+                                    Spacer()
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(soft)
+                                }
+                                .foregroundStyle(.white)
                             }
-                        }
-                        .accessibilityElement()
-                        .accessibilityLabel("Rating \(b.rating) of 5")
-                        .accessibilityAdjustableAction { dir in
-                            b.rating = dir == .increment ? min(b.rating + 1, 5) : max(b.rating - 1, 0)
-                            app.library.changed()
+                            .buttonStyle(.plain)
+                            .padding(.top, 4)
                         }
                     }
-                    .frame(maxWidth: .infinity)
+                }
+
+                // Four quick ones, like the player's bottom row.
+                HStack(spacing: 0) {
+                    QuickAction(title: "Listening log", icon: "clock.arrow.circlepath") { showLog = true }
+                    if b.pdf != nil { QuickAction(title: "PDF", icon: "doc.richtext") { readingPDF = true } }
+                    QuickAction(title: "Bookmarks", icon: "bookmark") { showMarks = true }
+                    if !b.isExternal { QuickAction(title: "Clips", icon: "scissors") { showClips = true } }
                 }
                 .foregroundStyle(.white)
+                .padding(.vertical, 6)
+                .overlay(alignment: .top) { Divider().overlay(.white.opacity(0.2)) }
+                .overlay(alignment: .bottom) { Divider().overlay(.white.opacity(0.2)) }
+
+                HStack {
+                    Text("Your rating").font(.subheadline).foregroundStyle(soft)
+                    Spacer()
+                    HStack(spacing: 4) {
+                        ForEach(1...5, id: \.self) { n in
+                            Image(systemName: n <= b.rating ? "star.fill" : "star")
+                                .foregroundStyle(n <= b.rating ? Color(hex: 0xF3D9A4) : .white.opacity(0.4))
+                                .onTapGesture {
+                                    b.rating = b.rating == n ? 0 : n
+                                    app.library.changed()
+                                }
+                        }
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel("Rating \(b.rating) of 5")
+                    .accessibilityAdjustableAction { dir in
+                        b.rating = dir == .increment ? min(b.rating + 1, 5) : max(b.rating - 1, 0)
+                        app.library.changed()
+                    }
+                }
 
                 if let saved = app.library.isDownloaded(b.id) {
                     DriveRow(bookID: b.id, saved: saved, soft: soft)
                 }
 
                 if !b.desc.isEmpty {
-                    Text(b.desc).font(.subheadline).foregroundStyle(soft).frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(b.desc).font(.subheadline).foregroundStyle(soft).lineLimit(moreText ? nil : 4)
+                        if !moreText, b.desc.count > 220 { Button("More") { moreText = true }.font(.subheadline.weight(.semibold)).foregroundStyle(.white) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 if !chapters.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Chapters").font(.title3.weight(.bold)).foregroundStyle(.white)
+                        SectionToggle(title: "Chapters", extra: "\(chapters.count)", open: $chaptersOpen)
+                        if chaptersOpen {
                         VStack(spacing: 0) {
                             ForEach(Array(chapters.enumerated()), id: \.offset) { i, c in
                                 Button {
@@ -176,6 +214,31 @@ struct BookView: View {
                             }
                         }
                         .background(Color(.secondarySystemBackground).opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        }
+                    }
+                }
+
+                SectionToggle(title: "Details", extra: nil, open: $detailsOpen)
+                if detailsOpen {
+                    let listened = app.library.listenedMs(b.id, playingHere: playing && player.isPlaying)
+                    VStack(spacing: 8) {
+                        if !b.isExternal {
+                            Detail(label: "Length", value: Fmt.duration(b.durationMs))
+                            if listened >= 60_000 { Detail(label: "Time listened", value: Fmt.duration(listened)) }
+                        }
+                        Detail(label: "Added", value: b.addedAt.formatted(date: .abbreviated, time: .omitted))
+                        if b.finishedAt > 0 { Detail(label: "Finished", value: Date(timeIntervalSince1970: Double(b.finishedAt) / 1000).formatted(date: .abbreviated, time: .omitted)) }
+                        Detail(label: "Source", value: b.isExternal ? ExternalApp.from(b.externalApp).label : b.source == Book.sourceDrive ? "Google Drive" : "On this \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")")
+                    }
+                    .foregroundStyle(.white)
+                }
+
+                SectionToggle(title: "When you finish", extra: "StoryGraph · Goodreads", open: $finishOpen)
+                if finishOpen {
+                    HStack(spacing: 10) {
+                        Link(destination: ReadingSites.storyGraph(b)) { Label("StoryGraph", systemImage: "arrow.up.right") }.buttonStyle(.glass)
+                        Link(destination: ReadingSites.goodreads(b)) { Label("Goodreads", systemImage: "arrow.up.right") }.buttonStyle(.glass)
+                        Spacer()
                     }
                 }
             }
@@ -198,6 +261,8 @@ struct BookView: View {
                     Button { editing = true } label: { Label("Edit details", systemImage: "pencil") }
                     if !b.isExternal {
                         Button { editingChapters = true } label: { Label("Edit chapters", systemImage: "list.number") }
+                        Button { lookupChapters = true } label: { Label("Get chapter names", systemImage: "text.magnifyingglass") }
+                        Button { showSound = true } label: { Label("Sound", systemImage: "slider.horizontal.3") }
                         if app.library.isManualMerge(b) {
                             Button { confirmSplit = true } label: { Label("Split into its parts", systemImage: "square.split.2x1") }
                         } else if app.library.mergeCandidates(b).count > 1 {
@@ -214,6 +279,7 @@ struct BookView: View {
             }
         }
         .environment(\.colorScheme, .dark)
+        .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0).environment(\.colorScheme, scheme) }
         .sheet(isPresented: $showLog) { ListenLogView(bookID: b.id, title: b.displayTitle) }
         .sheet(isPresented: $showMarks) { BookmarksView(bookID: b.id) }
         .sheet(isPresented: $showSound) { BookSoundView(book: b).presentationDetents([.medium, .large]) }
@@ -224,6 +290,7 @@ struct BookView: View {
         }
         .navigationDestination(isPresented: $editing) { EditBookView(bookID: b.id).environment(\.colorScheme, scheme) }
         .navigationDestination(isPresented: $editingChapters) { ChapterEditorView(bookID: b.id).environment(\.colorScheme, scheme) }
+        .navigationDestination(isPresented: $lookupChapters) { ChapterEditorView(bookID: b.id, startLookup: true).environment(\.colorScheme, scheme) }
         .navigationDestination(isPresented: $readingPDF) { PDFScreen(bookID: b.id).environment(\.colorScheme, scheme) }
         .sheet(isPresented: $merging) { MergeSheet(bookID: b.id).environment(\.colorScheme, scheme) }
         .confirmationDialog("Split this book into its parts?", isPresented: $confirmSplit, titleVisibility: .visible) {
@@ -356,5 +423,61 @@ private struct DriveRow: View {
         .foregroundStyle(.white)
         .padding(14)
         .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// A heading that opens and closes what's under it (the book page's Chapters, Details, When you finish).
+private struct SectionToggle: View {
+    let title: String
+    let extra: String?
+    @Binding var open: Bool
+
+    var body: some View {
+        Button { withAnimation(.snappy) { open.toggle() } } label: {
+            HStack {
+                Text(title).font(.title3.weight(.bold))
+                if let extra { Text(extra).font(.subheadline).foregroundStyle(.white.opacity(0.6)).lineLimit(1) }
+                Spacer()
+                Image(systemName: "chevron.down").rotationEffect(.degrees(open ? 180 : 0)).foregroundStyle(.white.opacity(0.7))
+            }
+            .foregroundStyle(.white)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title), \(open ? "open" : "closed")")
+    }
+}
+
+/// An icon with a label under it.
+private struct QuickAction: View {
+    let title: String
+    let icon: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.title3).frame(height: 26)
+                Text(title).font(.caption).opacity(0.8).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct Detail: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(label).foregroundStyle(.white.opacity(0.65))
+            Spacer()
+            Text(value)
+        }
+        .font(.subheadline)
     }
 }
