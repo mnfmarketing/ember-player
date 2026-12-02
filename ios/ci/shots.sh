@@ -110,9 +110,12 @@ if [ "${EMBER_SHOTS:-all}" = few ]; then
   shot "$PHONE" "p-f-00-settle" home 10
   shot "$PHONE" "p-f-01-books-narrators" books 10 -booksView 2 -byNarrator YES
   shot "$PHONE" "p-f-02-book-page" book 15
+  sleep 15
+  limit 30 xcrun simctl io "$PHONE" screenshot "$OUT/p-f-02b-book-page-30s.png"
   shot "$PHONE" "p-f-03-books-series" books 12 -booksView 1 -booksFilters ""
   shot "$PHONE" "p-f-04-settings-playback" settings-playback 10
-  shot "$PHONE" "p-f-05-book-page-again" book 15
+  shot "$PHONE" "p-f-05-book-page-again" book 25
+  shot "$PAD" "t-f-01-book-page" book 25
   crashes
   xcrun simctl shutdown all > /dev/null 2>&1 < /dev/null || true
   exit 0

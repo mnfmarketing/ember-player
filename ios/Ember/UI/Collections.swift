@@ -88,7 +88,7 @@ struct SeriesStackTile: View {
             .padding(.top, 8).padding(.trailing, 8)
             ProgressLine(value: books.isEmpty ? 0 : Double(done) / Double(books.count), tint: .accentColor).padding(.top, 4)
             Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
-            Text("\(books.count) books · \(done) finished").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text("\(books.count) \(books.count == 1 ? "book" : "books") · \(done) finished").font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(name) series, \(books.count) books, \(done) finished")
