@@ -1,0 +1,17 @@
+demo ready on 7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA after 3s
+demo ready on 913B08F2-797C-473F-BBD0-D9841E96F080 after 51s
+p-f-00-settle
+TIMED OUT: xcrun simctl io 7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA screenshot ios-out/p-f-00-settle.png
+TIMED OUT: sample 15476 4 -file ios-out/hangs/p-f-00-settle-15476.txt
+TIMED OUT: sample 19471 4 -file ios-out/hangs/p-f-00-settle-19471.txt
+p-f-01-books-narrators
+p-f-02-book-page
+TIMED OUT: xcrun simctl io 7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA screenshot ios-out/p-f-02-book-page.png
+TIMED OUT: sample 15476 4 -file ios-out/hangs/p-f-02-book-page-15476.txt
+TIMED OUT: sample 23800 4 -file ios-out/hangs/p-f-02-book-page-23800.txt
+TIMED OUT: xcrun simctl io 7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA screenshot ios-out/p-f-02b-book-page-30s.png
+p-f-03-books-series
+TIMED OUT: xcrun simctl launch --terminate-running-process 7F81FA48-EEA2-44A5-AC62-55FB6DDF82EA app.ember.audiobooks -EmberDemo YES -EmberRoute books -booksView 1 -booksFilters 
+p-f-04-settings-playback
+p-f-05-book-page-again
+t-f-01-book-page
