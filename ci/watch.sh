@@ -18,7 +18,7 @@ adb logcat -c
 adb install -r "$APK" || exit 1
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell am start -S -n "$ACT" --ez demo true
-shot w1-now-playing 8
+shot w1-now-playing 14
 adb shell am start -S -n "$ACT" --ez demo true --es screen sleep
 shot w2-sleep-timer 6
 # Your books (from the phone; demo list here), a book, a saved book, storage.
