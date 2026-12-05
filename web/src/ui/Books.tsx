@@ -4,7 +4,7 @@ import { settings } from '../lib/settings'
 import { useWatch } from '../lib/signal'
 import { shortTitle } from '../lib/names'
 import { seriesGroups, people, stackFront } from '../lib/collections'
-import { type Book, STATUS_FINISHED, STATUS_IN_PROGRESS, STATUS_NEW, isExternal, progressOf } from '../lib/model'
+import { type Book, STATUS_FINISHED, STATUS_IN_PROGRESS, STATUS_NEW, isExternal, progressOf, lastUsedAt } from '../lib/model'
 import { Seg, openMenu, Cover } from './kit'
 import { BookTile, SeriesStack } from './BookBits'
 import { go, authorPath, narratorPath } from './router'
@@ -15,11 +15,12 @@ const FILTERS: [string, string, (b: Book) => boolean][] = [
   ['progress', 'In progress', b => b.status === STATUS_IN_PROGRESS && !isExternal(b)],
   ['new', 'Not started', b => b.status === STATUS_NEW && !isExternal(b)],
   ['finished', 'Finished', b => b.status === STATUS_FINISHED && !isExternal(b)],
+  ['ebooks', 'Ebooks', b => !!b.ebook],
   ['other', 'Other apps', b => isExternal(b)],
 ]
 
 export const SORTS: [string, string, (a: Book, b: Book) => number][] = [
-  ['recent', 'Recently played', (a, b) => b.lastPlayedAt - a.lastPlayedAt || b.addedAt - a.addedAt],
+  ['recent', 'Recently played', (a, b) => lastUsedAt(b) - lastUsedAt(a) || b.addedAt - a.addedAt],
   ['added', 'Recently added', (a, b) => b.addedAt - a.addedAt],
   ['title', 'Title', (a, b) => shortTitle(a.title).localeCompare(shortTitle(b.title))],
   ['author', 'Author', (a, b) => a.author.localeCompare(b.author) || a.series.localeCompare(b.series) || (a.seriesIndex ?? 0) - (b.seriesIndex ?? 0)],

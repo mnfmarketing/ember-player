@@ -70,15 +70,16 @@ export const SyncKeys = {
     }
     return out
   },
-  book(title: string, author: string, external: boolean): string | null {
+  /** Books in other apps get "x|" in front; books that are only ebooks "e|" (never the audiobook's place). */
+  book(title: string, author: string, external: boolean, ebook = false): string | null {
     const t = SyncKeys.norm(title)
     if (!t) return null
-    return (external ? 'x|' : '') + t + '|' + SyncKeys.norm(author)
+    return (external ? 'x|' : ebook ? 'e|' : '') + t + '|' + SyncKeys.norm(author)
   },
   show: (feed: string) => 'f|' + feed.trim(),
   episode: (feed: string, guid: string) => feed.trim() + '|' + guid,
   async logFile(bookKey: string): Promise<string> { return 'log-' + (await sha1Hex(bookKey)).slice(0, 20) + '.json' },
-  deletable: (k: string) => ['mark/', 'clip/', 'shelf/', 'shelfbook/', 'show/'].some(p => k.startsWith(p)),
+  deletable: (k: string) => ['mark/', 'clip/', 'shelf/', 'shelfbook/', 'show/', 'note/'].some(p => k.startsWith(p)),
 }
 
 export const FORMAT = 1

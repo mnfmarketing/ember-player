@@ -70,11 +70,11 @@ export function Sources() {
         </div>
         <div className="card">
           <div className="row" style={{ marginBottom: 8 }}><Upload size={22} color="var(--accent)" /><b>Files</b></div>
-          <p className="small muted" style={{ marginTop: 0 }}>Drop audiobook files anywhere on Ember, or pick them. They’re copied into this browser, so they play offline.</p>
+          <p className="small muted" style={{ marginTop: 0 }}>Drop audiobooks or ebooks anywhere on Ember, or pick them. They’re copied into this browser, so they work offline.</p>
           <button className="btn" onClick={() => fileInput.current?.click()}><Upload size={16} /> Pick files</button>
         </div>
       </div>
-      <input ref={fileInput} type="file" multiple accept="audio/*,.m4b,.m4a,.mp3,.jpg,.png" hidden onChange={async e => { const f = [...(e.target.files ?? [])]; e.target.value = ''; const n = await scans.addFiles(f); if (n) toast(`Added ${n} ${n === 1 ? 'book' : 'books'}`) }} />
+      <input ref={fileInput} type="file" multiple accept="audio/*,.m4b,.m4a,.mp3,.jpg,.png,.epub,.kepub,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.cbz,.pdf,.docx,.md,.markdown,.html,.htm,.txt" hidden onChange={async e => { const f = [...(e.target.files ?? [])]; e.target.value = ''; const n = await scans.addFiles(f); if (n) toast(`Added ${n} ${n === 1 ? 'book' : 'books'}`) }} />
       <input ref={folderInput} type="file" multiple hidden {...{ webkitdirectory: '' } as any} onChange={async e => { const f = [...(e.target.files ?? [])]; e.target.value = ''; const n = await scans.addFiles(f); if (n) toast(`Added ${n} ${n === 1 ? 'book' : 'books'}`) }} />
 
       <div className="listhead">Your library folders</div>

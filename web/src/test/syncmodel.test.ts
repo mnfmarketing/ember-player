@@ -28,6 +28,8 @@ describe('sync', () => {
     expect(SyncKeys.book('The Lantern Thief of Vell', 'Ada Wren', false)).toBe('thelanternthiefofvell|adawren')
     expect(SyncKeys.book('Café: Société', 'Zoë', false)).toBe(SyncKeys.book('cafe societe', 'ZOE', false))
     expect(SyncKeys.book('Saltglass', 'Corin Hale', true)).toBe('x|saltglass|corinhale')
+    expect(SyncKeys.book('The Lantern Thief', 'Ada Wren', false, true)).toBe('e|thelanternthief|adawren')
+    expect(SyncKeys.book('Saltglass', 'Corin Hale', true, true)).toBe('x|saltglass|corinhale')
     expect(SyncKeys.book('  ', 'Someone', false)).toBeNull()
     expect(await SyncKeys.logFile('a|b')).toMatch(/^log-[0-9a-f]{20}\.json$/)
   })
@@ -147,5 +149,20 @@ describe('sync', () => {
     expect(back.bookKey).toBe(bk)
     expect(back.cleared).toBe(7)
     expect(back.entries).toEqual(f.entries)
+  })
+  it('a deleted highlight is deleted everywhere', () => {
+    const note = Canon.obj({ b: bk, k: 'highlight', c: 'epubcfi(/6/4!/4/2,/1:0,/1:20)', t: 'The lantern', co: 'yellow', n: '', ch: 'One', f: 120 })
+    const shadow = { 'note/77': e(note, 77, fold) }
+    const remote = { 'note/77': e(note, 77, fold) }
+    const r = merge({ remote, shadow, local: {}, ownersNow: all, ownersBefore: all, me: fold, now: 200 })
+    expect(r.upload).toBe(true)
+    expect(r.merged['note/77'].v).toBeNull()
+    expect(SyncKeys.deletable('note/77')).toBe(true)
+  })
+  it('the reading place follows where you read last', () => {
+    const read = (f: number, lr: number) => Canon.obj({ c: 'epubcfi(/6/8)', f, lr, x: 'epub' })
+    const K = `b/${bk}/read`
+    const r = merge({ remote: { [K]: e(read(4000, 90), 90) }, shadow: { [K]: e(read(1000, 50), 50, fold) }, local: { [K]: li(read(2000, 70), bk, 70, true) }, ownersNow: all, ownersBefore: all, me: fold, now: 100 })
+    expect(r.apply[K].v).toBe(read(4000, 90))
   })
 })

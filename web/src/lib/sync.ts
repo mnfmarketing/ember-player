@@ -12,7 +12,8 @@ import {
   Canon, SyncKeys, merge, parseState, stateToJSON, emptyState, parseLog, logToJSON, mergeLogs, sameEntries,
   type SyncEntry, type LocalItem, type LogEntry,
 } from './syncmodel'
-import { type Book, isExternal, type ListenEvent } from './model'
+import { type Book, isExternal, isEbookOnly, isPlayable, EBOOK_SCALE, type ListenEvent } from './model'
+import { ebookExt } from './scan'
 
 // Keeps your place, notes, stats, podcasts and listening log the same as on your Fold and iPhone,
 // through Google Drive's hidden Ember folder. The same items and rules as the phones.
@@ -146,16 +147,29 @@ class SyncService extends Observable {
     const s: Snapshot = { items: {}, owners: new Set(['*']), books: new Map(), keyOf: new Map(), ownDays: new Map(), dbDays: new Map() }
     for (const b of library.books().sort((a, b) => b.lastPlayedAt - a.lastPlayedAt)) {
       if (b.source === 'demo' && !this.testRemote) continue
-      const bk = SyncKeys.book(b.title, b.author, isExternal(b))
+      const bk = SyncKeys.book(b.title, b.author, isExternal(b), isEbookOnly(b))
       if (!bk || s.books.has(bk)) continue
       s.books.set(bk, b)
       s.keyOf.set(b.id, bk)
       s.owners.add(bk)
-      s.items[`b/${bk}/pos`] = { v: Canon.obj({ p: b.positionMs, lp: b.lastPlayedAt, d: Math.floor(b.durationMs / 1000) }), o: bk, hint: b.lastPlayedAt, hinted: true }
+      if (!isEbookOnly(b)) {
+        s.items[`b/${bk}/pos`] = { v: Canon.obj({ p: b.positionMs, lp: b.lastPlayedAt, d: Math.floor(b.durationMs / 1000) }), o: bk, hint: b.lastPlayedAt, hinted: true }
+        s.items[`b/${bk}/speed`] = { v: Canon.obj({ v: Math.round(b.speed * 100) }), o: bk }
+        s.items[`b/${bk}/sound`] = { v: Canon.obj({ ce: b.customEffects, ts: b.trimSilence, vb: b.voiceBoost, si: b.skipIntroSec, so: b.skipOutroSec }), o: bk }
+      }
       s.items[`b/${bk}/status`] = { v: Canon.obj({ s: b.status, f: b.finishedAt }), o: bk }
-      s.items[`b/${bk}/speed`] = { v: Canon.obj({ v: Math.round(b.speed * 100) }), o: bk }
       s.items[`b/${bk}/rating`] = { v: Canon.obj({ v: b.rating }), o: bk }
-      s.items[`b/${bk}/sound`] = { v: Canon.obj({ ce: b.customEffects, ts: b.trimSilence, vb: b.voiceBoost, si: b.skipIntroSec, so: b.skipOutroSec }), o: bk }
+      // Where you are in the book's ebook (the place in the text, its file type, how far through).
+      if ((b.lastReadAt ?? 0) > 0) {
+        s.items[`b/${bk}/read`] = {
+          v: Canon.obj({ c: b.readCfi ?? '', f: Math.round((b.readFraction ?? 0) * 10_000), lr: b.lastReadAt ?? 0, x: extOfRef(b.ebook) }),
+          o: bk, hint: b.lastReadAt ?? 0, hinted: true,
+        }
+      }
+    }
+    for (const n of library.allNotes()) {
+      const bk = s.keyOf.get(n.bookId)
+      if (bk) s.items[`note/${n.createdAt}`] = { v: Canon.obj({ b: bk, k: n.kind, c: n.cfi, t: n.text, co: n.color, n: n.note, ch: n.chapter, f: Math.round(n.fraction * 10_000) }), o: bk }
     }
     for (const m of library.allBookmarks()) {
       const bk = s.keyOf.get(m.bookId)
@@ -239,6 +253,7 @@ class SyncService extends Observable {
       const v = json(e.v)
       if (key.startsWith('b/')) await this.applyBook(key, e, v, s)
       else if (key.startsWith('mark/')) await this.applyMark(key, v, s)
+      else if (key.startsWith('note/')) await this.applyNote(key, v, s)
       else if (key.startsWith('clip/')) await this.applyClip(key, v, s)
       else if (key.startsWith('shelf/')) await this.applyShelf(key.slice(6), v)
       else if (key.startsWith('shelfbook/')) await this.applyShelfBook(key, v, merged, s)
@@ -273,7 +288,14 @@ class SyncService extends Observable {
     const b = parts.length === 3 ? s.books.get(parts[1]) : undefined
     if (!b) return
     switch (parts[2]) {
-      case 'pos': return this.applyPlace(key, b, v, e)
+      case 'pos': return isEbookOnly(b) ? undefined : this.applyPlace(key, b, v, e)
+      case 'read': {
+        // The place in the text only works in the same kind of file; otherwise just how far through.
+        const fraction = Math.min(Math.max(int(v.f) / 10_000, 0), 1)
+        const cfi = (v.x ?? '') === extOfRef(b.ebook) ? (v.c ?? '') : ''
+        await library.updateBook(b.id, { readCfi: cfi, readFraction: fraction, lastReadAt: int(v.lr), ...(isEbookOnly(b) ? { positionMs: Math.round(fraction * EBOOK_SCALE) } : {}) })
+        return
+      }
       case 'status': return library.updateBook(b.id, { status: int(v.s), finishedAt: int(v.f) })
       case 'speed': return library.updateBook(b.id, { speed: Math.min(Math.max(int(v.v ?? 100) / 100, 0.5), 3.5) })
       case 'rating': return library.updateBook(b.id, { rating: int(v.v) })
@@ -298,6 +320,15 @@ class SyncService extends Observable {
     this.unfreeze(key)
     if (this.prompt?.key === key) this.prompt = null
     await library.updateBook(b.id, { positionMs: target, lastPlayedAt: lp })
+  }
+
+  private async applyNote(key: string, v: any, s: Snapshot) {
+    const created = parseInt(key.slice(5), 10)
+    if (!created) return
+    if (!v) { await library.deleteNote(created); return }
+    const b = s.books.get(v.b)
+    if (!b) return
+    await library.putNote({ bookId: b.id, kind: v.k ?? 'highlight', cfi: v.c ?? '', text: v.t ?? '', color: v.co ?? '', note: v.n ?? '', chapter: v.ch ?? '', fraction: int(v.f) / 10_000, createdAt: created })
   }
 
   private async applyMark(key: string, v: any, s: Snapshot) {
@@ -447,7 +478,7 @@ class SyncService extends Observable {
       return `${all.length}:${Math.max(0, ...all.map(e => e.at))}:${all.length ? all[0].uid : ''}`
     }
     for (const [bk, b] of s.books) {
-      if (isExternal(b)) continue
+      if (!isPlayable(b)) continue
       const name = await SyncKeys.logFile(bk)
       const sig = sigOf(b.id)
       const rec = index[bk]
@@ -484,3 +515,9 @@ class SyncService extends Observable {
 }
 
 export const sync = new SyncService()
+
+/** The ebook's file type ("epub", "mobi"…), so a place in the text only moves between the same kind of file. */
+function extOfRef(ref: string | null | undefined): string {
+  if (!ref) return ''
+  return ebookExt(ref.slice(ref.lastIndexOf('/') + 1))
+}

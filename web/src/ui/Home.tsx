@@ -8,7 +8,7 @@ import { useWatch } from '../lib/signal'
 import { shortTitle, Fmt } from '../lib/names'
 import { deep, soft } from '../lib/colors'
 import { nextUp } from '../lib/collections'
-import { type Book, STATUS_IN_PROGRESS, isExternal, epochDay } from '../lib/model'
+import { type Book, STATUS_IN_PROGRESS, STATUS_FINISHED, isExternal, isEbookOnly, isPlayable, epochDay } from '../lib/model'
 import { lsKey } from '../lib/env'
 import { Cover, useNarrow } from './kit'
 import { BookRow, NextInSeriesCard, playBookNow, appName } from './BookBits'
@@ -32,9 +32,12 @@ export function Home() {
   if (!library.loaded) return <div className="page" />
   if (!books.length && !podcasts.podcasts().length) return <Welcome />
 
-  const inProgress = books.filter(b => b.status === STATUS_IN_PROGRESS).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt)
-  const hero = (player.loaded && !player.loaded.isEpisode ? library.book(player.loaded.id) : undefined) ?? inProgress.find(b => !isExternal(b))
+  const inProgress = books.filter(b => b.status === STATUS_IN_PROGRESS && !isEbookOnly(b)).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt)
+  const hero = (player.loaded && !player.loaded.isEpisode ? library.book(player.loaded.id) : undefined) ?? inProgress.find(b => isPlayable(b))
   const rest = inProgress.filter(b => b.id !== hero?.id)
+  // Ebooks you're partway through: books that are only ebooks, and audiobooks whose ebook you've opened.
+  const reading = books.filter(b => b.ebook && (b.lastReadAt ?? 0) > 0 && b.status !== STATUS_FINISHED && (b.readFraction ?? 0) < 0.995)
+    .sort((a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0))
   const upNext = settings.get('upNext').map(id => library.book(id)).filter((b): b is Book => !!b)
   const next = nextUp(books)
   const recent = [...books].filter(b => !isExternal(b)).sort((a, b) => b.addedAt - a.addedAt).slice(0, 12)
@@ -55,6 +58,8 @@ export function Home() {
       {hero && <ContinueHero b={hero} narrow={narrow} />}
 
       {rest.length > 0 && <><h2 className="sec">Continue listening</h2><BookRow books={rest} /></>}
+
+      {reading.length > 0 && <><h2 className="sec">Keep reading</h2><ReadingRow books={reading} /></>}
 
       {next.length > 0 && (
         <>
@@ -198,6 +203,22 @@ function Welcome() {
           <a className="btn" href="?demo#/home">Try the demo library</a>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Ebooks you're partway through: a click picks up reading where you stopped. */
+function ReadingRow({ books }: { books: Book[] }) {
+  return (
+    <div className="hscroll">
+      {books.map(b => (
+        <button key={b.id} className="tile" onClick={() => go(`read/${encodeURIComponent(b.id)}`)} aria-label={`Keep reading ${shortTitle(b.title)}`}>
+          <Cover cover={b.cover} title={shortTitle(b.title)} color={b.coverColor} />
+          <div className="pline"><div style={{ width: `${Math.round((b.readFraction ?? 0) * 100)}%` }} /></div>
+          <div className="t clamp2">{shortTitle(b.title)}</div>
+          <div className="s ellipsis">{Math.round((b.readFraction ?? 0) * 100)}% read</div>
+        </button>
+      ))}
     </div>
   )
 }

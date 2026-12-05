@@ -55,6 +55,8 @@ const defaults = {
   otherAudio: 1,
   rememberWide: true,
   shortcutsShown: false,
+  /** The ebook reader's text and page settings (the reader's own format). */
+  readerPrefs: null as Record<string, unknown> | null,
 }
 
 export type SettingsData = typeof defaults

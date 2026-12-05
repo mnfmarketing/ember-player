@@ -8,8 +8,9 @@ import { library } from './library'
 import { putCover, loadCover } from './db'
 import { dominantColor } from './colors'
 import { google } from './google'
-import { newBook, type Book, type LibraryFolder, type Track } from './model'
+import { newBook, type Book, type LibraryFolder, type Track, KIND_EBOOK, EBOOK_SCALE } from './model'
 import { Observable } from './signal'
+import { readerInfo } from './ebook'
 
 // Finds the books in a folder (the same rules as the phones): a folder of audio files is one book; a
 // folder of M4Bs (or the top level) has one book per file; CD1/CD2/CD3 folders become one book.
@@ -23,6 +24,8 @@ interface Node {
   ref: string
   file?: File
   handle?: FileSystemHandle
+  /** Bytes (-1 when not known without opening it). */
+  size?: number
 }
 
 interface Found {
@@ -32,7 +35,44 @@ interface Found {
   cover: Node | null
   pdf: Node | null
   parts: number[]
+  /** The book's ebook (beside the audio), or the book itself when it's only an ebook. */
+  ebook?: Node | null
+  ebookOnly?: boolean
 }
+
+// Ebooks (the same rules as the phones). Best first: with the same book as an EPUB and a MOBI, the EPUB is used.
+const EBOOK_RANK = ['epub', 'kepub', 'azw3', 'mobi', 'azw', 'prc', 'fb2', 'fbz', 'docx', 'md', 'markdown', 'html', 'htm', 'xhtml', 'txt', 'cbz', 'pdf']
+/** Formats that go with an audiobook in its folder (text files there are usually notes; PDFs are extras). */
+const COMPANION_EXT = new Set(['epub', 'kepub', 'azw3', 'mobi', 'azw', 'prc', 'fb2', 'fbz'])
+const TEXTY = new Set(['txt', 'md', 'markdown', 'html', 'htm', 'xhtml', 'docx'])
+const NOT_BOOKS = /^(readme|read me|license|licence|changelog|info|notes?|description|desc|index|toc|contents|nfo|metadata|cover)\b/i
+const EXTRAS_FOLDER = /^(extras?|bonus( material)?|supplements?|supplementary|maps?|pdfs?|artwork|art|scans?|booklets?|covers?|images?)$/i
+const EXTRA_PDF = /\b(maps?|bonus|supplement(al|ary)?|booklet|extras?|companion|appendix|artwork|glossary|family tree|chart|illustrations?)\b/i
+
+export function ebookExt(name: string): string {
+  const n = name.toLowerCase()
+  if (n.endsWith('.fb2.zip')) return 'fbz'
+  if (n.endsWith('.kepub.epub')) return 'kepub'
+  return extOf(n)
+}
+const ebookBase = (name: string) => name.toLowerCase().replace(/\.fb2\.zip$/, '').replace(/\.kepub\.epub$/, '').replace(/\.[^.]*$/, '')
+const ebookRank = (n: Node) => { const i = EBOOK_RANK.indexOf(ebookExt(n.name)); return i < 0 ? 99 : i }
+const byRank = (a: Node, b: Node) => ebookRank(a) - ebookRank(b) || naturalCompare(a.name, b.name)
+
+function isEbookFile(n: Node): boolean {
+  if (n.isDir) return false
+  const ext = ebookExt(n.name)
+  if (!EBOOK_RANK.includes(ext)) return false
+  const base = baseOf(n.name).trim()
+  if (ext === 'pdf' && EXTRA_PDF.test(base)) return false
+  if (TEXTY.has(ext)) {
+    if (NOT_BOOKS.test(base)) return false
+    if (n.size !== undefined && n.size >= 0 && n.size < 30_000) return false
+  }
+  return true
+}
+const isCompanion = (n: Node) => !n.isDir && COMPANION_EXT.has(ebookExt(n.name))
+export const EBOOK_FORMATS = EBOOK_RANK
 
 const isAudio = (n: Node) => !n.isDir && AUDIO_EXT.has(extOf(n.name))
 const isImage = (n: Node) => !n.isDir && IMAGE_EXT.has(extOf(n.name))
@@ -55,13 +95,14 @@ async function walk(list: Lister, dir: Node, depth: number, out: Found[], keyOf:
   const pdfs = kids.filter(isPdf).sort(byName)
   const dirs = kids.filter(k => k.isDir).sort(byName)
   const folderCover = pickCover(images)
+  const companions = kids.filter(isCompanion).sort(byRank)
 
   if (!audio.length && dirs.length >= 2 && dirs.every(d => isDiscName(d.name))) {
     const discs = await Promise.all(dirs.map(async d => [d, await list(d)] as const))
     if (discs.every(([, k]) => !k.some(x => x.isDir) && k.some(isAudio))) {
       const parts = discs.map(([, k]) => k.filter(isAudio).sort(byName))
       const discCover = discs.map(([, k]) => pickCover(k.filter(isImage))).find(Boolean) ?? null
-      out.push({ key: keyOf(dir), files: parts.flat(), fallbackTitle: dir.name, cover: folderCover ?? discCover, pdf: pdfs[0] ?? null, parts: parts.map(p => p.length) })
+      out.push({ key: keyOf(dir), files: parts.flat(), fallbackTitle: dir.name, cover: folderCover ?? discCover, pdf: pdfs[0] ?? null, parts: parts.map(p => p.length), ebook: companions[0] ?? null })
       return
     }
   }
@@ -73,10 +114,22 @@ async function walk(list: Lister, dir: Node, depth: number, out: Found[], keyOf:
         const base = baseOf(f.name).toLowerCase()
         const cover = images.find(i => baseOf(i.name).toLowerCase() === base) ?? (audio.length === 1 ? folderCover : null)
         const pdf = pdfs.find(p => baseOf(p.name).toLowerCase() === base) ?? (audio.length === 1 ? pdfs[0] ?? null : null)
-        out.push({ key: keyOf(f), files: [f], fallbackTitle: baseOf(f.name), cover, pdf, parts: [] })
+        const ebook = companions.find(e => ebookBase(e.name) === base) ?? (audio.length === 1 ? companions[0] ?? null : null)
+        out.push({ key: keyOf(f), files: [f], fallbackTitle: baseOf(f.name), cover, pdf, parts: [], ebook })
       }
     } else {
-      out.push({ key: keyOf(dir), files: audio, fallbackTitle: dir.name, cover: folderCover, pdf: pdfs[0] ?? null, parts: [] })
+      out.push({ key: keyOf(dir), files: audio, fallbackTitle: dir.name, cover: folderCover, pdf: pdfs[0] ?? null, parts: [], ebook: companions[0] ?? null })
+    }
+  } else if (!EXTRAS_FOLDER.test(dir.name.trim())) {
+    // No audio here: each ebook is a book of its own (one per title, in the best format there is).
+    const ebooks = kids.filter(isEbookFile)
+    const groups = new Map<string, Node[]>()
+    for (const e of ebooks) groups.set(ebookBase(e.name), [...(groups.get(ebookBase(e.name)) ?? []), e])
+    for (const [base, group] of groups) {
+      const best = [...group].sort(byRank)[0]
+      const cover = images.find(i => baseOf(i.name).toLowerCase() === base) ?? (groups.size === 1 ? folderCover : null)
+      const title = baseOf(best.name).replace(/\.kepub$/i, '').replace(/\.fb2$/i, '')
+      out.push({ key: keyOf(best), files: [], fallbackTitle: title, cover, pdf: null, parts: [], ebook: best, ebookOnly: true })
     }
   }
   for (const d of dirs) await walk(list, d, depth + 1, out, keyOf)
@@ -228,15 +281,20 @@ class Scans extends Observable {
       let ok = true
       if (folder.kind === 'drive') {
         const list: Lister = async d => (await Drive.list(d.id)).map(f => ({
-          name: f.name, isDir: Drive.isFolder(f), id: f.id, ref: Drive.isFolder(f) ? '' : `drive:${f.id}/${f.name}`,
+          name: f.name, isDir: Drive.isFolder(f), id: f.id, ref: Drive.isFolder(f) ? '' : `drive:${f.id}/${f.name}`, size: f.size ?? -1,
         }))
         await walk(list, { name: folder.name, isDir: true, id: folder.driveId!, ref: '' }, 0, found, n => n.id)
       } else {
         const h = await Local.handleOf(folder.id)
         if (!h || !(await Local.allowed(h))) throw new Error(`Ember needs your OK to read ${folder.name} again.`)
-        const list: Lister = async d => (await Local.listDir(d.handle as FileSystemDirectoryHandle, d.id)).map(e => ({
-          name: e.name, isDir: e.isDir, id: e.path, ref: e.isDir ? '' : `local:${folder.id}/${e.path}`, handle: e.handle,
-        }))
+        const list: Lister = async d => {
+          const entries = await Local.listDir(d.handle as FileSystemDirectoryHandle, d.id)
+          return Promise.all(entries.map(async e => {
+            // Text files need their size (a short one is a note, not a book).
+            const size = !e.isDir && TEXTY.has(ebookExt(e.name)) ? await (e.handle as FileSystemFileHandle).getFile().then(f => f.size, () => -1) : -1
+            return { name: e.name, isDir: e.isDir, id: e.path, ref: e.isDir ? '' : `local:${folder.id}/${e.path}`, handle: e.handle, size }
+          }))
+        }
         await walk(list, { name: folder.name, isDir: true, id: '', ref: '', handle: h }, 0, found, n => n.id || '.')
       }
       const keep = new Set<string>()
@@ -255,7 +313,7 @@ class Scans extends Observable {
         for (const b of library.books()) if (b.folderId === folder.id && !keep.has(b.id)) await library.deleteBook(b.id)
       }
       await library.putFolder({ ...folder, lastScanAt: Date.now() })
-      this.set(found.length ? `Found ${found.length} ${found.length === 1 ? 'book' : 'books'} in ${folder.name}` : `No audiobooks found in ${folder.name}`)
+      this.set(found.length ? `Found ${found.length} ${found.length === 1 ? 'book' : 'books'} in ${folder.name}` : `No books found in ${folder.name}`)
       return found.length
     } catch (e: any) {
       this.errors.push(e?.message ?? String(e))
@@ -269,7 +327,10 @@ class Scans extends Observable {
 
   private async upsert(folder: LibraryFolder, f: Found): Promise<string> {
     const id = await hashId(`${folder.id}|${f.key}`)
+    if (f.ebookOnly && f.ebook) return this.upsertEbook(folder, f, id)
     const existing = library.book(id)
+    // Its ebook, unless you took it off (then it stays off).
+    if (existing && existing.ebook == null && f.ebook) await library.updateBook(id, { ebook: refOf(folder, f.ebook) })
     const fileCount = f.files.length
     // A book already read with the same files keeps what it has (rescans are quick).
     if (existing && library.tracks(id).length === fileCount && library.tracks(id).every((t, i) => t.ref === f.files[i].ref) && existing.durationMs > 0) {
@@ -289,6 +350,7 @@ class Scans extends Observable {
       if (s.series) { b.series = s.series; b.seriesIndex = s.seriesIndex }
     }
     if (f.pdf) b.pdf = f.pdf.ref.startsWith('drive:') ? `drive:${f.pdf.id}` : `local:${folder.id}/${f.pdf.id}`
+    if (f.ebook && b.ebook == null) b.ebook = refOf(folder, f.ebook)
     if (s.cover && (!b.cover || !existing)) {
       const coverId = `c-${id}`
       await putCover(coverId, s.cover)
@@ -303,10 +365,56 @@ class Scans extends Observable {
     return id
   }
 
+  /** A book that's only an ebook: its details and cover come from the file itself. */
+  private async upsertEbook(folder: LibraryFolder, f: Found, id: string): Promise<string> {
+    const node = f.ebook!
+    const ref = refOf(folder, node)
+    const existing = library.book(id)
+    if (existing && existing.ebook === ref && existing.title) return id
+    const b: Book = existing ?? { ...newBook(id, f.fallbackTitle), kind: KIND_EBOOK, durationMs: EBOOK_SCALE }
+    b.source = folder.kind === 'drive' ? 'drive' : 'local'
+    b.folderId = folder.id
+    b.path = f.key
+    b.kind = KIND_EBOOK
+    b.durationMs = EBOOK_SCALE
+    b.ebook = ref
+    let info: Awaited<ReturnType<typeof readerInfo>> = null
+    try {
+      const size = node.size ?? -1
+      // Big Drive files are read when you first open them instead.
+      const file = node.file ?? (node.handle ? await (node.handle as FileSystemFileHandle).getFile() : size >= 0 && size <= 40_000_000 ? await Drive.download(node.id) : null)
+      if (file) info = await readerInfo(file, node.name)
+    } catch { /* details come when it's opened */ }
+    if (!b.userEdited || !existing) {
+      b.title = info?.title || f.fallbackTitle
+      b.author = info?.author || ''
+      if (info?.description) b.desc = info.description
+      if (info?.series) { b.series = info.series; b.seriesIndex = info.seriesIndex }
+    }
+    let cover: Blob | null = info?.cover ?? null
+    if (!cover && f.cover) {
+      try {
+        if (f.cover.file) cover = f.cover.file
+        else if (f.cover.handle) cover = await (f.cover.handle as FileSystemFileHandle).getFile()
+        else if (f.cover.ref.startsWith('drive:')) cover = await Drive.download(f.cover.id)
+      } catch { /* no cover */ }
+    }
+    if (cover && (!b.cover || !existing)) {
+      const coverId = `c-${id}`
+      await putCover(coverId, cover)
+      b.cover = coverId
+      b.coverColor = await dominantColor(cover)
+    }
+    await library.putBook(b)
+    if (b.cover) await loadCover(b.cover)
+    return id
+  }
+
   /** Books you drop onto Ember: saved in the browser, read like a folder. */
   async addFiles(files: File[]): Promise<number> {
     const audio = files.filter(f => AUDIO_EXT.has(extOf(f.name)))
-    if (!audio.length) return 0
+    const ebooks = files.filter(f => EBOOK_RANK.includes(ebookExt(f.name)))
+    if (!audio.length && !ebooks.length) return 0
     this.running = 'files'
     this.set('Adding your files…')
     try {
@@ -335,8 +443,30 @@ class Scans extends Observable {
         }
         const cover = pickCover(images.map(f => ({ name: f.name, isDir: false, id: f.name, ref: '', file: f })))
         const title = key === '(loose)' ? baseOf(list[0].name) : key.includes('/') ? key.slice(key.lastIndexOf('/') + 1) : baseOf(key)
-        await this.upsert(folder, { key: `${key}|${Date.now()}`, files: nodes, fallbackTitle: title, cover, pdf: null, parts: [] })
+        // An ebook dropped with the audio goes with it.
+        const ebookFile = ebooks.filter(e => COMPANION_EXT.has(ebookExt(e.name))).sort((a, b) => EBOOK_RANK.indexOf(ebookExt(a.name)) - EBOOK_RANK.indexOf(ebookExt(b.name)))[0]
+        let ebook: Node | null = null
+        if (ebookFile && groups.size === 1) {
+          const ref = `file:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${ebookFile.name}`
+          await Drive.saveBlob(ref, ebookFile)
+          ebook = { name: ebookFile.name, isDir: false, id: ref, ref, file: ebookFile }
+          ebooks.splice(ebooks.indexOf(ebookFile), 1)
+        }
+        await this.upsert(folder, { key: `${key}|${Date.now()}`, files: nodes, fallbackTitle: title, cover, pdf: null, parts: [], ebook })
         n++
+      }
+      // Ebooks dropped without audio: a book each (one per title, in the best format).
+      if (!audio.length) {
+        const byBase = new Map<string, File[]>()
+        for (const e of ebooks) byBase.set(ebookBase(e.name), [...(byBase.get(ebookBase(e.name)) ?? []), e])
+        for (const list of byBase.values()) {
+          const e = [...list].sort((a, b) => EBOOK_RANK.indexOf(ebookExt(a.name)) - EBOOK_RANK.indexOf(ebookExt(b.name)))[0]
+          const ref = `file:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${e.name}`
+          await Drive.saveBlob(ref, e)
+          const node: Node = { name: e.name, isDir: false, id: ref, ref, file: e, size: e.size }
+          await this.upsert(folder, { key: ref, files: [], fallbackTitle: baseOf(e.name), cover: null, pdf: null, parts: [], ebook: node, ebookOnly: true })
+          n++
+        }
       }
       this.set(`Added ${n} ${n === 1 ? 'book' : 'books'}`)
       return n
@@ -348,3 +478,10 @@ class Scans extends Observable {
 }
 
 export const scans = new Scans()
+
+/** Where Ember finds an ebook again: in Drive, in a picked folder, or saved in this browser. */
+function refOf(folder: LibraryFolder, n: Node): string {
+  if (n.ref.startsWith('drive:')) return n.ref
+  if (n.ref.startsWith('file:')) return n.ref
+  return `local:${folder.id}/${n.id}`
+}

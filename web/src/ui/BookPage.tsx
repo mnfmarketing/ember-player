@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Play, Pause, ListPlus, ListChecks, MoreHorizontal, Bookmark, History, SlidersHorizontal, FileText, Share2, Pencil, Check, RotateCcw,
-  ListTree, Search, Download, Trash2, NotebookPen, Library, ExternalLink, ChevronLeft,
+  ListTree, Search, Download, Trash2, NotebookPen, Library, ExternalLink, ChevronLeft, BookOpenText, Highlighter,
 } from 'lucide-react'
 import { library } from '../lib/library'
 import { player, nextInSeries } from '../lib/player'
@@ -10,7 +10,7 @@ import { device } from '../lib/device'
 import { useWatch } from '../lib/signal'
 import { shortTitle, Fmt, narratorsOf } from '../lib/names'
 import { deep, soft } from '../lib/colors'
-import { STATUS_FINISHED, STATUS_NEW, isExternal } from '../lib/model'
+import { STATUS_FINISHED, STATUS_NEW, isExternal, isEbookOnly, isPlayable, ebookFormat } from '../lib/model'
 import { Cover, Stars, openMenu, toast, useNarrow, type MenuItem } from './kit'
 import { go, back, bookPath, authorPath, narratorPath, seriesPath } from './router'
 import { ui } from './uistate'
@@ -18,14 +18,14 @@ import { keepOffline, appName } from './BookBits'
 import { exportNotes } from './Marks'
 import { SoundSheet } from './PlayerSheets'
 
-type Section = 'chapters' | 'marks' | 'details' | 'finish'
+type Section = 'chapters' | 'marks' | 'notes' | 'details' | 'finish'
 
 export function BookPage({ id }: { id: string }) {
   useWatch(library)
   useWatch(player)
   useWatch(settings)
   const narrow = useNarrow()
-  const [section, setSection] = useState<Section>('chapters')
+  const [picked, setSection] = useState<Section | null>(null)
   const [more, setMore] = useState(false)
   const [sound, setSound] = useState(false)
   const b = library.book(id)
@@ -40,6 +40,12 @@ export function BookPage({ id }: { id: string }) {
   const marks = library.bookmarks(b.id)
   const clips = library.clips(b.id)
   const ext = isExternal(b)
+  const ebookOnly = isEbookOnly(b)
+  const listenable = isPlayable(b)
+  const notes = library.notes(b.id)
+  const readPct = Math.round((b.status === STATUS_FINISHED && ebookOnly ? 1 : b.readFraction ?? 0) * 100)
+  const read = () => go(`read/${encodeURIComponent(b.id)}`)
+  const section: Section = picked ?? (listenable ? 'chapters' : notes.length ? 'notes' : 'details')
   const listened = library.listenedMs(b.id, device.id, playing && player.isPlaying)
   const next = nextInSeries(b)
 
@@ -53,12 +59,12 @@ export function BookPage({ id }: { id: string }) {
       : { label: 'Mark as finished', icon: <Check size={17} />, onClick: () => library.markFinished(b.id) },
     ...(b.status !== STATUS_NEW ? [{ label: 'Mark as not started', icon: <RotateCcw size={17} />, onClick: () => library.resetProgress(b.id) }] : []),
     { sep: true },
-    ...(!ext ? [{ label: 'Get chapter names', icon: <ListTree size={17} />, onClick: () => go(`chapters/${encodeURIComponent(b.id)}?lookup=1`) }] : []),
+    ...(listenable ? [{ label: 'Get chapter names', icon: <ListTree size={17} />, onClick: () => go(`chapters/${encodeURIComponent(b.id)}?lookup=1`) }] : []),
     { label: 'Find book info', icon: <Search size={17} />, onClick: () => go(`edit/${encodeURIComponent(b.id)}?find=1`) },
     { label: 'Edit info', icon: <Pencil size={17} />, onClick: () => go(`edit/${encodeURIComponent(b.id)}`) },
-    ...(!ext ? [{ label: 'Edit chapters', icon: <ListTree size={17} />, onClick: () => go(`chapters/${encodeURIComponent(b.id)}`) }] : []),
+    ...(listenable ? [{ label: 'Edit chapters', icon: <ListTree size={17} />, onClick: () => go(`chapters/${encodeURIComponent(b.id)}`) }] : []),
     { label: 'Export notes', icon: <NotebookPen size={17} />, onClick: () => exportNotes(b.id) },
-    ...(b.source === 'drive' && !b.offline ? [{ label: 'Keep in this browser', icon: <Download size={17} />, onClick: () => keepOffline(b.id) }] : []),
+    ...(b.source === 'drive' && !b.offline && listenable ? [{ label: 'Keep in this browser', icon: <Download size={17} />, onClick: () => keepOffline(b.id) }] : []),
     { sep: true },
     { header: 'Shelves' },
     ...library.shelves().map(s => ({ label: s.name, icon: <Library size={17} />, checked: s.books.includes(b.id), onClick: () => library.toggleShelf(s.name, b.id) })),
@@ -81,7 +87,16 @@ export function BookPage({ id }: { id: string }) {
           ))}</div>}
           {ext && <div className="small" style={{ color: soft(b.coverColor), marginTop: 4 }}><ExternalLink size={12} /> In {appName(b.externalApp)}</div>}
 
-          {!ext && b.durationMs > 0 && (
+          {ebookOnly && (
+            <div style={{ marginTop: 16 }}>
+              <div className="pline" style={{ background: 'rgba(255,255,255,0.2)', maxWidth: narrow ? undefined : 420 }}><div style={{ width: `${readPct}%`, background: '#fff' }} /></div>
+              <div className="small" style={{ marginTop: 6, color: soft(b.coverColor) }}>
+                {b.status === STATUS_FINISHED ? `Finished${b.finishedAt ? ` ${Fmt.date(b.finishedAt)}` : ''}` : readPct > 0 ? `${readPct}% read` : 'Not started'} · Ebook{ebookFormat(b.ebook) ? ` (${ebookFormat(b.ebook)})` : ''}
+              </div>
+            </div>
+          )}
+
+          {listenable && b.durationMs > 0 && (
             <div style={{ marginTop: 16 }}>
               <div className="pline" style={{ background: 'rgba(255,255,255,0.2)', maxWidth: narrow ? undefined : 420 }}><div style={{ width: `${p * 100}%`, background: '#fff' }} /></div>
               <div className="small" style={{ marginTop: 6, color: soft(b.coverColor) }}>
@@ -92,19 +107,23 @@ export function BookPage({ id }: { id: string }) {
           )}
 
           <div className="btnrow">
-            {!ext && <button className="btn light" onClick={play} style={{ minWidth: 130 }}>
+            {ebookOnly && <button className="btn light" onClick={read} style={{ minWidth: 150 }}>
+              <BookOpenText size={17} /> {b.status === STATUS_FINISHED ? 'Read again' : readPct > 0 ? 'Continue reading' : 'Start reading'}
+            </button>}
+            {listenable && <button className="btn light" onClick={play} style={{ minWidth: 130 }}>
               {playing && player.isPlaying ? <><Pause size={17} fill="currentColor" /> Pause</> : <><Play size={17} fill="currentColor" /> {b.status === STATUS_FINISHED ? 'Listen again' : pos > 0 ? 'Resume' : 'Play'}</>}
             </button>}
             {ext && b.externalLink && <a className="btn light" href={b.externalLink} target="_blank" rel="noreferrer"><ExternalLink size={16} /> Open in {appName(b.externalApp)}</a>}
-            <button className="btn glass" onClick={() => settings.set('upNext', queued ? settings.get('upNext').filter(x => x !== b.id) : [...settings.get('upNext'), b.id])}>
+            {listenable && b.ebook && <button className="btn glass" onClick={read}><BookOpenText size={17} /> Read{(b.readFraction ?? 0) > 0 ? ` · ${Math.round((b.readFraction ?? 0) * 100)}%` : ''}</button>}
+            {listenable && <button className="btn glass" onClick={() => settings.set('upNext', queued ? settings.get('upNext').filter(x => x !== b.id) : [...settings.get('upNext'), b.id])}>
               {queued ? <><ListChecks size={17} /> In Up Next</> : <><ListPlus size={17} /> Up Next</>}
-            </button>
+            </button>}
             <button className="iconbtn" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', width: 42, height: 42 }} aria-label="More" onClick={e => openMenu(e, menu)}><MoreHorizontal size={20} /></button>
           </div>
         </div>
       </div>
 
-      {!ext && (
+      {listenable && (
         <div className="quick">
           <button onClick={() => go(`marks/${encodeURIComponent(b.id)}`)}><Bookmark size={20} />Bookmarks{marks.length + clips.length ? ` (${marks.length + clips.length})` : ''}</button>
           <button onClick={() => go(`log/${encodeURIComponent(b.id)}`)}><History size={20} />Listening log</button>
@@ -128,12 +147,32 @@ export function BookPage({ id }: { id: string }) {
       )}
 
       <div className="toggles">
-        {(!ext ? [['chapters', `Chapters (${chapters.length})`], ['marks', 'Bookmarks & clips'], ['details', 'Details'], ['finish', 'When you finish']] : [['details', 'Details'], ['finish', 'When you finish']]).map(([k, l]) => (
+        {[
+          ...(listenable ? [['chapters', `Chapters (${chapters.length})`], ['marks', 'Bookmarks & clips']] : []),
+          ...(b.ebook || notes.length ? [['notes', `Highlights${notes.length ? ` (${notes.length})` : ''}`]] : []),
+          ['details', 'Details'], ['finish', 'When you finish'],
+        ].map(([k, l]) => (
           <button key={k} className={'chip' + (section === k ? ' on' : '')} onClick={() => setSection(k as Section)}>{l}</button>
         ))}
       </div>
 
-      {section === 'chapters' && !ext && (
+      {section === 'notes' && (
+        <div className="list">
+          {!notes.length && <div className="item muted">Highlights, notes and bookmarks you make while reading show up here.</div>}
+          {notes.map(n => (
+            <button key={n.createdAt} className="item" onClick={() => go(`read/${encodeURIComponent(b.id)}?at=${encodeURIComponent(n.cfi)}`)}>
+              <span className="lead">{n.kind === 'bookmark' ? <Bookmark size={17} /> : <Highlighter size={17} color={HIGHLIGHT[n.color] ?? 'var(--accent)'} />}</span>
+              <span className="grow">
+                <div className="small muted">{n.kind === 'bookmark' ? 'Bookmark' : `${Math.round(n.fraction * 100)}%`}{n.chapter ? ` · ${n.chapter}` : ''}</div>
+                {n.text && <div className="clamp4" style={{ fontWeight: 500 }}>{n.kind === 'bookmark' ? n.text : `“${n.text}”`}</div>}
+                {n.note && <div className="small" style={{ color: 'var(--accent)', marginTop: 2 }}>{n.note}</div>}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {section === 'chapters' && listenable && (
         <div className="list">
           {chapters.map((c, i) => (
             <button key={i} className={'item chaprow' + (i === ci && pos > 0 ? ' now' : '')} onClick={async () => {
@@ -171,15 +210,17 @@ export function BookPage({ id }: { id: string }) {
 
       {section === 'details' && (
         <div className="list">
-          {!ext && <Detail k="Length" v={b.durationMs ? Fmt.duration(b.durationMs) : 'Unknown'} />}
-          {!ext && <Detail k="Files" v={`${library.tracks(b.id).length}`} />}
+          {listenable && <Detail k="Length" v={b.durationMs ? Fmt.duration(b.durationMs) : 'Unknown'} />}
+          {listenable && <Detail k="Files" v={`${library.tracks(b.id).length}`} />}
+          {b.ebook && <Detail k={ebookOnly ? 'Format' : 'Ebook'} v={ebookFormat(b.ebook) ?? 'Ebook'} />}
           <Detail k="From" v={b.source === 'drive' ? `Google Drive · ${library.folder(b.folderId)?.name ?? ''}` : b.source === 'local' ? `This computer · ${library.folder(b.folderId)?.name ?? ''}` : b.source === 'demo' ? 'Demo library' : appName(b.externalApp)} />
           {b.offline && <Detail k="Offline" v="Kept in this browser" />}
           <Detail k="Added" v={Fmt.date(b.addedAt)} />
           {b.lastPlayedAt > 0 && <Detail k="Last played" v={Fmt.ago(b.lastPlayedAt)} />}
+          {(b.lastReadAt ?? 0) > 0 && <Detail k="Last read" v={Fmt.ago(b.lastReadAt!)} />}
           {b.finishedAt > 0 && <Detail k="Finished" v={Fmt.date(b.finishedAt)} />}
-          <Detail k="Time listened" v={listened ? Fmt.duration(listened) : '—'} />
-          <Detail k="Speed" v={Fmt.speed(b.speed || 1)} />
+          {listenable && <Detail k="Time listened" v={listened ? Fmt.duration(listened) : '—'} />}
+          {listenable && <Detail k="Speed" v={Fmt.speed(b.speed || 1)} />}
         </div>
       )}
 
@@ -196,6 +237,9 @@ export function BookPage({ id }: { id: string }) {
     </div>
   )
 }
+
+/** The colors the reader draws highlights in. */
+const HIGHLIGHT: Record<string, string> = { yellow: '#f5d34a', green: '#7cd17c', blue: '#6fb4f0', pink: '#f08ab4', underline: '#e87a2e' }
 
 export const READING_SITES: [string, (t: string, a: string) => string][] = [
   ['StoryGraph', t => `https://app.thestorygraph.com/browse?search_term=${encodeURIComponent(shortTitle(t))}`],

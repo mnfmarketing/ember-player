@@ -27,6 +27,7 @@ import { Sources } from './Sources'
 import { Marks } from './Marks'
 import { ListenLog } from './ListenLog'
 import { EditBook, ChapterEditor } from './EditBook'
+import { Reader } from './Reader'
 
 // The app: a sidebar, your library and the player beside it on a computer; tabs, a mini player and a
 // full-screen player on a phone.
@@ -83,7 +84,7 @@ export function App() {
       const files = [...(e.dataTransfer?.files ?? [])]
       if (!files.length) return
       const n = await scans.addFiles(files)
-      toast(n ? `Added ${n} ${n === 1 ? 'book' : 'books'}` : 'Those aren’t audio files Ember can play.')
+      toast(n ? `Added ${n} ${n === 1 ? 'book' : 'books'}` : 'Those aren’t audiobooks or ebooks Ember can open.')
     }
     window.addEventListener('dragenter', enter)
     window.addEventListener('dragleave', leave)
@@ -99,6 +100,7 @@ export function App() {
       case 'home': return <Home />
       case 'books': return <Books />
       case 'book': return <BookPage id={route.arg} />
+      case 'read': return <Reader id={route.arg} at={route.query.get('at') ?? undefined} />
       case 'series': return <Collection kind="series" name={route.arg} />
       case 'author': return <Collection kind="author" name={route.arg} />
       case 'narrator': return <Collection kind="narrator" name={route.arg} />
@@ -149,7 +151,7 @@ export function App() {
       <FinishedSheet />
       <MenuHost />
       <ToastHost extra={player.notice} />
-      {dropping && <div className="drop">Drop audiobooks to add them</div>}
+      {dropping && <div className="drop">Drop audiobooks or ebooks to add them</div>}
     </div>
   )
 }

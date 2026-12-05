@@ -2,7 +2,7 @@ import * as D from './db'
 import { Observable } from './signal'
 import {
   type Book, type Track, type Chapter, type Bookmark, type Clip, type ListenEvent, type DayListening, type Shelf,
-  type LibraryFolder, STATUS_FINISHED, STATUS_IN_PROGRESS, STATUS_NEW, epochDay, isExternal,
+  type LibraryFolder, type EbookNote, STATUS_FINISHED, STATUS_IN_PROGRESS, STATUS_NEW, EBOOK_SCALE, epochDay, isExternal, isEbookOnly,
 } from './model'
 
 /** The library, kept in memory and saved to the browser as it changes. */
@@ -16,14 +16,16 @@ class Library extends Observable {
   private dayMap = new Map<number, number>()
   private shelfMap = new Map<string, Shelf>()
   private folderMap = new Map<string, LibraryFolder>()
+  private noteMap = new Map<number, EbookNote>()
   loaded = false
 
   async load() {
-    const [books, tracks, chapters, marks, clips, events, days, shelves, folders] = await Promise.all([
+    const [books, tracks, chapters, marks, clips, events, days, shelves, folders, notes] = await Promise.all([
       D.all<Book>('books'), D.all<Track>('tracks'), D.all<Chapter>('chapters'), D.all<Bookmark>('bookmarks'),
       D.all<Clip>('clips'), D.all<ListenEvent>('events'), D.all<DayListening>('days'), D.all<Shelf>('shelves'),
-      D.all<LibraryFolder>('folders'),
+      D.all<LibraryFolder>('folders'), D.all<EbookNote>('notes'),
     ])
+    this.noteMap = new Map(notes.map(n => [n.createdAt, n]))
     this.bookMap = new Map(books.map(b => [b.id, b]))
     this.trackMap = group(tracks)
     this.chapterMap = group(chapters)
@@ -82,6 +84,9 @@ class Library extends Observable {
     const marks = [...this.marks.values()].filter(m => m.bookId === id)
     marks.forEach(m => this.marks.delete(m.createdAt))
     await D.deleteMany('bookmarks', marks.map(m => m.createdAt))
+    const notes = [...this.noteMap.values()].filter(n => n.bookId === id)
+    notes.forEach(n => this.noteMap.delete(n.createdAt))
+    await D.deleteMany('notes', notes.map(n => n.createdAt))
     for (const s of this.shelfMap.values()) {
       if (s.books.includes(id)) { s.books = s.books.filter(x => x !== id); await D.put('shelves', s) }
     }
@@ -104,12 +109,64 @@ class Library extends Observable {
     b.status = STATUS_FINISHED
     if (!b.finishedAt) b.finishedAt = Date.now()
     b.positionMs = isExternal(b) ? 100 : b.durationMs
+    if (isEbookOnly(b)) b.readFraction = 1
     await D.put('books', b)
     this.changed()
   }
 
   async resetProgress(id: string) {
-    await this.updateBook(id, { status: STATUS_NEW, positionMs: 0, finishedAt: 0 })
+    const b = this.bookMap.get(id)
+    if (b && isEbookOnly(b)) await this.updateBook(id, { status: STATUS_NEW, positionMs: 0, finishedAt: 0, readCfi: '', readFraction: 0 })
+    else await this.updateBook(id, { status: STATUS_NEW, positionMs: 0, finishedAt: 0 })
+  }
+
+  // Ebooks: where you are, highlights and bookmarks
+
+  /** Remembers where you are in a book's ebook. A book that's only an ebook shows it as its progress too. */
+  async setReadPlace(id: string, cfi: string, fraction: number, at = Date.now()) {
+    const b = this.bookMap.get(id)
+    if (!b) return
+    b.readCfi = cfi
+    b.readFraction = Math.min(Math.max(fraction, 0), 1)
+    b.lastReadAt = at
+    if (isEbookOnly(b)) {
+      b.positionMs = Math.round(b.readFraction * EBOOK_SCALE)
+      if (b.status !== STATUS_FINISHED) {
+        b.status = fraction >= 0.995 ? STATUS_FINISHED : STATUS_IN_PROGRESS
+        if (b.status === STATUS_FINISHED && !b.finishedAt) b.finishedAt = at
+      }
+    }
+    await D.put('books', b)
+    this.changed()
+  }
+
+  notes(bookId: string): EbookNote[] {
+    return [...this.noteMap.values()].filter(n => n.bookId === bookId).sort((a, b) => a.fraction - b.fraction || a.createdAt - b.createdAt)
+  }
+  allNotes(): EbookNote[] { return [...this.noteMap.values()] }
+
+  async putNote(n: EbookNote) {
+    this.noteMap.set(n.createdAt, n)
+    await D.put('notes', n)
+    this.changed()
+  }
+
+  async deleteNote(createdAt: number) {
+    this.noteMap.delete(createdAt)
+    await D.del('notes', createdAt)
+    this.changed()
+  }
+
+  /** The reader sends its whole list each time: keep what's new or changed, drop what's gone. */
+  async replaceNotes(bookId: string, list: EbookNote[]) {
+    const keep = new Set(list.map(n => n.createdAt))
+    const gone = [...this.noteMap.values()].filter(n => n.bookId === bookId && !keep.has(n.createdAt))
+    gone.forEach(n => this.noteMap.delete(n.createdAt))
+    await D.deleteMany('notes', gone.map(n => n.createdAt))
+    const changed = list.filter(n => JSON.stringify(this.noteMap.get(n.createdAt)) !== JSON.stringify(n))
+    changed.forEach(n => this.noteMap.set(n.createdAt, n))
+    await D.putMany('notes', changed)
+    this.changed()
   }
 
   async markStarted(id: string) {
@@ -276,7 +333,7 @@ class Library extends Observable {
   async clear() {
     await D.clearAll()
     this.bookMap.clear(); this.trackMap.clear(); this.chapterMap.clear(); this.marks.clear(); this.clipMap.clear()
-    this.events.clear(); this.dayMap.clear(); this.shelfMap.clear(); this.folderMap.clear()
+    this.events.clear(); this.dayMap.clear(); this.shelfMap.clear(); this.folderMap.clear(); this.noteMap.clear()
     this.changed()
   }
 }

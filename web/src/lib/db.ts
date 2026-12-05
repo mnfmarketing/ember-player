@@ -4,7 +4,7 @@ import { openDB, type IDBPDatabase } from 'idb'
 
 export type StoreName =
   | 'books' | 'tracks' | 'chapters' | 'bookmarks' | 'clips' | 'events' | 'days' | 'shelves'
-  | 'folders' | 'podcasts' | 'episodes' | 'kv' | 'covers'
+  | 'folders' | 'podcasts' | 'episodes' | 'kv' | 'covers' | 'notes'
 
 let dbp: Promise<IDBPDatabase> | null = null
 let dbName = 'ember'
@@ -14,8 +14,11 @@ export function useDemoDatabase() { dbName = 'ember-demo' }
 
 export function db(): Promise<IDBPDatabase> {
   if (!dbp) {
-    dbp = openDB(dbName, 1, {
-      upgrade(d) {
+    dbp = openDB(dbName, 2, {
+      upgrade(d, oldVersion) {
+        // 2: highlights and bookmarks in ebooks.
+        if (oldVersion < 2) d.createObjectStore('notes', { keyPath: 'createdAt' })
+        if (oldVersion >= 1) return
         d.createObjectStore('books', { keyPath: 'id' })
         d.createObjectStore('tracks', { keyPath: ['bookId', 'idx'] }).createIndex('bookId', 'bookId')
         d.createObjectStore('chapters', { keyPath: ['bookId', 'idx'] }).createIndex('bookId', 'bookId')

@@ -4,7 +4,7 @@ import { settings } from './settings'
 import { podcasts } from './podcasts'
 import { put, putMany, setKV } from './db'
 import { device } from './device'
-import { newBook, epochDay, STATUS_FINISHED, STATUS_IN_PROGRESS, type Book, type Podcast, type Episode, type ListenEvent } from './model'
+import { newBook, epochDay, STATUS_FINISHED, STATUS_IN_PROGRESS, KIND_EBOOK, EBOOK_SCALE, type Book, type Podcast, type Episode, type ListenEvent } from './model'
 import { hexCss } from './colors'
 
 // A made-up library to try Ember without signing in (and for the screenshot checks): a few books with
@@ -100,6 +100,25 @@ export async function seedDemo() {
   await library.putClip({ mediaId: 'demo-0', title: b0.title, subtitle: b0.author, startMs: 62_000, endMs: 92_000, note: 'Every lantern in Vell was lit by someone who meant to come back for it.', chapterTitle: 'The Night Market', cover: b0.cover, color: b0.coverColor, createdAt: now - 2 * 3_600_000 })
   await library.putClip({ mediaId: 'demo-0', title: b0.title, subtitle: b0.author, startMs: 140_000, endMs: 170_000, note: '', chapterTitle: 'Lanterns', cover: b0.cover, color: b0.coverColor, createdAt: now - 3_600_000 })
   await library.putShelf({ name: 'Favorites', createdAt: now, books: ['demo-0', 'demo-2'] })
+
+  // Ebooks: the first book's ebook beside its audio, and two books that are only ebooks.
+  await library.updateBook('demo-0', { ebook: 'demo:lantern-thief.epub', readFraction: 0.18, readCfi: '', lastReadAt: now - 26 * 3_600_000 })
+  const ebooks: [string, string, string, string, number, number, number, number][] = [
+    ['demo-ebook-comic', 'Harbor Comics', 'Ada Wren', 'demo:harbor-comics.cbz', 0x16485c, 0xfbe7b5, 0.4, 3],
+    ['demo-ebook-notes', 'Vell: Field Notes', 'Ada Wren', 'demo:vell-field-notes.fb2', 0x52361e, 0xf2dcb8, 0, 1],
+  ]
+  for (const [id, title, author, ref, color, ink, read, daysAgo] of ebooks) {
+    const e = newBook(id, title)
+    Object.assign(e, {
+      author, source: 'demo', folderId: 'demo', path: title, kind: KIND_EBOOK, durationMs: EBOOK_SCALE, ebook: ref,
+      positionMs: Math.round(read * EBOOK_SCALE), status: read > 0 ? STATUS_IN_PROGRESS : 0, readFraction: read, readCfi: '',
+      lastReadAt: read > 0 ? now - 4 * 3_600_000 : 0, addedAt: now - daysAgo * 86_400_000, cover: demoCover(title, author, color, ink), coverColor: color,
+      series: id === 'demo-ebook-notes' ? 'The Vell Cycle' : '', seriesIndex: id === 'demo-ebook-notes' ? 2.5 : null,
+      desc: id === 'demo-ebook-comic' ? 'Short comics from the harbor of Vell, drawn in ink and lamplight.' : 'Notes, maps and letters from the world of the Vell Cycle.',
+    })
+    await library.putBook(e)
+  }
+  await library.putNote({ bookId: 'demo-0', kind: 'highlight', cfi: 'epubcfi(/6/4!/4/2[the-night-market]/4,/1:0,/1:70)', text: 'Brass song water river ferry salt salt lantern water wind gate harbor.', color: 'yellow', note: 'The harbor, the way the narrator says it.', chapter: 'The Night Market', fraction: 0.06, createdAt: now - 26 * 3_600_000 })
 
   const today = epochDay()
   ;[38, 52, 70, 34, 58, 76, 44, 31, 60, 45, 50, 36].forEach((m, n) => library.setDay(today - n, m * 60_000))

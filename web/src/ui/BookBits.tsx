@@ -1,9 +1,9 @@
-import { Play, Layers, CheckCircle2, ExternalLink, ListPlus, ListX, Check, RotateCcw, BookOpen, Pencil, Trash2, Library, Download } from 'lucide-react'
+import { Play, Layers, CheckCircle2, ExternalLink, ListPlus, ListX, Check, RotateCcw, BookOpen, Pencil, Trash2, Library, Download, BookOpenText } from 'lucide-react'
 import { library } from '../lib/library'
 import { player } from '../lib/player'
 import { settings } from '../lib/settings'
 import { shortTitle, Fmt } from '../lib/names'
-import { type Book, progressOf, STATUS_FINISHED, STATUS_NEW, isExternal } from '../lib/model'
+import { type Book, progressOf, STATUS_FINISHED, STATUS_NEW, isExternal, isEbookOnly, isPlayable } from '../lib/model'
 import { stackFront } from '../lib/collections'
 import { Cover, ProgressLine, openMenu, toast, type MenuItem, useNarrow } from './kit'
 import { go, bookPath, seriesPath } from './router'
@@ -12,6 +12,8 @@ import { ui } from './uistate'
 // Book tiles, rows, stacks and the long-press menu they share.
 
 export function playBookNow(id: string, narrow: boolean) {
+  const b = library.book(id)
+  if (b && isEbookOnly(b)) { go(`read/${encodeURIComponent(id)}`); return }
   player.playBook(id)
   if (narrow) ui.setPlayer(true)
 }
@@ -20,8 +22,11 @@ export function bookMenu(b: Book): MenuItem[] {
   const upNext = settings.get('upNext')
   const queued = upNext.includes(b.id)
   const items: MenuItem[] = []
-  if (!isExternal(b)) items.push({ label: b.status === STATUS_FINISHED ? 'Listen again' : b.status === STATUS_NEW ? 'Start listening' : 'Resume', icon: <Play size={17} />, onClick: () => player.playBook(b.id) })
-  items.push(queued
+  const read = () => go(`read/${encodeURIComponent(b.id)}`)
+  if (isEbookOnly(b)) items.push({ label: b.status === STATUS_FINISHED ? 'Read again' : (b.readFraction ?? 0) > 0 ? 'Continue reading' : 'Start reading', icon: <BookOpenText size={17} />, onClick: read })
+  if (isPlayable(b)) items.push({ label: b.status === STATUS_FINISHED ? 'Listen again' : b.status === STATUS_NEW ? 'Start listening' : 'Resume', icon: <Play size={17} />, onClick: () => player.playBook(b.id) })
+  if (isPlayable(b) && b.ebook) items.push({ label: 'Read the ebook', icon: <BookOpenText size={17} />, onClick: read })
+  if (isPlayable(b)) items.push(queued
     ? { label: 'Remove from Up Next', icon: <ListX size={17} />, onClick: () => settings.set('upNext', upNext.filter(x => x !== b.id)) }
     : { label: 'Add to Up Next', icon: <ListPlus size={17} />, onClick: () => { settings.set('upNext', [...upNext, b.id]); toast('Added to Up Next') } })
   items.push(b.status === STATUS_FINISHED
@@ -33,7 +38,7 @@ export function bookMenu(b: Book): MenuItem[] {
   items.push({ sep: true })
   items.push({ label: 'Details', icon: <BookOpen size={17} />, onClick: () => go(bookPath(b.id)) })
   items.push({ label: 'Edit info', icon: <Pencil size={17} />, onClick: () => go(`edit/${encodeURIComponent(b.id)}`) })
-  if (b.source === 'drive' && !b.offline) items.push({ label: 'Keep in this browser', icon: <Download size={17} />, onClick: () => keepOffline(b.id) })
+  if (b.source === 'drive' && !b.offline && isPlayable(b)) items.push({ label: 'Keep in this browser', icon: <Download size={17} />, onClick: () => keepOffline(b.id) })
   if (isExternal(b)) items.push({ label: 'Remove', icon: <Trash2 size={17} />, danger: true, onClick: () => library.deleteBook(b.id) })
   return items
 }
@@ -52,7 +57,7 @@ export function BookTile({ b, sub }: { b: Book; sub?: string }) {
       {b.status === STATUS_FINISHED ? <div className="row tiny muted" style={{ gap: 4 }}><CheckCircle2 size={13} color="var(--accent)" /> Finished</div>
         : p > 0 ? <ProgressLine value={p} /> : <div style={{ height: 3 }} />}
       <div className="t clamp2">{shortTitle(b.title)}</div>
-      <div className="s ellipsis">{sub ?? (isExternal(b) ? <><ExternalLink size={11} /> {appName(b.externalApp)}</> : b.author)}</div>
+      <div className="s ellipsis">{sub ?? (isExternal(b) ? <><ExternalLink size={11} /> {appName(b.externalApp)}</> : isEbookOnly(b) ? <><BookOpenText size={11} /> {b.author || 'Ebook'}</> : b.author)}</div>
     </button>
   )
 }
@@ -95,7 +100,9 @@ export function NextInSeriesCard({ b }: { b: Book }) {
         <div className="small muted ellipsis">{b.series}</div>
         <div style={{ fontWeight: 600 }} className="clamp2">{shortTitle(b.title)}</div>
       </div>
-      <button className="btn primary small" onClick={() => playBookNow(b.id, narrow)}><Play size={14} fill="currentColor" /> {inProgress ? 'Resume' : 'Start next'}</button>
+      <button className="btn primary small" onClick={() => playBookNow(b.id, narrow)}>
+        {isEbookOnly(b) ? <><BookOpenText size={14} /> {inProgress ? 'Keep reading' : 'Read next'}</> : <><Play size={14} fill="currentColor" /> {inProgress ? 'Resume' : 'Start next'}</>}
+      </button>
     </div>
   )
 }

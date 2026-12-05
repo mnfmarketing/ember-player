@@ -100,8 +100,17 @@ export function exportNotes(id: string) {
     ...library.bookmarks(id).map(m => ({ at: m.positionMs, text: `- **${Fmt.clock(m.positionMs)}**${m.chapterTitle ? ` · ${m.chapterTitle}` : ''}${m.note ? `\n  ${m.note.replace(/\n/g, '\n  ')}` : ''}` })),
     ...library.clips(id).map(c => ({ at: c.startMs, text: `- **${Fmt.clock(c.startMs)}–${Fmt.clock(c.endMs)}** (clip)${c.chapterTitle ? ` · ${c.chapterTitle}` : ''}${c.note ? `\n  > ${c.note.replace(/\n/g, '\n  > ')}` : ''}` })),
   ].sort((a, b) => a.at - b.at)
-  if (!rows.length) { toast('No bookmarks or clips yet'); return }
-  const md = `# ${b.title}\n\n${b.author ? `*${b.author}*\n\n` : ''}${rows.map(r => r.text).join('\n')}\n`
+  // Highlights and notes from the ebook, by chapter.
+  const notes = library.notes(id)
+  let reading = ''
+  let lastChapter = ''
+  for (const n of notes) {
+    if (n.chapter && n.chapter !== lastChapter) { reading += `\n### ${n.chapter}\n\n`; lastChapter = n.chapter }
+    if (n.kind === 'bookmark') reading += `- Bookmark · ${Math.round(n.fraction * 100)}%${n.text ? ` · ${n.text.slice(0, 120)}` : ''}\n`
+    else reading += `> ${n.text.trim().replace(/\n/g, '\n> ')}\n${n.note ? `\n${n.note.trim()}\n` : ''}\n`
+  }
+  if (!rows.length && !notes.length) { toast('No bookmarks, clips or highlights yet'); return }
+  const md = `# ${b.title}\n\n${b.author ? `*${b.author}*\n\n` : ''}${rows.length ? `## Bookmarks and clips\n\n${rows.map(r => r.text).join('\n')}\n` : ''}${notes.length ? `\n## Highlights\n${reading}` : ''}`
   download(`${shortTitle(b.title).replace(/[\\/:*?"<>|]/g, '')} notes.md`, new Blob([md], { type: 'text/markdown' }))
 }
 

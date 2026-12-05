@@ -43,6 +43,32 @@ export interface Book {
   pdf: string | null
   /** Saved in the browser to play offline. */
   offline?: boolean
+  /** KIND_AUDIO, or KIND_EBOOK for a book that's only an ebook (no audio). */
+  kind?: number
+  /** Its ebook: "drive:<id>/<name>", "local:<folderId>/<path>" or "file:<ref>"; "" = taken off (a rescan won't add it back). */
+  ebook?: string | null
+  /** Where you are in the ebook: the reader's place (CFI) and how far through (0–1). */
+  readCfi?: string
+  readFraction?: number
+  lastReadAt?: number
+}
+
+export const KIND_AUDIO = 0
+export const KIND_EBOOK = 1
+/** A book that's only an ebook has this "length", so its progress (fraction × this) shows like any book's. */
+export const EBOOK_SCALE = 10_000
+
+/** A highlight or bookmark in an ebook. */
+export interface EbookNote {
+  bookId: string
+  kind: 'highlight' | 'bookmark' | string
+  cfi: string
+  text: string
+  color: string
+  note: string
+  chapter: string
+  fraction: number
+  createdAt: number
 }
 
 export interface Track {
@@ -181,6 +207,29 @@ export function newBook(id: string, title: string): Book {
 }
 
 export const isExternal = (b: Book) => b.source === 'external'
+export const isEbookOnly = (b: Book) => b.kind === KIND_EBOOK
+/** Ember plays it (not a book in another app, and not just an ebook). */
+export const isPlayable = (b: Book) => !isExternal(b) && !isEbookOnly(b)
+export const hasEbook = (b: Book) => !!b.ebook
+export const lastUsedAt = (b: Book) => Math.max(b.lastPlayedAt, b.lastReadAt ?? 0)
+
+/** "EPUB", "Kindle (MOBI)", "Comic (CBZ)"… from the ebook's file name. */
+export function ebookFormat(ref: string | null | undefined): string | null {
+  if (!ref) return null
+  const name = ref.slice(ref.lastIndexOf('/') + 1)
+  const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : ''
+  switch (ext) {
+    case '': return null
+    case 'kepub': return 'Kobo EPUB'
+    case 'mobi': case 'azw': case 'azw3': case 'prc': return `Kindle (${ext.toUpperCase()})`
+    case 'md': case 'markdown': return 'Markdown'
+    case 'htm': case 'html': case 'xhtml': return 'Web page'
+    case 'docx': return 'Word'
+    case 'txt': return 'Plain text'
+    case 'cbz': return 'Comic (CBZ)'
+    default: return ext.toUpperCase()
+  }
+}
 
 export function progressOf(b: Book): number {
   if (b.status === STATUS_FINISHED) return 1

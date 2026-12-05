@@ -30,6 +30,12 @@ const shots = [
   ['p-02-player', PHONE, 'player', {}],
   ['p-03-book', PHONE, 'book/demo-0', {}],
   ['p-04-books', PHONE, 'books', {}],
+  ['w-15-books-ebooks', WIDE, 'books', { booksFilters: 'ebooks' }],
+  ['w-16-ebook-page', WIDE, 'book/demo-ebook-comic', {}],
+  ['w-17-reader', WIDE, 'read/demo-0', {}],
+  ['w-18-reader-comic', WIDE, 'read/demo-ebook-comic', {}],
+  ['p-05-reader', PHONE, 'read/demo-0', {}],
+  ['p-06-reader-fb2', PHONE, 'read/demo-ebook-notes', {}],
 ]
 
 const browser = await chromium.launch()
@@ -46,12 +52,12 @@ for (const [name, vp, route, set] of shots) {
   await page.evaluate(s => {
     const k = 'ember-demo.settings'
     const cur = JSON.parse(localStorage.getItem(k) || '{}')
-    localStorage.setItem(k, JSON.stringify({ ...cur, booksView: 0, byNarrator: false, appearance: 'system', ...s }))
+    localStorage.setItem(k, JSON.stringify({ ...cur, booksView: 0, byNarrator: false, booksFilters: '', appearance: 'system', ...s }))
   }, set)
   await page.goto(base + '?demo#/' + route)
   await page.reload()
   await page.waitForSelector('.brand, .tabs', { timeout: 15000 })
-  await page.waitForTimeout(1500)
+  await page.waitForTimeout(route.startsWith('read/') ? 4000 : 1500)
   await page.screenshot({ path: `${out}/${name}.png` })
   await ctx.close()
 }

@@ -63,6 +63,61 @@ ok(r.has && r.logs > 0, `sync sends places and listening logs (${r.logs} log fil
 ok(r.moth === 100000, `a place from another device arrives (${r.moth})`)
 ok(r.marks.includes('From the Fold'), 'a bookmark from another device arrives')
 ok(!r.err, `no sync error (${r.err || 'none'})`)
+
+// The ebook reader: the first book's EPUB opens where you left off, turns pages, and Ember keeps the place.
+await page.goto(base + '?demo#/read/demo-0')
+const reader = () => page.frame({ url: /reader\/index\.html/ })
+await page.waitForFunction(() => document.querySelector('.readerscreen iframe'), null, { timeout: 10000 })
+await page.waitForTimeout(500)
+let rf = reader()
+ok(!!rf, 'the reader opens in Ember')
+if (rf) {
+  await rf.waitForFunction(() => window.reader_for_tests?.loc?.cfi, null, { timeout: 20000 }).catch(() => {})
+  const before = await rf.evaluate(() => window.reader_for_tests?.loc?.fraction ?? -1)
+  ok(before >= 0, `the EPUB opens (${Math.round(before * 100)}% in)`)
+  for (let i = 0; i < 4; i++) { await rf.evaluate(() => window.emberReader.next()); await page.waitForTimeout(350) }
+  await page.waitForTimeout(800)
+  const saved = await E(() => { const b = __ember.library.book('demo-0'); return { cfi: b.readCfi, f: b.readFraction, at: b.lastReadAt } })
+  ok(!!saved.cfi && saved.at > Date.now() - 60_000, `the reading place is saved with the book (${saved.cfi?.slice(0, 40)}, ${Math.round(saved.f * 100)}%)`)
+  const drawn = await rf.evaluate(() => window.reader_for_tests.annotations.length)
+  ok(drawn >= 1, `the book's highlights come into the reader (${drawn})`)
+  // A highlight made in the reader comes back to Ember.
+  await rf.evaluate(() => {
+    const r = window.reader_for_tests
+    r.annotations.push({ id: 'h-test', kind: 'highlight', cfi: r.loc.cfi, text: 'Test highlight', color: 'green', note: 'from the check', chapter: '', fraction: r.loc.fraction, createdAt: Date.now() })
+    r.saveAnnotations()
+  })
+  await page.waitForTimeout(500)
+  ok(await E(() => __ember.library.notes('demo-0').some(n => n.note === 'from the check')), 'a highlight made in the reader is kept in Ember')
+}
+// A book that's only an ebook (a comic) opens too, and its progress shows like a book's.
+await page.goto(base + '?demo#/read/demo-ebook-comic')
+await page.waitForTimeout(1500)
+rf = reader()
+if (rf) {
+  await rf.waitForFunction(() => window.reader_for_tests?.loc, null, { timeout: 20000 }).catch(() => {})
+  await rf.evaluate(() => window.emberReader.next())
+  await page.waitForTimeout(1200)
+}
+const comic = await E(() => { const b = __ember.library.book('demo-ebook-comic'); return { p: b.positionMs, f: b.readFraction, s: b.status } })
+ok(!!rf && comic.f > 0 && comic.p === Math.round(comic.f * 10000) && comic.s === 1, `a comic opens and its progress shows on the book (${Math.round(comic.f * 100)}%)`)
+// Play on a book that's only an ebook opens the reader instead.
+await page.goto(base + '?demo#/home')
+await page.waitForTimeout(500)
+await E(() => __ember.player.playBook('demo-ebook-notes'))
+await page.waitForTimeout(500)
+ok(await page.evaluate(() => location.hash.startsWith('#/read/demo-ebook-notes')), 'Play on an ebook opens it in the reader')
+// Sync carries the reading place and highlights.
+const rs = await E(async () => {
+  const { sync, MemoryRemote } = __ember
+  const remote = sync.testRemote ?? new MemoryRemote()
+  sync.testRemote = remote
+  await sync.syncNow()
+  const st = JSON.parse(remote.files.get('state.json').text)
+  return { read: !!st.items['b/thelanternthiefofvell|adawren/read'], notes: Object.keys(st.items).filter(k => k.startsWith('note/')).length, ebookKey: !!st.items['b/e|harborcomics|adawren/status'] }
+})
+ok(rs.read && rs.notes >= 2 && rs.ebookKey, `sync sends the reading place, highlights and ebook-only books (${JSON.stringify(rs)})`)
+
 ok(!errs.length, `no page errors ${errs.join(' | ')}`)
 await browser.close()
 console.log(fails.length ? `${fails.length} failed` : 'all passed')

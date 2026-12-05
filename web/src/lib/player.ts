@@ -12,8 +12,7 @@ import { device } from './device'
 import { Fmt, shortTitle } from './names'
 import {
   type Chapter, type ListenEvent, type Book, LOG_PLAY, LOG_PAUSE, LOG_SKIP, LOG_JUMP, REASON_NONE, REASON_SLEEP,
-  REASON_FINISHED, REASON_UNPLUGGED, STATUS_FINISHED, isExternal,
-} from './model'
+  REASON_FINISHED, REASON_UNPLUGGED, STATUS_FINISHED, isExternal, isPlayable, isEbookOnly } from './model'
 
 // Plays books (one or many files on one timeline) and podcast episodes. Saves your place, keeps the
 // listening log and stats, and answers the keyboard's media keys and the system's media controls.
@@ -176,6 +175,8 @@ class Player extends Observable {
     if (this.softFinishedId === id && this.loaded?.id !== id) this.softFinishedId = null
     if (this.loaded?.id === id) { if (play) this.resume(); return }
     const b = library.book(id)
+    // A book that's only an ebook opens in the reader.
+    if (b && isEbookOnly(b)) { location.hash = `#/read/${encodeURIComponent(id)}`; return }
     if (!b || isExternal(b)) return
     const tracks = library.tracks(id)
     if (!tracks.length) return
@@ -691,7 +692,7 @@ class Player extends Observable {
       this.softFinishedId = null
       for (const nextId of settings.get('upNext')) {
         const next = library.book(nextId)
-        if (nextId !== b.id && next && !isExternal(next)) {
+        if (nextId !== b.id && next && isPlayable(next)) {
           this.loaded = null
           await this.playBook(nextId)
           this.flash(`Up Next: ${shortTitle(next.title)}`)
@@ -868,7 +869,7 @@ async function roomFor(durationMs: number): Promise<boolean> {
 export function nextInSeries(book: Book): Book | null {
   const series = book.series.trim().toLowerCase()
   if (!series) return null
-  const same = library.books().filter(b => b.id !== book.id && !isExternal(b) && b.series.trim().toLowerCase() === series && b.status !== STATUS_FINISHED)
+  const same = library.books().filter(b => b.id !== book.id && isPlayable(b) && b.series.trim().toLowerCase() === series && b.status !== STATUS_FINISHED)
   if (book.seriesIndex != null) {
     const after = same.filter(b => (b.seriesIndex ?? -1) > book.seriesIndex!).sort((a, b) => (a.seriesIndex ?? 0) - (b.seriesIndex ?? 0))
     return after[0] ?? null
