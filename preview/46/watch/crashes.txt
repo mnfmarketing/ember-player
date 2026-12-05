@@ -1,0 +1,111 @@
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: Process: com.google.android.gms, PID: 1019
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: java.lang.NullPointerException: NfcAdapter is null
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:150)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at olp.<init>(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at olq.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at mnl.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at msh.c(:com.google.android.gms@224814082@22.48.14 (220704-493411920):0)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at com.google.android.gms.dck.service.BleActionStateIntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at jsn.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at emb.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at ema.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):11)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at aztn.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-05 17:58:52.240  1019  1673 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:923)
+12-05 17:58:52.289   462  1317 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-05 17:58:52.304   462   616 I NetworkPolicy: No policy for subscriber 310260...; generating default policy
+12-05 17:58:52.324   462  1391 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:52.330   462  1397 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:52.340   462  1391 D DeviceIdleController: Adding AppId 10036 to temp whitelist. New entry: false
+12-05 17:58:52.344   462  1405 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:52.344   462  1405 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:52.361   462  1397 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+--
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: Process: com.google.android.gms, PID: 1965
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: java.lang.NullPointerException: NfcAdapter is null
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:150)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at olp.<init>(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at olq.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at mnl.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at msh.c(:com.google.android.gms@224814082@22.48.14 (220704-493411920):0)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at com.google.android.gms.dck.service.BleActionStateIntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at jsn.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at emb.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at ema.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):11)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at aztn.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-05 17:58:54.552  1965  2139 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:923)
+12-05 17:58:54.552   462   486 D DeviceIdleController: Adding AppId 1000 to temp whitelist. New entry: false
+12-05 17:58:54.555   462   672 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10034; state: DISABLED
+12-05 17:58:54.555   462   499 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10034; state: ENABLED
+12-05 17:58:54.556   462   486 D DeviceIdleController: Adding AppId 10034 to temp whitelist. New entry: false
+12-05 17:58:54.575   462   481 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:54.595   462  1301 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:54.596   462  1301 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-05 17:58:54.596   462  1301 D PackageManager: Clear ephemeral installer activity
+--
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: Process: com.google.android.gms, PID: 2360
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: java.lang.NullPointerException: NfcAdapter is null
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:150)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at olp.<init>(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at olq.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at mnl.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at msh.c(:com.google.android.gms@224814082@22.48.14 (220704-493411920):0)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at com.google.android.gms.dck.service.BleActionStateIntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at jsn.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at emb.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at ema.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):11)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at aztn.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-05 17:58:58.235  2360  2438 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:923)
+12-05 17:58:58.260   462  1395 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:58.273   462   548 D CompatibilityChangeReporter: Compat change id reported: 133396946; UID -1; state: ENABLED
+12-05 17:58:58.274   462   548 D CompatibilityChangeReporter: Compat change id reported: 135549675; UID 10067; state: ENABLED
+12-05 17:58:58.274   462   548 I PackageManager: Permission ownership changed. Updating all permissions.
+12-05 17:58:58.493   462   548 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-05 17:58:58.493   462   548 D PackageManager: Clear ephemeral installer activity
+12-05 17:58:58.494   462  1395 D ConnectivityService: requestNetwork for uid/pid:10034/1882 NetworkRequest [ TRACK_DEFAULT id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10034 AdministratorUids: [] RequestorUid: 10034 RequestorPackageName: com.android.vending] ]
+12-05 17:58:58.496   462   623 D ConnectivityService: NetReassign [25 : null → 100]
+--
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: Process: com.google.android.gms, PID: 2566
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: java.lang.NullPointerException: NfcAdapter is null
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:150)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at olp.<init>(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at olq.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at mnl.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(:com.google.android.gms@224814082@22.48.14 (220704-493411920):1)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at msh.c(:com.google.android.gms@224814082@22.48.14 (220704-493411920):0)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at com.google.android.gms.dck.service.BleActionStateIntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at jsn.onHandleIntent(:com.google.android.gms@224814082@22.48.14 (220704-493411920):4)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at emb.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):3)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at ema.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):11)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at aztn.run(:com.google.android.gms@224814082@22.48.14 (220704-493411920):2)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-05 17:58:59.534  2566  2639 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:923)
+12-05 17:58:59.591   462   462 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:59.599   462   485 I RoleManagerService: Granting default roles...
+12-05 17:58:59.600   462  2516 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:59.602   462  1393 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-05 17:58:59.609   462  1317 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:59.609   462  1317 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:58:59.647   462  1393 D PowerManagerService: scheduleUserInactivityTimeout timeMs=2147506360
+12-05 17:59:00.270     0     0 I binder  : release 2218:2218 transaction 59404 out, still active
