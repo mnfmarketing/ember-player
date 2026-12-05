@@ -15,6 +15,7 @@ import { Cover, Stars, openMenu, toast, useNarrow, type MenuItem } from './kit'
 import { go, back, bookPath, authorPath, narratorPath, seriesPath } from './router'
 import { ui } from './uistate'
 import { keepOffline, appName } from './BookBits'
+import { saveBlob } from '../lib/drive'
 import { exportNotes } from './Marks'
 import { SoundSheet } from './PlayerSheets'
 
@@ -45,6 +46,21 @@ export function BookPage({ id }: { id: string }) {
   const notes = library.notes(b.id)
   const readPct = Math.round((b.status === STATUS_FINISHED && ebookOnly ? 1 : b.readFraction ?? 0) * 100)
   const read = () => go(`read/${encodeURIComponent(b.id)}`)
+  // Add (or change) the ebook for this audiobook: a file from this computer, kept in the browser.
+  const pickEbook = () => {
+    const i = document.createElement('input')
+    i.type = 'file'
+    i.accept = '.epub,.kepub,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.cbz,.pdf,.docx,.md,.markdown,.html,.htm,.txt'
+    i.onchange = async () => {
+      const f = i.files?.[0]
+      if (!f) return
+      const ref = `file:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${f.name}`
+      await saveBlob(ref, f)
+      await library.updateBook(b.id, { ebook: ref, readCfi: '', readFraction: 0, lastReadAt: 0 })
+      toast('Ebook added: tap Read to open it')
+    }
+    i.click()
+  }
   const section: Section = picked ?? (listenable ? 'chapters' : notes.length ? 'notes' : 'details')
   const listened = library.listenedMs(b.id, device.id, playing && player.isPlaying)
   const next = nextInSeries(b)
@@ -60,6 +76,7 @@ export function BookPage({ id }: { id: string }) {
     ...(b.status !== STATUS_NEW ? [{ label: 'Mark as not started', icon: <RotateCcw size={17} />, onClick: () => library.resetProgress(b.id) }] : []),
     { sep: true },
     ...(listenable ? [{ label: 'Get chapter names', icon: <ListTree size={17} />, onClick: () => go(`chapters/${encodeURIComponent(b.id)}?lookup=1`) }] : []),
+    ...(listenable ? [{ label: b.ebook ? 'Change the ebook' : 'Add the ebook', icon: <BookOpenText size={17} />, onClick: pickEbook }] : []),
     { label: 'Find book info', icon: <Search size={17} />, onClick: () => go(`edit/${encodeURIComponent(b.id)}?find=1`) },
     { label: 'Edit info', icon: <Pencil size={17} />, onClick: () => go(`edit/${encodeURIComponent(b.id)}`) },
     ...(listenable ? [{ label: 'Edit chapters', icon: <ListTree size={17} />, onClick: () => go(`chapters/${encodeURIComponent(b.id)}`) }] : []),
@@ -129,6 +146,7 @@ export function BookPage({ id }: { id: string }) {
           <button onClick={() => go(`log/${encodeURIComponent(b.id)}`)}><History size={20} />Listening log</button>
           <button onClick={async () => { if (player.loaded?.id !== b.id) await player.playBook(b.id, false); setSound(true) }}><SlidersHorizontal size={20} />Sound</button>
           {b.pdf && <button onClick={() => ui.openPdf(b.id)}><FileText size={20} />PDF</button>}
+          {!b.ebook && <button onClick={pickEbook}><BookOpenText size={20} />Add ebook</button>}
           <button onClick={() => share(b.title, b.author)}><Share2 size={20} />Share</button>
           <button onClick={() => go(`edit/${encodeURIComponent(b.id)}`)}><Pencil size={20} />Edit</button>
         </div>

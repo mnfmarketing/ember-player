@@ -28,6 +28,7 @@ import { Marks } from './Marks'
 import { ListenLog } from './ListenLog'
 import { EditBook, ChapterEditor } from './EditBook'
 import { Reader } from './Reader'
+import { EbookOfferSheet } from './EbookOffer'
 
 // The app: a sidebar, your library and the player beside it on a computer; tabs, a mini player and a
 // full-screen player on a phone.
@@ -149,6 +150,7 @@ export function App() {
       {narrow && ui.playerOpen && player.loaded && <PlayerView full onClose={() => { ui.setPlayer(false); if (route.name === 'player') history.back() }} />}
       <PlayerSheets />
       <FinishedSheet />
+      <EbookOfferSheet />
       <MenuHost />
       <ToastHost extra={player.notice} />
       {dropping && <div className="drop">Drop audiobooks or ebooks to add them</div>}

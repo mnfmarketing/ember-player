@@ -69,7 +69,7 @@ export function Sources() {
             : <button className="btn primary" onClick={() => folderInput.current?.click()}><Folder size={16} /> Add a folder’s files</button>}
         </div>
         <div className="card">
-          <div className="row" style={{ marginBottom: 8 }}><Upload size={22} color="var(--accent)" /><b>Files</b></div>
+          <div className="row" style={{ marginBottom: 8 }}><Upload size={22} color="var(--accent)" /><b>Files and ebooks</b></div>
           <p className="small muted" style={{ marginTop: 0 }}>Drop audiobooks or ebooks anywhere on Ember, or pick them. They’re copied into this browser, so they work offline.</p>
           <button className="btn" onClick={() => fileInput.current?.click()}><Upload size={16} /> Pick files</button>
         </div>

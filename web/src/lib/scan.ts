@@ -11,6 +11,11 @@ import { google } from './google'
 import { newBook, type Book, type LibraryFolder, type Track, KIND_EBOOK, EBOOK_SCALE } from './model'
 import { Observable } from './signal'
 import { readerInfo } from './ebook'
+import { matchTitle, lastName, matchScore } from './ebookmatch'
+import { isPlayable } from './model'
+
+/** An ebook you just added that may go with an audiobook: Ember asks. */
+export interface EbookOffer { ebookId: string; matches: Book[]; alone: boolean }
 
 // Finds the books in a folder (the same rules as the phones): a folder of audio files is one book; a
 // folder of M4Bs (or the top level) has one book per file; CD1/CD2/CD3 folders become one book.
@@ -268,6 +273,29 @@ class Scans extends Observable {
   running: string | null = null
   status = ''
   errors: string[] = []
+  /** Ebooks just added on their own that look like an audiobook you have (or the single one you added). */
+  offers: EbookOffer[] = []
+
+  dismissOffer() { this.offers = this.offers.slice(1); this.changed() }
+
+  /** Audiobooks an ebook looks like, best first. */
+  matchesFor(b: Book): Book[] {
+    const t = matchTitle(b.title)
+    const a = lastName(b.author)
+    return library.books().filter(x => isPlayable(x))
+      .map(x => [x, matchScore(t, a, matchTitle(x.title), lastName(x.author))] as const)
+      .filter(([, s]) => s >= 2).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([x]) => x)
+  }
+
+  /** Puts an ebook-only book's file with an audiobook, and drops the separate book. */
+  async attach(ebookId: string, bookId: string) {
+    const e = library.book(ebookId)
+    if (!e?.ebook) return
+    await library.updateBook(bookId, { ebook: e.ebook, readCfi: '', readFraction: 0, lastReadAt: 0 })
+    await library.deleteBook(ebookId)
+    this.offers = this.offers.filter(o => o.ebookId !== ebookId)
+    this.changed()
+  }
 
   private set(s: string) { this.status = s; this.changed() }
 
@@ -464,8 +492,11 @@ class Scans extends Observable {
           const ref = `file:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${e.name}`
           await Drive.saveBlob(ref, e)
           const node: Node = { name: e.name, isDir: false, id: ref, ref, file: e, size: e.size }
-          await this.upsert(folder, { key: ref, files: [], fallbackTitle: baseOf(e.name), cover: null, pdf: null, parts: [], ebook: node, ebookOnly: true })
+          const newId = await this.upsert(folder, { key: ref, files: [], fallbackTitle: baseOf(e.name), cover: null, pdf: null, parts: [], ebook: node, ebookOnly: true })
           n++
+          const added = library.book(newId)
+          const matches = added ? this.matchesFor(added) : []
+          if (added && (matches.length || byBase.size === 1)) this.offers = [...this.offers, { ebookId: newId, matches, alone: !matches.length }]
         }
       }
       this.set(`Added ${n} ${n === 1 ? 'book' : 'books'}`)

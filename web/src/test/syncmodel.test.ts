@@ -166,3 +166,19 @@ describe('sync', () => {
     expect(r.apply[K].v).toBe(read(4000, 90))
   })
 })
+
+import { matchTitle, lastName, matchScore } from '../lib/ebookmatch'
+describe('matching an ebook to an audiobook', () => {
+  const score = (et: string, ea: string, bt: string, ba: string) => matchScore(matchTitle(et), lastName(ea), matchTitle(bt), lastName(ba))
+  it('titles written differently still match', () => {
+    expect(matchTitle('The Lantern Thief: A Novel (Unabridged)')).toBe('lantern thief')
+    expect(score('The Lantern Thief', 'Ada Wren', 'Lantern Thief (Unabridged)', 'Ada Wren')).toBe(4)
+    expect(score('Pride and Prejudice', 'Jane Austen', 'Pride & Prejudice', 'Jane Austen')).toBeGreaterThanOrEqual(2)
+    expect(score('Fourth Wing', 'Rebecca Yarros', 'Fourth Wing (The Empyrean, Book 1)', 'Rebecca Yarros')).toBeGreaterThanOrEqual(3)
+  })
+  it('different books do not match', () => {
+    expect(score('Iron Flame', 'Rebecca Yarros', 'Fourth Wing', 'Rebecca Yarros')).toBeLessThan(2)
+    expect(score('It', 'Stephen King', 'It Ends with Us', 'Colleen Hoover')).toBeLessThan(2)
+    expect(lastName('Charlotte Brontë')).toBe('bronte')
+  })
+})

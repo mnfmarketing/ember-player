@@ -5,6 +5,7 @@ import { useDemoDatabase } from './lib/db'
 import { library } from './lib/library'
 import { podcasts } from './lib/podcasts'
 import { google } from './lib/google'
+import { scans } from './lib/scan'
 import { player } from './lib/player'
 import { sync } from './lib/sync'
 import { settings } from './lib/settings'
@@ -23,7 +24,7 @@ async function start() {
     await seedDemo()
     // For the browser checks only (the demo): reach the player and sync from the test script.
     const { MemoryRemote } = await import('./lib/drive')
-    ;(window as any).__ember = { player, library, sync, settings, podcasts, MemoryRemote }
+    ;(window as any).__ember = { player, library, sync, settings, podcasts, MemoryRemote, scans }
   }
   google.preload()
   player.onSyncWorthy = why => sync.request(why, why === 'playing' ? 1 : 3)

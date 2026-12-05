@@ -118,6 +118,18 @@ const rs = await E(async () => {
 })
 ok(rs.read && rs.notes >= 2 && rs.ebookKey, `sync sends the reading place, highlights and ebook-only books (${JSON.stringify(rs)})`)
 
+// Adding an ebook on its own: Ember suggests the audiobook it goes with, and attaching it works.
+const add = await E(async () => {
+  const { scans, library } = __ember
+  const blob = await (await fetch('./demo/lantern-thief.epub')).blob()
+  const n = await scans.addFiles([new File([blob], 'The Lantern Thief.epub', { type: 'application/epub+zip' })])
+  const offer = scans.offers[0]
+  const r = { n, ebookId: offer?.ebookId, matches: offer?.matches.map(b => b.id) ?? [] }
+  if (offer) await scans.attach(offer.ebookId, 'demo-0')
+  return { ...r, gone: !library.book(r.ebookId), ref: library.book('demo-0').ebook }
+})
+ok(add.n === 1 && add.matches[0] === 'demo-0', `an added ebook suggests its audiobook (${JSON.stringify(add.matches)})`)
+ok(add.gone && add.ref?.startsWith('file:'), `attaching puts the ebook with the audiobook (${add.ref})`)
 ok(!errs.length, `no page errors ${errs.join(' | ')}`)
 await browser.close()
 console.log(fails.length ? `${fails.length} failed` : 'all passed')
