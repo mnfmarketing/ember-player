@@ -12,6 +12,11 @@ const $ = s => document.querySelector(s)
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // Talking to the app around the reader.
+// Steps of opening a book, in the console (the Android app's log shows them; useful when a device's web engine misbehaves).
+const trace = (...a) => { try { console.info('ember-reader:', ...a) } catch { /* no console */ } }
+addEventListener('error', e => trace('error', e.message, e.filename, e.lineno))
+addEventListener('unhandledrejection', e => trace('unhandled', String(e.reason?.stack ?? e.reason)))
+
 const post = msg => {
     try {
         if (window.EmberHost?.postMessage) window.EmberHost.postMessage(JSON.stringify(msg))
@@ -113,11 +118,18 @@ class Reader {
                 if (!r.ok) throw new Error(`The book couldn’t be read (${r.status}).`)
                 file = await r.blob()
             }
+            trace('file', cfg.name, file?.size)
+            const watchdog = setTimeout(() => {
+                const r = this.view?.renderer
+                trace('still opening after 15 s', JSON.stringify({ book: !!this.book, view: !!this.view, renderer: r?.tagName, pages: r?.pages, page: r?.page, size: r?.size, loc: !!this.loc }))
+            }, 15000)
             this.book = await makeAnyBook(file, cfg.name || 'book')
+            trace('parsed', this.book?.sections?.length, 'sections')
             const view = document.createElement('foliate-view')
             this.view = view
             $('#book').replaceChildren(view)
             await view.open(this.book)
+            trace('view open', view.renderer?.tagName)
             view.addEventListener('load', e => this.onLoad(e.detail))
             view.addEventListener('relocate', e => this.onRelocate(e.detail))
             view.addEventListener('create-overlay', e => this.drawAnnotations(e.detail.index))
@@ -130,14 +142,18 @@ class Reader {
             if (!cfg.title) $('#title').textContent = lang(meta.title) || cfg.name || ''
             if (!cfg.author) $('#subtitle').textContent = people(meta.author)
             const pos = cfg.position ?? {}
+            trace('going to', JSON.stringify(pos))
             if (pos.cfi) await view.init({ lastLocation: pos.cfi }).catch(() => this.goToFraction(pos.fraction ?? 0))
             else if (pos.fraction) await this.goToFraction(pos.fraction)
             else await view.init({ showTextStart: true }).catch(() => view.next())
+            clearTimeout(watchdog)
+            trace('ready', this.loc?.fraction)
             $('#loading').classList.add('gone')
             this.sendInfo()
             this.hideBarsSoon()
         } catch (e) {
             console.error(e)
+            trace('failed', String(e?.stack ?? e))
             $('#loading').innerHTML = `<div class="err"><h2>This book can’t be opened</h2><p>${esc(e?.message ?? e)}</p><button class="btn" id="err-close">Close</button></div>`
             $('#err-close').onclick = () => post({ type: 'close' })
             post({ type: 'error', message: String(e?.message ?? e) })
@@ -258,6 +274,7 @@ class Reader {
     }
 
     onLoad({ doc, index }) {
+        trace('section loaded', index)
         doc.addEventListener('keydown', e => this.onKey(e))
         // Taps: the left and right edges turn pages, the middle shows and hides the bars.
         doc.addEventListener('click', e => {
