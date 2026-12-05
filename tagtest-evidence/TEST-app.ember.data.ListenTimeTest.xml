@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.data.ListenTimeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:11:16" hostname="ip-10-0-139-241" time="0.005">
+<testsuite name="app.ember.data.ListenTimeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:32:10" hostname="ip-10-0-141-100" time="0.002">
   <properties/>
-  <testcase name="playToPause" classname="app.ember.data.ListenTimeTest" time="0.002"/>
+  <testcase name="playToPause" classname="app.ember.data.ListenTimeTest" time="0.001"/>
   <testcase name="playingNowCounts" classname="app.ember.data.ListenTimeTest" time="0.0"/>
-  <testcase name="devicesAddUpSeparately" classname="app.ember.data.ListenTimeTest" time="0.001"/>
+  <testcase name="devicesAddUpSeparately" classname="app.ember.data.ListenTimeTest" time="0.0"/>
   <testcase name="playWithNoPauseIsLeftOut" classname="app.ember.data.ListenTimeTest" time="0.0"/>
-  <testcase name="inOrderEvenIfStoredOutOfOrder" classname="app.ember.data.ListenTimeTest" time="0.001"/>
+  <testcase name="inOrderEvenIfStoredOutOfOrder" classname="app.ember.data.ListenTimeTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

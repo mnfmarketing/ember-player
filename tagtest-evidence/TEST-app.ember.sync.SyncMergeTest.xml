@@ -1,30 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.sync.SyncMergeTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:11:16" hostname="ip-10-0-139-241" time="0.045">
+<testsuite name="app.ember.sync.SyncMergeTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:32:10" hostname="ip-10-0-141-100" time="0.055">
   <properties/>
-  <testcase name="aBookThatJustAppearedTakesTheOtherDevicesPlace" classname="app.ember.sync.SyncMergeTest" time="0.012"/>
-  <testcase name="firstSyncUploadsEverything" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
-  <testcase name="newerPlaceOnTheOtherDeviceComesHere" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
+  <testcase name="aBookThatJustAppearedTakesTheOtherDevicesPlace" classname="app.ember.sync.SyncMergeTest" time="0.013"/>
+  <testcase name="firstSyncUploadsEverything" classname="app.ember.sync.SyncMergeTest" time="0.002"/>
+  <testcase name="newerPlaceOnTheOtherDeviceComesHere" classname="app.ember.sync.SyncMergeTest" time="0.002"/>
   <testcase name="stateFileRoundTrips" classname="app.ember.sync.SyncMergeTest" time="0.002"/>
-  <testcase name="listeningHereEarlierLosesEvenIfSyncedLater" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
-  <testcase name="sameValueDoesNotBounceBackAndForth" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
+  <testcase name="listeningHereEarlierLosesEvenIfSyncedLater" classname="app.ember.sync.SyncMergeTest" time="0.002"/>
+  <testcase name="sameValueDoesNotBounceBackAndForth" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
   <testcase name="bookmarksFromBothDevicesAreKept" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
   <testcase name="deletedHighlightIsDeletedEverywhere" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
-  <testcase name="logKeepsTheNewest400" classname="app.ember.sync.SyncMergeTest" time="0.006"/>
-  <testcase name="oldDeletionsAreForgotten" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
-  <testcase name="aMergedSkipKeepsItsLatestVersion" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
-  <testcase name="logFileRoundTrips" classname="app.ember.sync.SyncMergeTest" time="0.002"/>
+  <testcase name="logKeepsTheNewest400" classname="app.ember.sync.SyncMergeTest" time="0.011"/>
+  <testcase name="oldDeletionsAreForgotten" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
+  <testcase name="aMergedSkipKeepsItsLatestVersion" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
+  <testcase name="logFileRoundTrips" classname="app.ember.sync.SyncMergeTest" time="0.003"/>
   <testcase name="logsFromBothDevicesInterleave" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
   <testcase name="placesAreNeverDeleted" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
   <testcase name="bookKeysIgnoreCaseAccentsAndPunctuation" classname="app.ember.sync.SyncMergeTest" time="0.007"/>
-  <testcase name="aBookmarkDeletedElsewhereIsDeletedHere" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
+  <testcase name="aBookmarkDeletedElsewhereIsDeletedHere" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
   <testcase name="clearAllOnEitherDeviceClearsBoth" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
   <testcase name="readingPlaceFollowsWhereYouReadLast" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
-  <testcase name="markingFinishedMovesThePlaceToo" classname="app.ember.sync.SyncMergeTest" time="0.006"/>
-  <testcase name="canonicalTextIsTheSameWhateverTheOrder" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
-  <testcase name="anUnansweredQuestionDoesNotOverwriteTheOtherDevice" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
-  <testcase name="bookmarksOfABookNotHereAreNeverDeleted" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
+  <testcase name="markingFinishedMovesThePlaceToo" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
+  <testcase name="canonicalTextIsTheSameWhateverTheOrder" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
+  <testcase name="anUnansweredQuestionDoesNotOverwriteTheOtherDevice" classname="app.ember.sync.SyncMergeTest" time="0.001"/>
+  <testcase name="bookmarksOfABookNotHereAreNeverDeleted" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
   <testcase name="deletingABookmarkHereDeletesItEverywhere" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
-  <testcase name="listeningHereLaterBeatsTheOtherDevice" classname="app.ember.sync.SyncMergeTest" time="0.0"/>
+  <testcase name="listeningHereLaterBeatsTheOtherDevice" classname="app.ember.sync.SyncMergeTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
