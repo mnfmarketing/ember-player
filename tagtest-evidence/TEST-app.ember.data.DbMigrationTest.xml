@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.data.DbMigrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:32:10" hostname="ip-10-0-141-100" time="0.194">
+<testsuite name="app.ember.data.DbMigrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:36:12" hostname="runnervmdxvd2" time="0.172">
   <properties/>
-  <testcase name="libraryUpgrades" classname="app.ember.data.DbMigrationTest" time="0.183"/>
-  <testcase name="podcastUpgrades" classname="app.ember.data.DbMigrationTest" time="0.011"/>
+  <testcase name="libraryUpgrades" classname="app.ember.data.DbMigrationTest" time="0.163"/>
+  <testcase name="podcastUpgrades" classname="app.ember.data.DbMigrationTest" time="0.009"/>
   <system-out><![CDATA[app.ember.data.EmberDatabase: upgrade 1 to 2 matches Room's schema and keeps every row
 app.ember.data.EmberDatabase: upgrade 2 to 3 matches Room's schema and keeps every row
 app.ember.data.EmberDatabase: upgrade 3 to 4 matches Room's schema and keeps every row
