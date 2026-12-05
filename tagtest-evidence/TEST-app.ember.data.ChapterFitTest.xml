@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.data.ChapterFitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T17:52:10" hostname="runnervmdxvd2" time="0.063">
+<testsuite name="app.ember.data.ChapterFitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:11:15" hostname="ip-10-0-139-241" time="0.026">
   <properties/>
-  <testcase name="sameLengthKeepsTimes" classname="app.ember.data.ChapterFitTest" time="0.054"/>
+  <testcase name="sameLengthKeepsTimes" classname="app.ember.data.ChapterFitTest" time="0.023"/>
   <testcase name="namesOnlyWhenCountsMatch" classname="app.ember.data.ChapterFitTest" time="0.001"/>
-  <testcase name="differentLengthStretches" classname="app.ember.data.ChapterFitTest" time="0.003"/>
+  <testcase name="differentLengthStretches" classname="app.ember.data.ChapterFitTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
