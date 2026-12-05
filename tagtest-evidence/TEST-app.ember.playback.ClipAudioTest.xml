@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.playback.ClipAudioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:37:23" hostname="ip-10-0-128-83" time="0.003">
+<testsuite name="app.ember.playback.ClipAudioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:49:45" hostname="ip-10-0-129-7" time="0.002">
   <properties/>
   <testcase name="inOneFile" classname="app.ember.playback.ClipAudioTest" time="0.001"/>
   <testcase name="acrossTwoFiles" classname="app.ember.playback.ClipAudioTest" time="0.0"/>
-  <testcase name="unknownLengthTakesTheRest" classname="app.ember.playback.ClipAudioTest" time="0.001"/>
+  <testcase name="unknownLengthTakesTheRest" classname="app.ember.playback.ClipAudioTest" time="0.0"/>
   <testcase name="singleFileBook" classname="app.ember.playback.ClipAudioTest" time="0.0"/>
   <testcase name="noFiles" classname="app.ember.playback.ClipAudioTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

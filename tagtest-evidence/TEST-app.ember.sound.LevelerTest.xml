@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.sound.LevelerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:37:23" hostname="ip-10-0-128-83" time="0.005">
+<testsuite name="app.ember.sound.LevelerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:49:45" hostname="ip-10-0-129-7" time="0.004">
   <properties/>
-  <testcase name="limiterLeavesNormalSamplesAlone" classname="app.ember.sound.LevelerTest" time="0.002"/>
+  <testcase name="limiterLeavesNormalSamplesAlone" classname="app.ember.sound.LevelerTest" time="0.001"/>
   <testcase name="limiterNeverClips" classname="app.ember.sound.LevelerTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
