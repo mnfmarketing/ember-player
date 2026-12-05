@@ -380,7 +380,7 @@ class PodcastRepository(
         )
         alerts.take(5).forEach { (show, ep) ->
             val n = NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_stat_ember)
                 .setContentTitle(show.title)
                 .setContentText(ep.title)
                 .setGroup(GROUP)
@@ -391,7 +391,7 @@ class PodcastRepository(
         }
         if (alerts.size > 1) {
             val summary = NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_stat_ember)
                 .setContentTitle("${alerts.size} new episodes")
                 .setGroup(GROUP)
                 .setGroupSummary(true)

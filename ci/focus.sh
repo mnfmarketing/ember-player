@@ -1,44 +1,20 @@
-# Ember-33: Add an ebook (Books +), with the audiobook it goes with suggested.
+# Ember-34: the new app icon (navy, headphones, flame, open book).
 say() { echo "== $*" | tee -a "$OUT/focus.txt"; }
-adb push ci/fixtures/pride.epub /sdcard/Download/Pride-and-Prejudice.epub > /dev/null
-adb push ci/fixtures/lantern.epub /sdcard/Download/Lantern-Thief.epub > /dev/null
 
-pick() {
-  # The system file picker: the file if it's showing (it remembers the last folder), else open Downloads first.
-  sleep 4
-  shot "$2-picker" 1
-  if tap_text "$1*" | grep -q "could not find"; then
-    tap_text "Show roots"; sleep 2
-    tap_text "last:Downloads"; sleep 3
-    shot "$2-downloads" 1
-    tap_text "$1*"
-  fi
-  sleep 6
-}
+say "App list: the new icon"
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell input swipe 540 1900 540 500 400; sleep 3
+shot f01-app-list 2
+long_press_text "Ember" >/dev/null 2>&1 || true
+shot f02-icon-shortcuts 2
+adb shell input keyevent KEYCODE_BACK; sleep 1
 
-say "Books + › Add an ebook: one that matches an audiobook"
-open_route library; sleep 3
-tap_text "Add books"; sleep 2
-shot f01-add-menu 1
-tap_text "Add an ebook"
-pick "Pride-and-Prejudice" f02
-shot f03-match-suggested 2
-say "Attach it to the audiobook"
-tap_text "Pride and Prejudice*"; sleep 5
-shot f04-attached-book-page 2
+say "Home screen: put Ember on it and look"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+shot f03-home 2
 
-say "One that matches nothing: its own book"
-open_route library; sleep 3
-tap_text "Add books"; sleep 2
-tap_text "Add an ebook"
-pick "Lantern-Thief" f05
-shot f06-no-match 2
-tap_text "Add as its own book"; sleep 5
-shot f07-own-book 2
-tap_text "Start reading"; sleep 12
-shot f08-reading 2
-adb shell input keyevent KEYCODE_BACK; sleep 2
-
-say "Add the ebook from a book's long-press sheet"
-open_route "book/demo-1"; sleep 3
-shot f09-book-add-ebook-button 2
+say "Opening Ember: the splash uses the new icon"
+adb shell am force-stop $PKG; sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+adb exec-out screencap -p > "$OUT/f04-splash.png"
+shot f05-opened 4

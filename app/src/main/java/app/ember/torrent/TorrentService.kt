@@ -84,7 +84,7 @@ class TorrentService : Service() {
 
     private fun progressNotification(title: String, text: String?, progress: Int = -1) =
         NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_ember)
             .setContentTitle(title)
             .setContentText(text)
             .setOngoing(true)
@@ -155,7 +155,7 @@ class TorrentService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = NotificationCompat.Builder(context, DONE_CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_stat_ember)
                 .setContentTitle("Ready to listen")
                 .setContentText("$name is in your library ($folder)")
                 .setAutoCancel(true)

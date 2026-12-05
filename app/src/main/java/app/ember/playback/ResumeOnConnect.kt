@@ -85,7 +85,7 @@ object ResumeOnConnect {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_ember)
             .setContentTitle(if (deviceName != null) "$deviceName connected" else "Headphones connected")
             .setContentText("Tap to keep listening to $title")
             .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -52,6 +52,11 @@ adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es ope
 sleep 3
 adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es operation show-tile --ei index 0 || true
 shot w4-tile 8
+# The new icon in the watch's app list.
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell input swipe 225 400 225 100 300
+shot w12-app-list 5
 adb shell dumpsys window | grep -E "mCurrentFocus" > "$OUT/focus.txt" || true
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: (FATAL|Process)" -A 25 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
