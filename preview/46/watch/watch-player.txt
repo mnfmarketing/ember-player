@@ -1,3 +1,0 @@
-      package=app.ember.audiobooks
-      state=PlaybackState {state=3, position=6145, buffered position=65500, speed=1.0, updated=86796, actions=7340031, custom actions=[], active item id=0, error=null}
-      state=PlaybackState {state=3, position=12615, buffered position=65500, speed=1.0, updated=92799, actions=7340031, custom actions=[], active item id=0, error=null}
