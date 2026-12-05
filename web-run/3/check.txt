@@ -1,0 +1,22 @@
+ok   the last book opens in the player
+ok   plays and moves (126900 → 130558, no error)
+ok   skip forward 30s with the keyboard (130558 → 160587)
+ok   next chapter goes to the next file (2, tone3.m4a)
+ok   speed changes and is kept with the book
+ok   B adds a bookmark
+ok   space pauses; the log has play and pause (2,4,1,2)
+ok   the place is saved
+ok   sync sends places and listening logs (1 log files)
+ok   a place from another device arrives (100000)
+ok   a bookmark from another device arrives
+ok   no sync error (none)
+ok   the reader opens in Ember
+ok   the EPUB opens (19% in)
+ok   the reading place is saved with the book (epubcfi(/6/8!/4/2[a-borrowed-key],/28,/3, 53%)
+ok   the book's highlights come into the reader (1)
+ok   a highlight made in the reader is kept in Ember
+ok   a comic opens and its progress shows on the book (66%)
+ok   Play on an ebook opens it in the reader
+ok   sync sends the reading place, highlights and ebook-only books ({"read":true,"notes":2,"ebookKey":true})
+ok   no page errors 
+all passed
