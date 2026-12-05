@@ -50,12 +50,16 @@ class LibraryScanner(
         val name: String,
         val mime: String,
         val uri: Uri,
+        val size: Long = -1,
     ) {
         val isDir get() = mime == DocumentsContract.Document.MIME_TYPE_DIR
         val ext get() = name.substringAfterLast('.', "").lowercase()
         val isAudio get() = mime.startsWith("audio/") || ext in AUDIO_EXT
         val isImage get() = mime.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "webp")
         val isPdf get() = mime == "application/pdf" || ext == "pdf"
+        /** An ebook format the reader opens (PDFs included: on their own they're books). */
+        val isEbook get() = !isDir && EbookInfo.isEbook(name, size)
+        val isCompanionEbook get() = !isDir && EbookInfo.isCompanion(name)
     }
 
     private data class Candidate(
@@ -70,6 +74,10 @@ class LibraryScanner(
         val parts: List<Pair<String, Int>> = emptyList(),
         /** The name you gave a book merged by hand. */
         val forcedTitle: String? = null,
+        /** The book's ebook, beside the audio. */
+        val ebook: Doc? = null,
+        /** An ebook on its own ([files] is that one file). */
+        val ebookOnly: Boolean = false,
     )
 
     /** Runs after every scan (used to match books from a restored backup). */
@@ -159,6 +167,8 @@ class LibraryScanner(
         val dirs = children.filter { it.isDir }.sortedWith(naturalOrder)
         val folderCover = pickCover(images)
         val folderUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+        val companions = children.filter { it.isCompanionEbook }.sortedWith(compareBy<Doc> { EbookInfo.rank(it.name) }.thenComparator { a, b -> naturalCompare(a.name, b.name) })
+        fun ebookFor(base: String?): Doc? = companions.firstOrNull { base != null && EbookInfo.baseName(it.name) == base } ?: companions.firstOrNull()
 
         // CD1, CD2, CD3 (or Disc 1, Part 2...) folders with nothing else beside them: one book.
         if (audio.isEmpty() && dirs.size >= 2 && dirs.all { isDiscName(it.name) }) {
@@ -176,6 +186,7 @@ class LibraryScanner(
                     sourceUri = folderUri,
                     pdf = pdf,
                     parts = parts.map { (d, files) -> d.docId to files.size },
+                    ebook = ebookFor(null),
                 )
                 return
             }
@@ -189,10 +200,20 @@ class LibraryScanner(
                 audio.forEach { f ->
                     val base = f.name.substringBeforeLast('.').lowercase()
                     val pdf = pdfs.firstOrNull { it.name.substringBeforeLast('.').lowercase() == base } ?: pdfs.singleOrNull()?.takeIf { audio.size == 1 }
-                    out += Candidate(f.docId, listOf(f), f.name.substringBeforeLast('.'), matchingCover(images, f) ?: folderCover.takeIf { audio.size == 1 }, f.uri, pdf)
+                    val ebook = companions.firstOrNull { EbookInfo.baseName(it.name) == base } ?: companions.firstOrNull()?.takeIf { audio.size == 1 }
+                    out += Candidate(f.docId, listOf(f), f.name.substringBeforeLast('.'), matchingCover(images, f) ?: folderCover.takeIf { audio.size == 1 }, f.uri, pdf, ebook = ebook)
                 }
             } else {
-                out += Candidate(docId, audio, name, folderCover, folderUri, pdfs.firstOrNull())
+                out += Candidate(docId, audio, name, folderCover, folderUri, pdfs.firstOrNull(), ebook = ebookFor(null))
+            }
+        } else {
+            // No audio here: each ebook is a book of its own (one per title, in the best format there is).
+            val ebooks = if (EbookInfo.isExtrasFolder(name)) emptyList() else children.filter { it.isEbook }
+            ebooks.groupBy { EbookInfo.baseName(it.name) }.values.forEach { group ->
+                val best = group.minWith(compareBy<Doc> { EbookInfo.rank(it.name) }.thenComparator { a, b -> naturalCompare(a.name, b.name) })
+                val base = EbookInfo.baseName(best.name)
+                val cover = images.firstOrNull { it.name.substringBeforeLast('.').lowercase() == base } ?: folderCover.takeIf { ebooks.size == 1 || dirs.isEmpty() && ebooks.map { EbookInfo.baseName(it.name) }.toSet().size == 1 }
+                out += Candidate(best.docId, listOf(best), best.name.substringBeforeLast('.').removeSuffix(".kepub").removeSuffix(".fb2"), cover, best.uri, ebookOnly = true)
             }
         }
         for (d in dirs) walk(treeUri, d.docId, d.name, depth + 1, out)
@@ -207,6 +228,7 @@ class LibraryScanner(
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_MIME_TYPE,
+                DocumentsContract.Document.COLUMN_SIZE,
             ),
             null, null, null,
         )?.use { c ->
@@ -214,7 +236,8 @@ class LibraryScanner(
                 val id = c.getString(0) ?: continue
                 val name = c.getString(1) ?: ""
                 if (name.startsWith(".")) continue
-                out += Doc(id, name, c.getString(2) ?: "", DocumentsContract.buildDocumentUriUsingTree(treeUri, id))
+                val size = if (c.isNull(3)) -1L else c.getLong(3)
+                out += Doc(id, name, c.getString(2) ?: "", DocumentsContract.buildDocumentUriUsingTree(treeUri, id), size)
             }
         }
         return out
@@ -261,7 +284,10 @@ class LibraryScanner(
     }
 
     private suspend fun importCandidate(id: String, c: Candidate, folderId: Long) {
+        if (c.ebookOnly) return importEbook(id, c, folderId)
         val existing = dao.getBook(id)
+        // An ebook added to the folder later still shows up (unless you removed it by hand).
+        if (existing != null && existing.ebookUri == null && c.ebook != null) dao.setEbook(id, c.ebook.uri.toString())
         if (existing != null) {
             val tracks = dao.getTracks(id)
             // A book read without its length (a file Android's reader couldn't open) is read again.
@@ -354,10 +380,81 @@ class LibraryScanner(
             folderId = folderId,
             durationMs = offset,
             pdfUri = base.pdfUri ?: c.pdf?.uri?.toString(),
+            ebookUri = base.ebookUri ?: c.ebook?.uri?.toString(),
             userEdited = base.userEdited || c.forcedTitle != null,
         )
         dao.replaceContent(book, trackRows, chapters)
         if (existing == null && c.parts.isNotEmpty()) carryOver(id, c.parts, trackRows, "", manual = c.forcedTitle != null)
+    }
+
+    /** An ebook on its own: its title, author, series and cover come from inside the file. */
+    private suspend fun importEbook(id: String, c: Candidate, folderId: Long) {
+        val f = c.files.first()
+        val existing = dao.getBook(id)
+        if (existing != null && existing.isEbookOnly && existing.ebookUri == f.uri.toString() && existing.title.isNotBlank()) return
+        val ext = EbookInfo.extOf(f.name)
+        // Read a copy (ebooks are small; comics and PDFs are read in place).
+        val info = when (ext) {
+            "cbz" -> EbookInfo.Info(cover = EbookInfo.cbzCover { context.contentResolver.openInputStream(f.uri) })
+            "pdf" -> EbookInfo.Info(cover = runCatching { context.contentResolver.openFileDescriptor(f.uri, "r")?.use { EbookInfo.pdfCover(it) } }.getOrNull())
+            else -> {
+                if (f.size > 80_000_000) EbookInfo.Info() else {
+                    val tmp = java.io.File(context.cacheDir, "ebook-scan-$id.$ext")
+                    try {
+                        context.contentResolver.openInputStream(f.uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                        EbookInfo.read(tmp, f.name)
+                    } finally {
+                        tmp.delete()
+                    }
+                }
+            }
+        }
+        saveEbookBook(id, existing, info, c.fallbackTitle, folderId, BookEntity.SOURCE_LOCAL, c.sourceUri.toString(), f.uri.toString()) {
+            c.cover?.let { covers.saveFromUri(id, it.uri) }
+        }
+    }
+
+    private suspend fun saveEbookBook(
+        id: String,
+        existing: BookEntity?,
+        info: EbookInfo.Info,
+        fallbackTitle: String,
+        folderId: Long,
+        source: String,
+        sourceUri: String,
+        ebookUri: String,
+        folderCover: suspend () -> CoverStore.SavedCover?,
+    ) {
+        var coverPath = existing?.coverPath
+        var coverColor = existing?.coverColor
+        if (coverPath == null) {
+            val saved = info.cover?.let { covers.saveBytes(id, it) } ?: folderCover()
+            if (saved != null) {
+                coverPath = saved.path
+                coverColor = saved.color
+            }
+        }
+        val base = existing ?: BookEntity(id = id, title = fallbackTitle, kind = BookEntity.KIND_EBOOK, durationMs = BookEntity.EBOOK_SCALE)
+        val keepMeta = base.userEdited
+        dao.replaceContent(
+            base.copy(
+                title = if (keepMeta) base.title else info.title?.takeIf { it.isNotBlank() } ?: fallbackTitle,
+                author = if (keepMeta) base.author else info.author?.trim().orEmpty(),
+                series = if (keepMeta || info.series.isNullOrBlank()) base.series else info.series,
+                seriesIndex = if (keepMeta || info.series.isNullOrBlank()) base.seriesIndex else info.seriesIndex,
+                description = if (keepMeta || info.description.isNullOrBlank()) base.description else info.description,
+                coverPath = coverPath,
+                coverColor = coverColor,
+                source = source,
+                sourceUri = sourceUri,
+                folderId = folderId,
+                kind = BookEntity.KIND_EBOOK,
+                durationMs = BookEntity.EBOOK_SCALE,
+                ebookUri = ebookUri,
+            ),
+            emptyList(),
+            emptyList(),
+        )
     }
 
     /**
@@ -537,6 +634,10 @@ class LibraryScanner(
         val parts: List<Pair<String, Int>> = emptyList(),
         /** A companion PDF in the book's Drive folder. */
         val pdf: DriveFile? = null,
+        /** The book's ebook, beside the audio. */
+        val ebook: DriveFile? = null,
+        /** An ebook on its own ([files] is that one file). */
+        val ebookOnly: Boolean = false,
     )
 
     private fun DriveFile.isPdfFile() = !isFolder && (mimeType == "application/pdf" || ext() == "pdf")
@@ -544,6 +645,7 @@ class LibraryScanner(
     private fun DriveFile.ext() = name.substringAfterLast('.', "").lowercase()
     private fun DriveFile.isAudioFile() = !isFolder && (mimeType.startsWith("audio/") || ext() in AUDIO_EXT)
     private fun DriveFile.isImageFile() = !isFolder && (mimeType.startsWith("image/") || ext() in setOf("jpg", "jpeg", "png", "webp"))
+    private fun DriveFile.isEbookFile() = !isFolder && EbookInfo.isEbook(name, size)
 
     private suspend fun scanDriveLocked(folder: LibraryFolderEntity) {
         val rootId = folder.uri.removePrefix(DRIVE_PREFIX)
@@ -592,6 +694,7 @@ class LibraryScanner(
         val images = children.filter { it.isImageFile() }
         val pdfs = children.filter { it.isPdfFile() }.sortedWith { a, b -> naturalCompare(a.name, b.name) }
         val dirs = children.filter { it.isFolder }.sortedWith { a, b -> naturalCompare(a.name, b.name) }
+        val companions = children.filter { !it.isFolder && EbookInfo.isCompanion(it.name) }.sortedWith(compareBy<DriveFile> { EbookInfo.rank(it.name) }.thenComparator { a, b -> naturalCompare(a.name, b.name) })
         val preferred = listOf("cover", "folder", "front", "art", "poster")
         val folderCover = images.minByOrNull { img ->
             val base = img.name.substringBeforeLast('.').lowercase()
@@ -604,7 +707,7 @@ class LibraryScanner(
                 val parts = discs.map { (d, kids) -> d to kids.filter { k -> k.isAudioFile() }.sortedWith { a, b -> naturalCompare(a.name, b.name) } }
                 val discCover = discs.firstNotNullOfOrNull { (_, kids) -> kids.firstOrNull { k -> k.isImageFile() } }
                 val pdf = pdfs.firstOrNull() ?: discs.firstNotNullOfOrNull { (_, kids) -> kids.firstOrNull { k -> k.isPdfFile() } }
-                out += DriveCandidate(folderId, parts.flatMap { it.second }, name, folderCover ?: discCover, folderId, parts.map { (d, f) -> d.id to f.size }, pdf)
+                out += DriveCandidate(folderId, parts.flatMap { it.second }, name, folderCover ?: discCover, folderId, parts.map { (d, f) -> d.id to f.size }, pdf, ebook = companions.firstOrNull())
                 return
             }
         }
@@ -616,17 +719,28 @@ class LibraryScanner(
                     val base = f.name.substringBeforeLast('.').lowercase()
                     val match = images.firstOrNull { it.name.substringBeforeLast('.').lowercase() == base }
                     val pdf = pdfs.firstOrNull { it.name.substringBeforeLast('.').lowercase() == base } ?: pdfs.singleOrNull()?.takeIf { audio.size == 1 }
-                    out += DriveCandidate(f.id, listOf(f), f.name.substringBeforeLast('.'), match ?: folderCover.takeIf { audio.size == 1 }, f.id, pdf = pdf)
+                    val ebook = companions.firstOrNull { EbookInfo.baseName(it.name) == base } ?: companions.firstOrNull()?.takeIf { audio.size == 1 }
+                    out += DriveCandidate(f.id, listOf(f), f.name.substringBeforeLast('.'), match ?: folderCover.takeIf { audio.size == 1 }, f.id, pdf = pdf, ebook = ebook)
                 }
             } else {
-                out += DriveCandidate(folderId, audio, name, folderCover, folderId, pdf = pdfs.firstOrNull())
+                out += DriveCandidate(folderId, audio, name, folderCover, folderId, pdf = pdfs.firstOrNull(), ebook = companions.firstOrNull())
+            }
+        } else {
+            val ebooks = if (EbookInfo.isExtrasFolder(name)) emptyList() else children.filter { it.isEbookFile() }
+            ebooks.groupBy { EbookInfo.baseName(it.name) }.values.forEach { group ->
+                val best = group.minWith(compareBy<DriveFile> { EbookInfo.rank(it.name) }.thenComparator { a, b -> naturalCompare(a.name, b.name) })
+                val base = EbookInfo.baseName(best.name)
+                val cover = images.firstOrNull { it.name.substringBeforeLast('.').lowercase() == base } ?: folderCover.takeIf { ebooks.map { e -> EbookInfo.baseName(e.name) }.toSet().size == 1 }
+                out += DriveCandidate(best.id, listOf(best), best.name.substringBeforeLast('.').removeSuffix(".kepub").removeSuffix(".fb2"), cover, folderId, ebookOnly = true)
             }
         }
         for (d in dirs) walkDrive(d.id, d.name, depth + 1, out)
     }
 
     private suspend fun importDriveCandidate(id: String, c: DriveCandidate, folderId: Long) {
+        if (c.ebookOnly) return importDriveEbook(id, c, folderId)
         val existing = dao.getBook(id)
+        if (existing != null && existing.ebookUri == null && c.ebook != null) dao.setEbook(id, driveEbookUri(c.ebook))
         // A PDF in the folder (added later too) shows up, unless you removed it by hand ("").
         if (existing != null && existing.pdfUri == null && c.pdf != null) dao.setPdf(id, DRIVE_PDF_PREFIX + c.pdf.id)
         if (existing != null) {
@@ -719,6 +833,7 @@ class LibraryScanner(
                 folderId = folderId,
                 durationMs = offset,
                 pdfUri = base.pdfUri ?: c.pdf?.let { DRIVE_PDF_PREFIX + it.id },
+                ebookUri = base.ebookUri ?: c.ebook?.let { driveEbookUri(it) },
             ),
             trackRows,
             chapters,
@@ -729,6 +844,26 @@ class LibraryScanner(
         }
         if (existing == null && c.parts.isNotEmpty()) carryOver(id, c.parts, trackRows, DRIVE_PREFIX, manual = false)
     }
+
+    /** A Drive ebook on its own: downloaded once (it's kept for reading), then read like a local one. */
+    private suspend fun importDriveEbook(id: String, c: DriveCandidate, folderId: Long) {
+        val f = c.files.first()
+        val existing = dao.getBook(id)
+        val uri = driveEbookUri(f)
+        if (existing != null && existing.isEbookOnly && existing.ebookUri == uri && existing.title.isNotBlank()) return
+        val info = if (f.size in 1..80_000_000) {
+            val file = ebookFile(context, id, f.name)
+            if (!file.exists() || file.length() != f.size) drive.downloadTo(f.id, file)
+            if (file.exists()) EbookInfo.read(file, f.name) else EbookInfo.Info()
+        } else {
+            EbookInfo.Info()
+        }
+        saveEbookBook(id, existing, info, c.fallbackTitle, folderId, BookEntity.SOURCE_DRIVE, DRIVE_PREFIX + c.sourceId, uri) {
+            c.cover?.let { drive.download(it.id) }?.let { covers.saveBytes(id, it) }
+        }
+    }
+
+    private fun driveEbookUri(f: DriveFile) = DRIVE_EBOOK_PREFIX + f.id + "|" + f.name
 
     private suspend fun findDriveAppTwin(title: String, durationMs: Long): BookEntity? =
         dao.getBooks().firstOrNull { b ->
@@ -769,6 +904,12 @@ class LibraryScanner(
         const val DRIVE_TRACK_PREFIX = "drive://"
         /** A companion PDF that lives in Google Drive (downloaded when you open it). */
         const val DRIVE_PDF_PREFIX = "drivepdf://"
+        /** An ebook in Google Drive: this, its Drive id, "|", its file name (downloaded when you first read it). */
+        const val DRIVE_EBOOK_PREFIX = "driveebook://"
+
+        /** Where an ebook from Drive (or a copy for reading) is kept on the phone. */
+        fun ebookFile(context: Context, bookId: String, name: String): java.io.File =
+            java.io.File(context.filesDir, "ebooks/$bookId.${EbookInfo.extOf(name).ifBlank { "book" }}")
 
         val AUDIO_EXT = setOf("mp3", "m4a", "m4b", "aac", "ogg", "opus", "flac", "wav", "mp4")
         val CONTAINER_EXT = setOf("m4b", "m4a", "mp4")

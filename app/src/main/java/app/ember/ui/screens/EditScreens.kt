@@ -3,6 +3,7 @@
 package app.ember.ui.screens
 
 import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -139,7 +140,8 @@ fun EditBookScreen(vm: MainViewModel, bookId: String, onDone: () -> Unit) {
                 if (book.isExternal) Field("Link (optional)", link, { link = it })
                 Field("Description", description, { description = it }, minLines = 3)
                 if (!book.isExternal) PdfField(vm, book)
-                if (!book.isExternal) {
+                if (book.isPlayable) EbookField(vm, book)
+                if (book.isPlayable) {
                     Spacer(Modifier.height(8.dp))
                     SaveToFileOption(vm, book.id, writeFile, { writeFile = it }, what = "title, author, narrator, description and cover")
                 }
@@ -363,6 +365,47 @@ fun SaveToFileOption(vm: MainViewModel, bookId: String, checked: Boolean, onChan
     }
 }
 
+
+/** The book's ebook: found in its folder automatically, or added here. Changes apply right away. */
+@Composable
+private fun EbookField(vm: MainViewModel, book: app.ember.data.BookEntity) {
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri: android.net.Uri? -> if (uri != null) vm.setEbook(book.id, uri) }
+    val uri = book.ebookUri?.takeIf { it.isNotBlank() }
+    Spacer(Modifier.height(12.dp))
+    Text("Ebook", style = MaterialTheme.typography.labelLarge, color = EmberColors.TextMuted)
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(
+            Icons.Rounded.AutoStories,
+            null,
+            tint = if (uri != null) MaterialTheme.colorScheme.primary else EmberColors.TextFaint,
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            if (uri == null) "None. Add the ebook to read along between listens." else ebookFileName(uri),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (uri == null) EmberColors.TextMuted else EmberColors.Text,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Any file: Android doesn't know the types of many ebook formats (MOBI, AZW3, FB2…).
+        androidx.compose.material3.TextButton(onClick = { pick.launch(arrayOf("*/*")) }) {
+            Text(if (uri == null) "Add an ebook" else "Change")
+        }
+        if (uri != null) {
+            androidx.compose.material3.TextButton(onClick = { vm.setEbook(book.id, null) }) { Text("Remove") }
+        }
+    }
+}
+
+private fun ebookFileName(uri: String): String =
+    if (uri.startsWith(app.ember.data.LibraryScanner.DRIVE_EBOOK_PREFIX)) uri.substringAfter('|')
+    else android.net.Uri.decode(uri).substringAfterLast('/').substringAfterLast(':')
 
 /** The book's companion PDF: found in its folder automatically, or attached here. Changes apply right away. */
 @Composable

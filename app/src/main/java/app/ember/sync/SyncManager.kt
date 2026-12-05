@@ -13,6 +13,7 @@ import androidx.work.WorkerParameters
 import app.ember.AppContainer
 import app.ember.container
 import app.ember.data.BookEntity
+import app.ember.data.EbookNoteEntity
 import app.ember.data.BookmarkEntity
 import app.ember.data.ClipEntity
 import app.ember.data.ListenEventEntity
@@ -237,17 +238,36 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
         val me = deviceId
         val books = dao.getBooks().sortedByDescending { it.lastPlayedAt }
         for (b in books) {
-            val bk = SyncKeys.book(b.title, b.author, b.isExternal) ?: continue
+            val bk = SyncKeys.book(b.title, b.author, b.isExternal, b.isEbookOnly) ?: continue
             if (bk in s.books) continue
             s.books[bk] = b
             s.keyOf[b.id] = bk
             s.owners += bk
-            s.items["b/$bk/pos"] = LocalItem(Canon.obj("p" to b.positionMs, "lp" to b.lastPlayedAt, "d" to b.durationMs / 1000), bk, b.lastPlayedAt, hinted = true)
+            if (!b.isEbookOnly) {
+                s.items["b/$bk/pos"] = LocalItem(Canon.obj("p" to b.positionMs, "lp" to b.lastPlayedAt, "d" to b.durationMs / 1000), bk, b.lastPlayedAt, hinted = true)
+                s.items["b/$bk/speed"] = LocalItem(Canon.obj("v" to (b.speed * 100).roundToInt()), bk)
+                s.items["b/$bk/sound"] = LocalItem(
+                    Canon.obj("ce" to b.customEffects, "ts" to b.trimSilence, "vb" to b.voiceBoost, "si" to b.skipIntroSec, "so" to b.skipOutroSec),
+                    bk,
+                )
+            }
             s.items["b/$bk/status"] = LocalItem(Canon.obj("s" to b.status, "f" to b.finishedAt), bk)
-            s.items["b/$bk/speed"] = LocalItem(Canon.obj("v" to (b.speed * 100).roundToInt()), bk)
             s.items["b/$bk/rating"] = LocalItem(Canon.obj("v" to b.rating), bk)
-            s.items["b/$bk/sound"] = LocalItem(
-                Canon.obj("ce" to b.customEffects, "ts" to b.trimSilence, "vb" to b.voiceBoost, "si" to b.skipIntroSec, "so" to b.skipOutroSec),
+            // Where you are in the book's ebook (the place in the text, its format, and how far through).
+            if (b.lastReadAt > 0) {
+                s.items["b/$bk/read"] = LocalItem(
+                    Canon.obj("c" to b.readCfi, "f" to (b.readFraction * 10_000).roundToInt(), "lr" to b.lastReadAt, "x" to ebookExt(b)),
+                    bk, b.lastReadAt, hinted = true,
+                )
+            }
+        }
+        for (n in dao.getAllEbookNotes()) {
+            val bk = s.keyOf[n.bookId] ?: continue
+            s.items["note/${n.createdAt}"] = LocalItem(
+                Canon.obj(
+                    "b" to bk, "k" to n.kind, "c" to n.cfi, "t" to n.text, "co" to n.color, "n" to n.note, "ch" to n.chapter,
+                    "f" to (n.fraction * 10_000).roundToInt(),
+                ),
                 bk,
             )
         }
@@ -353,6 +373,7 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
                 when {
                     key.startsWith("b/") -> applyBook(key, e, v, s)
                     key.startsWith("mark/") -> applyMark(key, v, s)
+                    key.startsWith("note/") -> applyNote(key, v, s)
                     key.startsWith("clip/") -> applyClip(key, v, s)
                     key.startsWith("shelf/") -> applyShelf(key, v)
                     key.startsWith("shelfbook/") -> applyShelfBook(key, v, merged, s)
@@ -388,7 +409,8 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
         if (parts.size != 3) return
         val book = s.books[parts[1]] ?: return
         when (parts[2]) {
-            "pos" -> applyPlace(key, book, v, e)
+            "pos" -> if (!book.isEbookOnly) applyPlace(key, book, v, e)
+            "read" -> applyRead(book, v)
             "status" -> dao.setStatus(book.id, v.optInt("s"), v.optLong("f"))
             "speed" -> dao.updateSpeed(book.id, (v.optInt("v", 100) / 100f).coerceIn(0.5f, 3.5f))
             "rating" -> dao.setRating(book.id, v.optInt("v"))
@@ -419,6 +441,43 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
         unfreeze(key)
         if (prompt.value?.key == key) prompt.value = null
         dao.setPlace(book.id, target, lp)
+    }
+
+    /**
+     * Another device's place in the ebook. The place in the text only works in the same kind of file
+     * (an EPUB here and a MOBI there count pages differently), so otherwise just how far through.
+     */
+    private suspend fun applyRead(book: BookEntity, v: JSONObject) {
+        val fraction = (v.optInt("f") / 10_000f).coerceIn(0f, 1f)
+        val cfi = if (v.optString("x") == ebookExt(book)) v.optString("c") else ""
+        val at = v.optLong("lr")
+        dao.setReadPlace(book.id, cfi, fraction, at)
+        if (book.isEbookOnly) dao.setPlace(book.id, (fraction * BookEntity.EBOOK_SCALE).toLong(), book.lastPlayedAt)
+    }
+
+    private suspend fun applyNote(key: String, v: JSONObject?, s: Snapshot) {
+        val created = key.removePrefix("note/").toLongOrNull() ?: return
+        val existing = dao.getEbookNotesCreatedAt(created)
+        if (v == null) {
+            existing.forEach { dao.deleteEbookNote(it.id) }
+            return
+        }
+        val book = s.books[v.optString("b")] ?: return
+        val have = existing.firstOrNull { it.bookId == book.id }
+        dao.upsertEbookNote(
+            EbookNoteEntity(
+                id = have?.id ?: 0,
+                bookId = book.id,
+                kind = v.optString("k", "highlight"),
+                cfi = v.optString("c"),
+                text = v.optString("t"),
+                color = v.optString("co"),
+                note = v.optString("n"),
+                chapter = v.optString("ch"),
+                fraction = v.optInt("f") / 10_000f,
+                createdAt = created,
+            ),
+        )
     }
 
     private suspend fun applyMark(key: String, v: JSONObject?, s: Snapshot) {
@@ -657,7 +716,7 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
         }
         val now = System.currentTimeMillis()
         for ((bk, book) in s.books) {
-            if (book.isExternal) continue
+            if (!book.isPlayable) continue
             val name = SyncKeys.logFile(bk)
             val sig = dao.listenLogSignature(book.id)
             val rec = index.optJSONObject(bk)
@@ -732,6 +791,13 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
         }
     }
+}
+
+/** The ebook's file type ("epub", "mobi"…), so a place in the text only moves between the same kind of file. */
+internal fun ebookExt(b: BookEntity): String {
+    val uri = b.ebookUri ?: return ""
+    val name = if (uri.startsWith(app.ember.data.LibraryScanner.DRIVE_EBOOK_PREFIX)) uri.substringAfter('|') else android.net.Uri.decode(uri).substringAfterLast('/')
+    return app.ember.data.EbookInfo.extOf(name)
 }
 
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

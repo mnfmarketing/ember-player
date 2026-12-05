@@ -33,6 +33,9 @@ class SyncMergeTest {
         assertEquals(SyncKeys.book("Café: Société", "Zoë"), SyncKeys.book("cafe societe", "ZOE"))
         assertEquals("x|saltglass|corinhale", SyncKeys.book("Saltglass", "Corin Hale", true))
         assertNull(SyncKeys.book("  ", "Someone", false))
+        // A book that's only an ebook never takes the place of the audiobook of the same title.
+        assertEquals("e|thelanternthief|adawren", SyncKeys.book("The Lantern Thief", "Ada Wren", false, ebook = true))
+        assertEquals("x|saltglass|corinhale", SyncKeys.book("Saltglass", "Corin Hale", true, ebook = true))
         assertEquals(SyncKeys.logFile("a|b"), SyncKeys.logFile("a|b"))
         assertTrue(SyncKeys.logFile("a|b").matches(Regex("log-[0-9a-f]{20}\\.json")))
     }
@@ -230,5 +233,25 @@ class SyncMergeTest {
         assertEquals(bk, back!!.bookKey)
         assertEquals(7L, back.cleared)
         assertEquals(f.entries, back.entries)
+    }
+
+    @Test fun deletedHighlightIsDeletedEverywhere() {
+        val note = Canon.obj("b" to bk, "k" to "highlight", "c" to "epubcfi(/6/4!/4/2,/1:0,/1:20)", "t" to "The lantern", "co" to "yellow", "n" to "", "ch" to "One", "f" to 120)
+        val shadow = mapOf("note/77" to e(note, 77, fold))
+        val remote = mapOf("note/77" to e(note, 77, fold))
+        val r = SyncMerge.merge(remote, shadow, emptyMap(), all, all, fold, now = 200)
+        assertTrue(r.upload)
+        assertNull(r.merged.getValue("note/77").v)
+        assertTrue(SyncKeys.deletable("note/77"))
+    }
+
+    @Test fun readingPlaceFollowsWhereYouReadLast() {
+        fun read(f: Int, lr: Long) = Canon.obj("c" to "epubcfi(/6/8)", "f" to f, "lr" to lr, "x" to "epub")
+        val shadow = mapOf("b/$bk/read" to e(read(1000, 50), 50, fold))
+        val remote = mapOf("b/$bk/read" to e(read(4000, 90), 90))
+        val local = mapOf("b/$bk/read" to li(read(2000, 70), hint = 70, hinted = true))
+        val r = SyncMerge.merge(remote, shadow, local, all, all, fold, now = 100)
+        // Read further on the iPhone more recently: that place comes here.
+        assertEquals(read(4000, 90), r.apply.getValue("b/$bk/read").v)
     }
 }

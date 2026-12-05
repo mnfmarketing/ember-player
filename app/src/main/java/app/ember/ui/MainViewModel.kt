@@ -7,6 +7,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import org.json.JSONArray
+import org.json.JSONObject
 import android.provider.DocumentsContract
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -222,7 +224,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ch: List<ChapterEntity>,
         p: PlayerConnection.State,
     ): NowPlaying? {
-        if (b == null || b.isExternal || t.isEmpty()) return null
+        if (b == null || !b.isPlayable || t.isEmpty()) return null
         val offsets = LongArray(t.size)
         var acc = 0L
         t.forEachIndexed { i, tr ->
@@ -252,7 +254,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Playback ----
 
-    fun play(bookId: String) = conn.playBook(bookId)
+    /** Books that are only ebooks open in the reader instead of playing (the screen listens for these). */
+    val readRequests = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 1)
+
+    fun play(bookId: String) {
+        if (books.value.firstOrNull { it.id == bookId }?.isEbookOnly == true) {
+            readRequests.tryEmit(bookId)
+            return
+        }
+        conn.playBook(bookId)
+    }
 
     fun togglePlay() {
         val np = nowPlaying.value ?: return
@@ -372,11 +383,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Books lined up to play after this one, in order. */
     val upNext: StateFlow<List<BookEntity>> = combine(settings, books) { s, all ->
         val byId = all.associateBy { it.id }
-        s.upNext.mapNotNull { byId[it] }.filter { !it.isExternal }
+        s.upNext.mapNotNull { byId[it] }.filter { it.isPlayable }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun addToUpNext(bookIds: Collection<String>) {
-        val ids = bookIds.filter { id -> books.value.firstOrNull { it.id == id }?.isExternal == false }
+        val ids = bookIds.filter { id -> books.value.firstOrNull { it.id == id }?.isPlayable == true }
         if (ids.isEmpty()) return
         viewModelScope.launch {
             val before = settings.value.upNext
@@ -554,6 +565,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             status = BookEntity.STATUS_FINISHED,
             finishedAt = if (it.finishedAt > 0) it.finishedAt else System.currentTimeMillis(),
             positionMs = if (it.isExternal) 100L else it.durationMs,
+            readFraction = if (it.isEbookOnly) 1f else it.readFraction,
         )
     }
 
@@ -564,7 +576,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         bookIds,
         if (bookIds.size == 1) "Progress reset" else "${bookIds.size} books reset to the start",
     ) {
-        it.copy(status = BookEntity.STATUS_NEW, positionMs = 0, finishedAt = 0)
+        if (it.isEbookOnly) {
+            it.copy(status = BookEntity.STATUS_NEW, positionMs = 0, finishedAt = 0, readCfi = "", readFraction = 0f)
+        } else {
+            it.copy(status = BookEntity.STATUS_NEW, positionMs = 0, finishedAt = 0)
+        }
     }
 
     fun addToShelf(shelfId: Long, bookIds: Collection<String>) {
@@ -732,7 +748,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_infoFill.value?.endsWith("…") == true) return
         viewModelScope.launch {
             val todo = dao.getBooks().filter { b ->
-                b.series.isBlank() || b.narrator.isBlank() || b.description.isBlank() || b.coverPath == null
+                b.series.isBlank() || (b.narrator.isBlank() && b.isPlayable) || b.description.isBlank() || b.coverPath == null
             }
             var updated = 0
             todo.forEachIndexed { i, b ->
@@ -741,7 +757,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (m != null) {
                     val cur = dao.getBook(b.id) ?: return@forEachIndexed
                     var n = cur.copy(
-                        narrator = cur.narrator.ifBlank { m.narrators },
+                        narrator = if (cur.isEbookOnly) cur.narrator else cur.narrator.ifBlank { m.narrators },
                         series = cur.series.ifBlank { m.series },
                         seriesIndex = if (cur.series.isBlank() && m.series.isNotBlank()) m.seriesIndex else cur.seriesIndex,
                         description = cur.description.ifBlank { m.description },
@@ -898,6 +914,186 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---- Ebooks ----
+
+    /** The book's ebook on the phone, or why it can't be opened. */
+    data class EbookFile(val file: java.io.File?, val problem: String?)
+
+    /**
+     * Gets the ebook ready to read. Books from your folders are copied into Ember's own storage (so the reader
+     * can open them quickly and they keep working if the folder permission is lost); Drive books download once.
+     */
+    suspend fun ebookFileFor(bookId: String, onProgress: (Float) -> Unit): EbookFile = withContext(Dispatchers.IO) {
+        val b = dao.getBook(bookId) ?: return@withContext EbookFile(null, "This book isn't in your library any more.")
+        val uri = b.ebookUri?.takeIf { it.isNotBlank() } ?: return@withContext EbookFile(null, "There's no ebook for this book.")
+        if (uri.startsWith(app.ember.data.LibraryScanner.DRIVE_EBOOK_PREFIX)) {
+            val rest = uri.removePrefix(app.ember.data.LibraryScanner.DRIVE_EBOOK_PREFIX)
+            val fileId = rest.substringBefore('|')
+            val name = rest.substringAfter('|', "book.epub")
+            val f = app.ember.data.LibraryScanner.ebookFile(appContext, bookId, name)
+            if (f.exists() && f.length() > 0) return@withContext EbookFile(f, null)
+            val size = runCatching { c.drive.size(fileId) }.getOrNull() ?: 0L
+            onProgress(0f)
+            val ok = c.drive.downloadTo(fileId, f) { got -> if (size > 0) onProgress((got.toFloat() / size).coerceIn(0f, 1f)) }
+            return@withContext if (ok && f.exists()) EbookFile(f, null)
+            else EbookFile(null, "Ember couldn't download it from Google Drive. Check that you're online and still signed in to Drive.")
+        }
+        val src = Uri.parse(uri)
+        val name = runCatching {
+            appContext.contentResolver.query(src, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { q ->
+                if (q.moveToFirst()) q.getString(0) else null
+            }
+        }.getOrNull() ?: src.lastPathSegment?.substringAfterLast('/') ?: "book.epub"
+        val f = app.ember.data.LibraryScanner.ebookFile(appContext, bookId, name)
+        val srcSize = runCatching {
+            appContext.contentResolver.query(src, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)?.use { q ->
+                if (q.moveToFirst() && !q.isNull(0)) q.getLong(0) else null
+            }
+        }.getOrNull()
+        if (f.exists() && f.length() > 0 && (srcSize == null || srcSize == f.length())) return@withContext EbookFile(f, null)
+        try {
+            f.parentFile?.mkdirs()
+            val tmp = java.io.File(f.path + ".part")
+            appContext.contentResolver.openInputStream(src)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                ?: return@withContext EbookFile(f.takeIf { it.exists() }, if (f.exists()) null else "Ember can't open the file. Was it moved or deleted?")
+            tmp.renameTo(f)
+            EbookFile(f, null)
+        } catch (e: Exception) {
+            if (f.exists() && f.length() > 0) EbookFile(f, null)
+            else EbookFile(null, "Ember can't open the file. Was it moved or deleted, or did Ember lose access to the folder?")
+        }
+    }
+
+    /** What the reader needs to open the book where you left off, as JSON. */
+    suspend fun readerConfig(bookId: String, url: String, name: String, dark: Boolean, accent: String, at: String = ""): String? {
+        val b = dao.getBook(bookId) ?: return null
+        val notes = dao.getEbookNotes(bookId)
+        val o = JSONObject()
+            .put("url", url)
+            .put("name", name)
+            .put("title", b.title)
+            .put("author", b.author)
+            .put("dark", dark)
+            .put("accent", accent)
+            .put("position", JSONObject().put("cfi", at.ifBlank { b.readCfi }).put("fraction", b.readFraction.toDouble()))
+            .put("annotations", notesToJson(notes))
+        val prefs = settings.value.readerPrefs
+        if (prefs.isNotBlank()) runCatching { o.put("prefs", JSONObject(prefs)) }
+        return o.toString()
+    }
+
+    private fun notesToJson(notes: List<app.ember.data.EbookNoteEntity>): JSONArray {
+        val a = JSONArray()
+        for (n in notes) {
+            a.put(
+                JSONObject()
+                    .put("id", "n${n.createdAt}")
+                    .put("kind", n.kind)
+                    .put("cfi", n.cfi)
+                    .put("text", n.text)
+                    .put("color", n.color)
+                    .put("note", n.note)
+                    .put("chapter", n.chapter)
+                    .put("fraction", n.fraction.toDouble())
+                    .put("createdAt", n.createdAt),
+            )
+        }
+        return a
+    }
+
+    /** Remembers where you are in an ebook. Books that are only ebooks also show it as progress. */
+    fun saveReadPlace(bookId: String, cfi: String, fraction: Float) {
+        if (cfi.isBlank()) return
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            dao.setReadPlace(bookId, cfi, fraction, now)
+            val b = dao.getBook(bookId) ?: return@launch
+            if (b.isEbookOnly) {
+                val pos = (fraction.coerceIn(0f, 1f) * BookEntity.EBOOK_SCALE).toLong()
+                val status = when {
+                    b.status == BookEntity.STATUS_FINISHED -> b.status
+                    fraction >= 0.995f -> BookEntity.STATUS_FINISHED
+                    else -> BookEntity.STATUS_IN_PROGRESS
+                }
+                dao.updateBook(
+                    b.copy(
+                        positionMs = pos,
+                        status = status,
+                        finishedAt = if (status == BookEntity.STATUS_FINISHED && b.finishedAt == 0L) now else b.finishedAt,
+                        readCfi = cfi,
+                        readFraction = fraction,
+                        lastReadAt = now,
+                    ),
+                )
+            }
+            c.sync.request("read")
+        }
+    }
+
+    /** Saves the reader's highlights and bookmarks (it sends the whole list each time). */
+    fun saveEbookNotes(bookId: String, list: JSONArray?) {
+        if (list == null) return
+        viewModelScope.launch {
+            val existing = dao.getEbookNotes(bookId).associateBy { it.createdAt }
+            val seen = HashSet<Long>()
+            for (i in 0 until list.length()) {
+                val o = list.optJSONObject(i) ?: continue
+                val createdAt = o.optLong("createdAt", 0L).takeIf { it > 0 } ?: continue
+                seen += createdAt
+                val n = app.ember.data.EbookNoteEntity(
+                    id = existing[createdAt]?.id ?: 0,
+                    bookId = bookId,
+                    kind = o.optString("kind", "highlight"),
+                    cfi = o.optString("cfi"),
+                    text = o.optString("text"),
+                    color = o.optString("color"),
+                    note = o.optString("note"),
+                    chapter = o.optString("chapter"),
+                    fraction = o.optDouble("fraction", 0.0).toFloat(),
+                    createdAt = createdAt,
+                )
+                if (existing[createdAt] != n) dao.upsertEbookNote(n)
+            }
+            for ((at, n) in existing) if (at !in seen) dao.deleteEbookNote(n.id)
+            c.sync.request("read")
+        }
+    }
+
+    fun setReaderPrefs(json: String) = viewModelScope.launch { c.settings.setReaderPrefs(json) }
+
+    /** Fills in a book that's only an ebook with what the ebook says about itself (cover, description…). */
+    fun learnFromEbook(bookId: String, info: JSONObject) {
+        viewModelScope.launch {
+            val b = dao.getBook(bookId) ?: return@launch
+            if (!b.isEbookOnly || b.userEdited) return@launch
+            var next = b
+            val desc = info.optString("description").trim()
+            if (b.description.isBlank() && desc.isNotBlank()) next = next.copy(description = desc)
+            val author = info.optString("author").trim()
+            if (b.author.isBlank() && author.isNotBlank()) next = next.copy(author = author)
+            val cover = info.optString("cover")
+            if (b.coverPath == null && cover.startsWith("data:image")) {
+                val bytes = runCatching { android.util.Base64.decode(cover.substringAfter(","), android.util.Base64.DEFAULT) }.getOrNull()
+                val saved = bytes?.let { withContext(Dispatchers.IO) { c.covers.saveBytes(bookId, it) } }
+                if (saved != null) next = next.copy(coverPath = saved.path, coverColor = saved.color)
+            }
+            if (next != b) dao.updateBook(next)
+        }
+    }
+
+    /** Adds an ebook to an audiobook (null takes it off; a rescan won't add it back). */
+    fun setEbook(bookId: String, uri: Uri?) {
+        viewModelScope.launch {
+            if (uri != null) {
+                runCatching { appContext.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            }
+            dao.setEbook(bookId, uri?.toString() ?: "")
+            withContext(Dispatchers.IO) { appContext.filesDir.resolve("ebooks").listFiles()?.filter { it.name.startsWith("$bookId.") }?.forEach { it.delete() } }
+        }
+    }
+
+    fun observeEbookNotes(bookId: String): Flow<List<app.ember.data.EbookNoteEntity>> = dao.observeEbookNotes(bookId)
+
     // ---- Listening log ----
 
     fun observeListenLog(bookId: String): Flow<List<app.ember.data.ListenEventEntity>> = dao.observeListenLog(bookId)
@@ -1042,7 +1238,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun bookFile(bookId: String): Pair<FileEditSupport, BookFile?> = withContext(Dispatchers.IO) {
         val book = dao.getBook(bookId) ?: return@withContext FileEditSupport.NONE to null
-        if (book.isExternal) return@withContext FileEditSupport.NONE to null
+        if (!book.isPlayable) return@withContext FileEditSupport.NONE to null
         if (book.source == BookEntity.SOURCE_DRIVE || LibraryScanner.isDriveAppUri(book.sourceUri)) {
             return@withContext FileEditSupport.CLOUD to null
         }

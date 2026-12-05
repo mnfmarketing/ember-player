@@ -121,7 +121,7 @@ object BookInfo {
     fun confident(book: BookEntity, matches: List<Match>): Match? = matches.firstOrNull { m ->
         val titleOk = norm(m.title).let { t -> t.isNotEmpty() && (t == norm(cleanTitle(book.title)) || t.startsWith(norm(cleanTitle(book.title))) || norm(cleanTitle(book.title)).startsWith(t)) }
         val authorOk = book.author.isBlank() || norm(m.authors).contains(norm(book.author).take(12))
-        val lengthOk = book.durationMs <= 0 || book.isExternal || m.lengthMs <= 0 ||
+        val lengthOk = book.durationMs <= 0 || !book.isPlayable || m.lengthMs <= 0 ||
             abs(m.lengthMs - book.durationMs).toDouble() / book.durationMs < 0.08
         titleOk && authorOk && lengthOk
     }

@@ -119,11 +119,15 @@ object SyncKeys {
             .lowercase()
             .filter { it.isLetterOrDigit() }
 
-    /** A book's key: its title and author. Books in other apps get an "x|" in front. Null when there's no title. */
-    fun book(title: String, author: String, external: Boolean): String? {
+    /**
+     * A book's key: its title and author. Books in other apps get an "x|" in front, books that are only
+     * ebooks an "e|" (so an ebook never takes the place of the audiobook of the same title). Null when
+     * there's no title.
+     */
+    fun book(title: String, author: String, external: Boolean, ebook: Boolean = false): String? {
         val t = norm(title)
         if (t.isEmpty()) return null
-        return (if (external) "x|" else "") + t + "|" + norm(author)
+        return (if (external) "x|" else if (ebook) "e|" else "") + t + "|" + norm(author)
     }
 
     fun show(feedUrl: String) = "f|" + feedUrl.trim()
@@ -139,7 +143,7 @@ object SyncKeys {
     /** Item kinds whose deletion on one device deletes them everywhere. */
     fun deletable(key: String): Boolean =
         key.startsWith("mark/") || key.startsWith("clip/") || key.startsWith("shelf/") ||
-            key.startsWith("shelfbook/") || key.startsWith("show/")
+            key.startsWith("shelfbook/") || key.startsWith("show/") || key.startsWith("note/")
 }
 
 /** The synced state as stored in state.json on Drive (and as the shadow on each device). */

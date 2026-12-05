@@ -153,7 +153,7 @@ private suspend fun loadData(context: Context): WidgetData {
     val cover = book.coverPath?.let { CoverStore.decodeFile(it, 360) }
     return WidgetData(
         hasItem = true,
-        playable = !book.isExternal,
+        playable = book.isPlayable,
         title = book.title,
         byline = byline,
         detail = detailParts.joinToString(" · "),

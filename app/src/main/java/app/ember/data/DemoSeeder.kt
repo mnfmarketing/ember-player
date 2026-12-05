@@ -31,6 +31,7 @@ object DemoSeeder {
         val dao = c.db.dao()
         if (dao.getBook("demo-0") != null) {
             if (dao.getBook("demo-0")?.pdfUri == null) attachDemoPdf(context)
+            addDemoEbooks(context)
             return
         }
         val m4a = File(context.getExternalFilesDir(null), "demo.m4a")
@@ -128,6 +129,7 @@ object DemoSeeder {
             ),
         )
         attachDemoPdf(context)
+        addDemoEbooks(context)
         val shelfId = dao.getShelves().firstOrNull { it.name == "Comfort rereads" }?.id
             ?: dao.insertShelf(ShelfEntity(name = "Comfort rereads"))
         dao.addToShelf(ShelfBookEntity(shelfId, "demo-0"))
@@ -148,6 +150,58 @@ object DemoSeeder {
     }
 
     /** A small companion PDF for the first demo book (a title page, a family tree and a map). */
+    /**
+     * Ebooks the emulator check pushes into demo-ebooks/ (the reader's sample books): the EPUB goes with
+     * the first audiobook, and a few others become books that are only ebooks, one of them half read.
+     */
+    private suspend fun addDemoEbooks(context: Context) {
+        val dir = File(context.getExternalFilesDir(null), "demo-ebooks")
+        val files = dir.listFiles()?.filter { it.isFile } ?: return
+        val dao = context.container.db.dao()
+        val covers = context.container.covers
+        files.firstOrNull { it.extension == "epub" }?.let { f ->
+            if (dao.getBook("demo-0")?.ebookUri.isNullOrBlank()) dao.setEbook("demo-0", Uri.fromFile(f).toString())
+        }
+        val now = System.currentTimeMillis()
+        val picks = listOf("mobi" to 0.42f, "cbz" to 0f, "fb2" to 0f, "pdf" to 0f)
+        picks.forEachIndexed { i, (ext, read) ->
+            val f = files.firstOrNull { it.extension == ext } ?: return@forEachIndexed
+            val id = "demo-ebook-$ext"
+            if (dao.getBook(id) != null) return@forEachIndexed
+            val info = when (ext) {
+                "cbz" -> EbookInfo.Info(cover = EbookInfo.cbzCover { f.inputStream() })
+                "pdf" -> EbookInfo.Info(cover = runCatching { EbookInfo.pdfCover(f) }.getOrNull())
+                else -> EbookInfo.read(f, f.name)
+            }
+            val saved = info.cover?.let { covers.saveBytes(id, it) }
+            val title = when (ext) {
+                "mobi" -> info.title ?: f.nameWithoutExtension
+                "cbz" -> f.nameWithoutExtension
+                else -> f.nameWithoutExtension + " (" + ext.uppercase() + ")"
+            }
+            dao.replaceContent(
+                BookEntity(
+                    id = id,
+                    title = title,
+                    author = info.author.orEmpty(),
+                    description = info.description.orEmpty(),
+                    coverPath = saved?.path,
+                    coverColor = saved?.color,
+                    kind = BookEntity.KIND_EBOOK,
+                    durationMs = BookEntity.EBOOK_SCALE,
+                    positionMs = (read * BookEntity.EBOOK_SCALE).toLong(),
+                    status = if (read > 0f) BookEntity.STATUS_IN_PROGRESS else BookEntity.STATUS_NEW,
+                    ebookUri = Uri.fromFile(f).toString(),
+                    readFraction = read,
+                    lastReadAt = if (read > 0f) now - 3_600_000L else 0L,
+                    addedAt = now - i * 60_000L,
+                ),
+                emptyList(),
+                emptyList(),
+            )
+        }
+    }
+
     private suspend fun attachDemoPdf(context: Context) {
         val f = File(File(context.filesDir, "docs").apply { mkdirs() }, "pride-and-prejudice-companion.pdf")
         runCatching {

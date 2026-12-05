@@ -72,6 +72,27 @@ object DbMigrations {
         "ALTER TABLE `listen_log` ADD COLUMN `device` TEXT NOT NULL DEFAULT ''",
     )
 
+    /** Library database, version 6 to 7: ebooks (on their own, or beside the audio), where you are in them, highlights and bookmarks. */
+    val EMBER_6_7 = listOf(
+        "ALTER TABLE `books` ADD COLUMN `kind` INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE `books` ADD COLUMN `ebookUri` TEXT",
+        "ALTER TABLE `books` ADD COLUMN `readCfi` TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE `books` ADD COLUMN `readFraction` REAL NOT NULL DEFAULT 0",
+        "ALTER TABLE `books` ADD COLUMN `lastReadAt` INTEGER NOT NULL DEFAULT 0",
+        "CREATE TABLE IF NOT EXISTS `ebook_notes` (" +
+            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`bookId` TEXT NOT NULL, " +
+            "`kind` TEXT NOT NULL, " +
+            "`cfi` TEXT NOT NULL, " +
+            "`text` TEXT NOT NULL, " +
+            "`color` TEXT NOT NULL, " +
+            "`note` TEXT NOT NULL, " +
+            "`chapter` TEXT NOT NULL, " +
+            "`fraction` REAL NOT NULL, " +
+            "`createdAt` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_ebook_notes_bookId` ON `ebook_notes` (`bookId`)",
+    )
+
     /** Podcast database (media.db), version 1 to 2: adds podcast chapters. */
     val MEDIA_1_2 = listOf(
         "ALTER TABLE `episodes` ADD COLUMN `chaptersUrl` TEXT NOT NULL DEFAULT ''",
@@ -105,7 +126,7 @@ object DbMigrations {
     )
 
     /** All library steps, keyed by (from, to). Kept as plain SQL so tests can run them without Android. */
-    val emberSteps: Map<Pair<Int, Int>, List<String>> = mapOf((1 to 2) to EMBER_1_2, (2 to 3) to EMBER_2_3, (3 to 4) to EMBER_3_4, (4 to 5) to EMBER_4_5, (5 to 6) to EMBER_5_6)
+    val emberSteps: Map<Pair<Int, Int>, List<String>> = mapOf((1 to 2) to EMBER_1_2, (2 to 3) to EMBER_2_3, (3 to 4) to EMBER_3_4, (4 to 5) to EMBER_4_5, (5 to 6) to EMBER_5_6, (6 to 7) to EMBER_6_7)
     val mediaSteps: Map<Pair<Int, Int>, List<String>> = mapOf((1 to 2) to MEDIA_1_2, (2 to 3) to MEDIA_2_3)
 
     val ember: Array<Migration> = emberSteps.map { (k, sql) -> step(k.first, k.second, sql) }.toTypedArray()

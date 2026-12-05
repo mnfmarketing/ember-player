@@ -12,6 +12,7 @@ object NotesExport {
         val marks = dao.getBookmarks(bookId).sortedBy { it.positionMs }
         val clips = dao.getClips().filter { it.mediaId == bookId }.sortedBy { it.startMs }
         val chapters = dao.getChapters(bookId)
+        val notes = dao.getEbookNotes(bookId)
         val day = java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault())
         fun clock(ms: Long) = app.ember.util.formatClock(ms)
         fun chapterAt(ms: Long, fallback: String) = fallback.ifBlank { chapters.lastOrNull { it.startMs <= ms }?.title ?: "" }
@@ -24,12 +25,41 @@ object NotesExport {
             if (b.rating > 0) facts += "**My rating:** " + "★".repeat(b.rating) + "☆".repeat(5 - b.rating) + " (${b.rating}/5)"
             facts += "**Status:** " + when (b.status) {
                 BookEntity.STATUS_FINISHED -> if (b.finishedAt > 0) "Finished ${day.format(java.util.Date(b.finishedAt))}" else "Finished"
-                BookEntity.STATUS_IN_PROGRESS -> "Listening (${(b.progress * 100).toInt()}%)"
+                BookEntity.STATUS_IN_PROGRESS -> if (b.isEbookOnly) "Reading (${(b.readFraction * 100).toInt()}%)" else "Listening (${(b.progress * 100).toInt()}%)"
                 else -> "Not started"
             }
-            if (b.durationMs > 0 && !b.isExternal) facts += "**Length:** ${app.ember.util.formatDuration(b.durationMs)}"
+            if (b.durationMs > 0 && b.isPlayable) facts += "**Length:** ${app.ember.util.formatDuration(b.durationMs)}"
             facts.forEach { append(it).append("  \n") }
             if (b.description.isNotBlank()) append("\n> ").append(b.description.trim().replace("\n", "\n> ")).append("\n")
+            val highlights = notes.filter { it.kind != "bookmark" }
+            if (b.hasEbook || highlights.isNotEmpty()) {
+                append("\n## Highlights\n\n")
+                if (highlights.isEmpty()) append("_No highlights._\n")
+                var lastChapter = ""
+                highlights.forEach { h ->
+                    if (h.chapter.isNotBlank() && h.chapter != lastChapter) {
+                        append("\n### ").append(h.chapter).append("\n\n")
+                        lastChapter = h.chapter
+                    }
+                    append("> ").append(h.text.trim().replace("\n", "\n> ")).append("\n")
+                    if (h.note.isNotBlank()) append("\n").append(h.note.trim()).append("\n")
+                    append("\n")
+                }
+            }
+            if (!b.isPlayable) {
+                val pageMarks = notes.filter { it.kind == "bookmark" }
+                if (pageMarks.isNotEmpty()) {
+                    append("\n## Bookmarks\n\n")
+                    pageMarks.forEach { m ->
+                        append("- **").append((m.fraction * 100).toInt()).append("%**")
+                        if (m.chapter.isNotBlank()) append(" · ").append(m.chapter)
+                        if (m.text.isNotBlank()) append("  \n  ").append(m.text.trim().take(200))
+                        append("\n")
+                    }
+                }
+                append("\n---\n_Exported from Ember on ").append(day.format(java.util.Date())).append("_\n")
+                return@buildString
+            }
             append("\n## Bookmarks\n\n")
             if (marks.isEmpty()) append("_No bookmarks._\n")
             marks.forEach { m ->

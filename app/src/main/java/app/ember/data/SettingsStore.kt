@@ -102,6 +102,8 @@ data class Settings(
     val otherAudio: Int = 1,
     /** A book counts as finished once this little is left (0 = only at the very end). */
     val finishWithinSec: Int = 120,
+    /** The ebook reader's text and page settings (theme, font, size, spacing…), as the reader gives them (JSON). */
+    val readerPrefs: String = "",
 )
 
 class SettingsStore(private val context: Context) {
@@ -162,6 +164,7 @@ class SettingsStore(private val context: Context) {
         val showPercent = booleanPreferencesKey("show_percent")
         val otherAudio = intPreferencesKey("other_audio")
         val finishWithin = intPreferencesKey("finish_within_sec")
+        val readerPrefs = stringPreferencesKey("reader_prefs")
     }
 
     val flow: Flow<Settings> = context.dataStore.data.map { p -> p.toSettings() }
@@ -224,6 +227,7 @@ class SettingsStore(private val context: Context) {
         showPercent = this[Keys.showPercent] ?: false,
         otherAudio = this[Keys.otherAudio] ?: 1,
         finishWithinSec = this[Keys.finishWithin] ?: 120,
+        readerPrefs = this[Keys.readerPrefs] ?: "",
     )
 
     suspend fun setSkipBack(sec: Int) = context.dataStore.edit { it[Keys.skipBack] = sec }
@@ -252,6 +256,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setOtherAudio(mode: Int) = context.dataStore.edit { it[Keys.otherAudio] = mode }
     suspend fun toggleShowPercent() = context.dataStore.edit { it[Keys.showPercent] = !(it[Keys.showPercent] ?: false) }
     suspend fun setFinishWithin(sec: Int) = context.dataStore.edit { it[Keys.finishWithin] = sec }
+    suspend fun setReaderPrefs(json: String) = context.dataStore.edit { it[Keys.readerPrefs] = json }
 
     suspend fun setResumeOnConnect(on: Boolean) = context.dataStore.edit { it[Keys.resumeOnConnect] = on }
     suspend fun setSeriesAutoPlay(on: Boolean) = context.dataStore.edit { it[Keys.seriesAutoPlay] = on }

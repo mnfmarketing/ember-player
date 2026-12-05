@@ -82,7 +82,7 @@ import app.ember.ui.components.ThinProgress
 import app.ember.ui.theme.EmberColors
 
 private enum class LibraryFilter(val label: String) {
-    ALL("All"), IN_PROGRESS("In progress"), NOT_STARTED("Not started"), FINISHED("Finished"), OTHER_APPS("Other apps"),
+    ALL("All"), IN_PROGRESS("In progress"), NOT_STARTED("Not started"), FINISHED("Finished"), EBOOKS("Ebooks"), OTHER_APPS("Other apps"),
 }
 
 private enum class LibrarySort(val label: String) {
@@ -208,10 +208,11 @@ fun LibraryScreen(
             if (LibraryFilter.NOT_STARTED in picked) add(BookEntity.STATUS_NEW)
             if (LibraryFilter.FINISHED in picked) add(BookEntity.STATUS_FINISHED)
         }
-        // Status chips add together (any of them); Other apps narrows to books from other apps.
+        // Status chips add together (any of them); Other apps and Ebooks narrow to those books.
         val filtered = searched.filter {
             (statuses.isEmpty() || it.status in statuses) &&
-                (LibraryFilter.OTHER_APPS !in picked || it.isExternal)
+                (LibraryFilter.OTHER_APPS !in picked || it.isExternal) &&
+                (LibraryFilter.EBOOKS !in picked || it.hasEbook)
         }
         if (view <= 2) {
             Row(
@@ -357,7 +358,7 @@ fun LibraryScreen(
                         // Same sort as All: by the series' most recent play, newest book, name, author or how far along.
                         val ordered = groups.entries.toList().let { g ->
                             when (sort) {
-                                LibrarySort.RECENT -> g.sortedByDescending { e -> e.value.maxOf { it.lastPlayedAt } }
+                                LibrarySort.RECENT -> g.sortedByDescending { e -> e.value.maxOf { it.lastUsedAt } }
                                 LibrarySort.ADDED -> g.sortedByDescending { e -> e.value.maxOf { it.addedAt } }
                                 LibrarySort.TITLE -> g.sortedBy { sortTitle(it.key) }
                                 LibrarySort.AUTHOR -> g.sortedWith(compareBy({ e -> e.value.firstOrNull { it.author.isNotBlank() }?.author.orEmpty().lowercase() }, { it.key.lowercase() }))
@@ -532,7 +533,7 @@ private sealed class LibItem {
         override val key get() = book.id
         override val title get() = book.title
         override val author get() = book.author
-        override val lastPlayedAt get() = book.lastPlayedAt
+        override val lastPlayedAt get() = book.lastUsedAt
         override val addedAt get() = book.addedAt
         override val progress get() = book.progress
     }
@@ -541,7 +542,7 @@ private sealed class LibItem {
         override val key get() = "series:" + name.lowercase()
         override val title get() = name
         override val author get() = books.firstOrNull { it.author.isNotBlank() }?.author.orEmpty()
-        override val lastPlayedAt get() = books.maxOf { it.lastPlayedAt }
+        override val lastPlayedAt get() = books.maxOf { it.lastUsedAt }
         override val addedAt get() = books.maxOf { it.addedAt }
         override val progress get() = books.maxOf { it.progress }
     }

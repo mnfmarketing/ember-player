@@ -167,8 +167,9 @@ jobs:
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
-          target: default
+          # Quick runs use Android 14 (its web engine is new enough for the ebook reader); full runs keep Android 11.
+          api-level: ${{ env.MODE == 'full' && 30 || 34 }}
+          target: ${{ env.MODE == 'full' && 'default' || 'google_apis' }}
           arch: x86_64
           profile: pixel_6
           disable-animations: true

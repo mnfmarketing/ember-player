@@ -7,6 +7,7 @@ import app.ember.ui.screens.RecapScreen
 import app.ember.ui.screens.CarModeScreen
 import app.ember.ui.screens.UpNextScreen
 import app.ember.ui.screens.PdfScreen
+import app.ember.ui.screens.ReaderScreen
 import androidx.compose.foundation.layout.widthIn
 import app.ember.ui.screens.BookSelectionBar
 import app.ember.ui.components.LocalBookSelection
@@ -148,7 +149,7 @@ private fun TabIcon(vm: MainViewModel, t: TopDest, selected: Boolean) {
 private fun tabLabel(t: TopDest, profileName: String): String =
     if (t.route == "you") profileName.trim().substringBefore(' ').ifBlank { "You" } else t.label
 
-private val formRoutes = setOf("player", "edit/{id}", "chapters/{id}?lookup={lookup}", "add_external", "drive_picker", "card/{kind}/{id}", "search?q={q}", "torrent_add", "pdf/{id}", "car", "recap")
+private val formRoutes = setOf("player", "edit/{id}", "chapters/{id}?lookup={lookup}", "add_external", "drive_picker", "card/{kind}/{id}", "search?q={q}", "torrent_add", "pdf/{id}", "read/{id}?at={at}", "car", "recap")
 
 @Composable
 fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: () -> Unit = {}) {
@@ -188,6 +189,8 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
             if (uri != null) vm.addFolder(uri)
         }
         val addFolder: () -> Unit = { folderPicker.launch(null) }
+        // "Play" on a book that's only an ebook opens it in the reader.
+        LaunchedEffect(Unit) { vm.readRequests.collect { nav.navigate("read/$it") } }
 
         // Saving edits into audio files: one-time folder permission, then status messages.
         val accessRequest by vm.folderAccessRequest.collectAsState()
@@ -379,6 +382,7 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                                     onOpenClips = { nav.navigate("clips") },
                                     onOpenUpNext = { nav.navigate("upnext") },
                                     onOpenDownloads = { nav.navigate("downloads") { launchSingleTop = true } },
+                                    onRead = { nav.navigate("read/$it") },
                                 )
                             }
                             composable("upnext") {
@@ -566,6 +570,23 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                                 arguments = listOf(navArgument("id") { type = NavType.StringType }),
                             ) { e ->
                                 PdfScreen(vm = vm, bookId = e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
+                            }
+                            composable(
+                                "read/{id}?at={at}",
+                                arguments = listOf(
+                                    navArgument("id") { type = NavType.StringType },
+                                    navArgument("at") {
+                                        type = NavType.StringType
+                                        defaultValue = ""
+                                    },
+                                ),
+                            ) { e ->
+                                ReaderScreen(
+                                    vm = vm,
+                                    bookId = e.arguments?.getString("id").orEmpty(),
+                                    at = e.arguments?.getString("at").orEmpty(),
+                                    onBack = { nav.popBackStack() },
+                                )
                             }
                             composable(
                                 "edit/{id}",
@@ -863,6 +884,7 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                 onPlayed = {},
                 onSelect = { selectedBooks = setOf(id) },
                 onOpenPdf = { nav.navigate("pdf/$id") },
+                onRead = { nav.navigate("read/$id") },
                 onFindInfo = { infoBookId = id },
             )
         }

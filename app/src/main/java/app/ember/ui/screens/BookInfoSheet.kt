@@ -135,7 +135,7 @@ fun BookInfoSheet(vm: MainViewModel, bookId: String, onDismiss: () -> Unit) {
 
 @Composable
 private fun MatchRow(m: BookInfo.Match, book: BookEntity, onClick: () -> Unit) {
-    val lengthNote = if (book.durationMs > 0 && !book.isExternal && m.lengthMs > 0) {
+    val lengthNote = if (book.durationMs > 0 && book.isPlayable && m.lengthMs > 0) {
         val diff = kotlin.math.abs(m.lengthMs - book.durationMs).toDouble() / book.durationMs
         if (diff < 0.05) " · same length as yours" else ""
     } else {

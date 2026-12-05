@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -139,6 +140,7 @@ fun BookDetailScreen(
     val chapters by remember(bookId) { vm.observeChapters(bookId) }.collectAsState(initial = emptyList())
     val bookmarks by remember(bookId) { vm.observeBookmarks(bookId) }.collectAsState(initial = emptyList())
     val clips by remember(bookId) { vm.observeClipsFor(bookId) }.collectAsState(initial = emptyList())
+    val highlights by remember(bookId) { vm.observeEbookNotes(bookId) }.collectAsState(initial = emptyList())
     var editingClip by remember { mutableStateOf<app.ember.data.ClipEntity?>(null) }
     val shelves by vm.shelves.collectAsState()
     val links by vm.shelfLinks.collectAsState()
@@ -169,6 +171,7 @@ fun BookDetailScreen(
     var savedOpen by androidx.compose.runtime.saveable.rememberSaveable(bookId) { mutableStateOf(false) }
     var detailsOpen by androidx.compose.runtime.saveable.rememberSaveable(bookId) { mutableStateOf(false) }
     var finishOpen by androidx.compose.runtime.saveable.rememberSaveable(bookId) { mutableStateOf(false) }
+    var highlightsOpen by androidx.compose.runtime.saveable.rememberSaveable(bookId) { mutableStateOf(false) }
     // Where "Bookmarks & clips" sits in the list: after the header, the main block and the chapters.
     val savedHeaderIndex = 2 + if (!book.isExternal && chapters.size > 1) 1 + (if (chaptersOpen) chapters.size else 0) else 0
 
@@ -192,13 +195,13 @@ fun BookDetailScreen(
                                     menu = false
                                     onEdit(book.id)
                                 })
-                                if (!book.isExternal) {
+                                if (book.isPlayable) {
                                     DropdownMenuItem(text = { Text("Edit chapters") }, onClick = {
                                         menu = false
                                         onEditChapters(book.id)
                                     })
                                 }
-                                if (!book.isExternal) {
+                                if (book.isPlayable) {
                                     DropdownMenuItem(text = { Text("Get chapter names") }, onClick = {
                                         menu = false
                                         onOpenRoute("chapters/${book.id}?lookup=true")
@@ -308,7 +311,37 @@ fun BookDetailScreen(
 
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                if (book.isExternal) {
+                if (book.isEbookOnly) {
+                    val finished = book.status == BookEntity.STATUS_FINISHED
+                    Button(
+                        onClick = { onOpenRoute("read/${book.id}") },
+                        colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onColorFor(accent)),
+                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                    ) {
+                        Icon(Icons.Rounded.AutoStories, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            when {
+                                finished -> "Read again"
+                                book.readFraction > 0f -> "Continue reading"
+                                else -> "Start reading"
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    ThinProgress(if (finished) 1f else book.readFraction, color = accent, height = 4.dp)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        when {
+                            finished -> "Finished"
+                            book.readFraction > 0f -> "${(book.readFraction * 100).toInt()}% read"
+                            else -> "Not started"
+                        } + " · Ebook" + (ebookFormat(book.ebookUri)?.let { " ($it)" } ?: ""),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = EmberColors.TextMuted,
+                    )
+                } else if (book.isExternal) {
                     val app = ExternalApp.from(book.externalApp)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Button(
@@ -424,7 +457,7 @@ fun BookDetailScreen(
                         }
                     }
                 }
-                if (book.source == BookEntity.SOURCE_DRIVE) {
+                if (book.source == BookEntity.SOURCE_DRIVE && book.isPlayable) {
                     Spacer(Modifier.height(10.dp))
                     DriveDownloadRow(vm, book.id)
                 }
@@ -440,10 +473,13 @@ fun BookDetailScreen(
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = EmberColors.TextFaint.copy(alpha = 0.18f))
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    if (!book.isExternal) PageAction(Icons.Rounded.History, "Listening log") { showLog = true }
+                    if (book.hasEbook && !book.isEbookOnly) {
+                        PageAction(Icons.Rounded.AutoStories, if (book.readFraction > 0f) "Read · ${(book.readFraction * 100).toInt()}%" else "Read") { onOpenRoute("read/${book.id}") }
+                    }
+                    if (book.isPlayable) PageAction(Icons.Rounded.History, "Listening log") { showLog = true }
                     if (book.hasPdf) PageAction(Icons.Rounded.PictureAsPdf, "PDF") { onOpenRoute("pdf/${book.id}") }
                     PageAction(Icons.Rounded.CollectionsBookmark, if (myShelves.isEmpty()) "Shelves" else "Shelves · ${myShelves.size}") { shelfDialog = true }
-                    if (!book.isExternal) {
+                    if (book.isPlayable) {
                         PageAction(Icons.Rounded.Bookmarks, "Saved · ${bookmarks.size + clips.size}") {
                             savedOpen = true
                             scope.launch { listState.animateScrollToItem(savedHeaderIndex) }
@@ -528,7 +564,7 @@ fun BookDetailScreen(
             }
         }
 
-        if (!book.isExternal) {
+        if (book.isPlayable) {
             item(key = "savedHeader") {
                 editingClip?.let { clip ->
                     EditClipNoteDialog(clip, onDismiss = { editingClip = null }) {
@@ -585,23 +621,64 @@ fun BookDetailScreen(
             }
         }
 
+        if (highlights.isNotEmpty()) {
+            item(key = "highlightsHeader") { SectionToggle("Highlights & notes", "${highlights.size}", highlightsOpen) { highlightsOpen = !highlightsOpen } }
+            if (highlightsOpen) {
+                items(highlights, key = { "hl${it.id}" }) { h ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = "Open in the reader") { onOpenRoute("read/${book.id}?at=${Uri.encode(h.cfi)}") }
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .padding(top = 3.dp)
+                                .width(3.dp)
+                                .height(if (h.kind == "bookmark") 18.dp else 36.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(highlightColor(h.color, accent)),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                (if (h.kind == "bookmark") "Bookmark" else "${(h.fraction * 100).toInt()}%") + if (h.chapter.isNotBlank()) " · ${h.chapter}" else "",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = EmberColors.TextMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (h.text.isNotBlank()) {
+                                Text(h.text, style = MaterialTheme.typography.bodyMedium, color = EmberColors.Text, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (h.note.isNotBlank()) {
+                                Text(h.note, style = MaterialTheme.typography.bodySmall, color = accent, modifier = Modifier.padding(top = 2.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         item(key = "detailsHeader") { SectionToggle("Details", null, detailsOpen) { detailsOpen = !detailsOpen } }
         if (detailsOpen) {
             item {
                 val listened by androidx.compose.runtime.produceState(0L, book.id, book.lastPlayedAt) { value = vm.listenedMs(book.id) }
                 Column(Modifier.padding(horizontal = 20.dp)) {
                     val df = DateFormat.getDateInstance(DateFormat.MEDIUM)
-                    if (!book.isExternal) {
+                    if (book.isPlayable) {
                         DetailLine("Length", formatDuration(book.durationMs))
                         if (listened >= 60_000) DetailLine("Time listened", formatDuration(listened))
                     }
                     DetailLine("Added", df.format(Date(book.addedAt)))
                     if (book.finishedAt > 0) DetailLine("Finished", df.format(Date(book.finishedAt)))
-                    if (!book.isExternal) DetailLine("Speed", app.ember.util.formatSpeed(book.speed))
+                    if (book.isPlayable) DetailLine("Speed", app.ember.util.formatSpeed(book.speed))
+                    if (book.hasEbook) DetailLine(if (book.isEbookOnly) "Format" else "Ebook", ebookFormat(book.ebookUri) ?: "Ebook")
                     DetailLine(
                         "Source",
                         when {
                             book.isExternal -> ExternalApp.from(book.externalApp).label
+                            book.isEbookOnly && book.ebookUri?.startsWith(LibraryScanner.DRIVE_EBOOK_PREFIX) == true -> "Google Drive"
                             book.source == BookEntity.SOURCE_DRIVE -> "Google Drive"
                             else -> "On this phone"
                         },
@@ -916,4 +993,31 @@ private fun PageAction(icon: androidx.compose.ui.graphics.vector.ImageVector, la
         Spacer(Modifier.height(4.dp))
         Text(label, style = MaterialTheme.typography.labelMedium, color = EmberColors.TextMuted, maxLines = 1)
     }
+}
+
+/** "EPUB", "MOBI", "PDF"… from the ebook's file name. */
+internal fun ebookFormat(uri: String?): String? {
+    if (uri.isNullOrBlank()) return null
+    val name = if (uri.startsWith(LibraryScanner.DRIVE_EBOOK_PREFIX)) uri.substringAfter('|') else Uri.decode(uri).substringAfterLast('/')
+    val ext = app.ember.data.EbookInfo.extOf(name)
+    return when (ext) {
+        "" -> null
+        "kepub" -> "Kobo EPUB"
+        "azw", "azw3" -> "Kindle (${ext.uppercase()})"
+        "md", "markdown" -> "Markdown"
+        "htm", "html", "xhtml" -> "Web page"
+        "docx" -> "Word"
+        "txt" -> "Plain text"
+        "cbz" -> "Comic (CBZ)"
+        else -> ext.uppercase()
+    }
+}
+
+/** The color of a highlight's mark, as the reader draws it. */
+internal fun highlightColor(name: String, accent: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color = when (name) {
+    "yellow" -> androidx.compose.ui.graphics.Color(0xFFF5D34A)
+    "green" -> androidx.compose.ui.graphics.Color(0xFF7CD17C)
+    "blue" -> androidx.compose.ui.graphics.Color(0xFF6FB4F0)
+    "pink" -> androidx.compose.ui.graphics.Color(0xFFF08AB4)
+    else -> accent
 }

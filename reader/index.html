@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Ember Reader</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body class="bars">
+<div id="book"></div>
+
+<header id="top" class="bar">
+  <button id="close" class="icon" aria-label="Close the book"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="title-box"><div id="title"></div><div id="subtitle"></div></div>
+  <button id="btn-search" class="icon" aria-label="Search the book"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <button id="btn-style" class="icon" aria-label="Text and page settings"><svg viewBox="0 0 24 24"><path d="M3 19l5-14 5 14M5 14h6"/><path d="M14 19l3.5-9 3.5 9M15.3 16h4.4"/></svg></button>
+  <button id="btn-mark" class="icon" aria-label="Bookmark this page" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg></button>
+  <button id="btn-toc" class="icon" aria-label="Contents, bookmarks and highlights"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+</header>
+
+<footer id="bottom" class="bar">
+  <div id="where"><span id="chapter"></span><span id="left"></span></div>
+  <div id="slider-row">
+    <button id="prev" class="icon small" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input id="slider" type="range" min="0" max="1" step="any" value="0" aria-label="Where you are in the book">
+    <button id="next" class="icon small" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div id="percent"></div>
+</footer>
+
+<div id="loading"><div class="spinner"></div><div id="loading-text">Opening the book…</div></div>
+
+<div id="sheet-scrim" hidden></div>
+<section id="sheet" hidden role="dialog" aria-modal="true">
+  <div class="sheet-head"><h2 id="sheet-title"></h2><button id="sheet-close" class="icon" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="sheet-body"></div>
+</section>
+
+<div id="popup" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+// The reader needs a browser engine from 2022 or later. On an older one, say so instead of a blank page.
+(function () {
+    var ok = typeof Array.prototype.findLast === 'function' && typeof structuredClone === 'function'
+    if (ok) return
+    window.emberOldEngine = true
+    var msg = JSON.stringify({ type: 'error', old: true, message: 'This device’s web engine is too old for the reader.' })
+    try { if (window.EmberHost) window.EmberHost.postMessage(msg) } catch (e) {}
+    try { window.webkit.messageHandlers.ember.postMessage(JSON.parse(msg)) } catch (e) {}
+    try { if (parent !== window) parent.postMessage({ emberReader: JSON.parse(msg) }, '*') } catch (e) {}
+    document.addEventListener('DOMContentLoaded', function () {
+        var l = document.getElementById('loading')
+        if (l) l.innerHTML = '<div class="err"><h2>The reader needs an update</h2><p>Update “Android System WebView” (or Chrome) from the Play Store, then open the book again.</p></div>'
+    })
+})()
+</script>
+<script type="module" src="reader.js"></script>
+</body>
+</html>

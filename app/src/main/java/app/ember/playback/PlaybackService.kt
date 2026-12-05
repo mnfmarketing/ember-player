@@ -1178,7 +1178,7 @@ class PlaybackService : MediaLibraryService() {
         val queued = settings.upNext.filter { it != book.id }
         for (nextId in queued) {
             val next = dao.getBook(nextId)
-            if (next == null || next.isExternal) continue
+            if (next == null || !next.isPlayable) continue
             val r = resolveBook(nextId) ?: continue
             active.setMediaItems(forActive(r.mediaItems), r.startIndex, r.startPositionMs)
             active.prepare()
@@ -1225,7 +1225,7 @@ class PlaybackService : MediaLibraryService() {
 
     private suspend fun resolveBook(id: String): MediaSession.MediaItemsWithStartPosition? {
         val book = dao.getBook(id) ?: return null
-        if (book.isExternal) return null
+        if (!book.isPlayable) return null
         val tracks = dao.getTracks(id)
         if (tracks.isEmpty()) return null
         applyTrackState(id, tracks)
@@ -1436,7 +1436,7 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
-            val books = dao.getBooks().filter { !it.isExternal }
+            val books = dao.getBooks().filter { it.isPlayable }
             val upNext = container.settings.current().upNext.mapNotNull { id -> books.firstOrNull { it.id == id } }
             val nextUp = app.ember.data.nextInSeries(books)
             val items: List<MediaItem> = when {
@@ -1625,7 +1625,7 @@ class PlaybackService : MediaLibraryService() {
             val series = book.series.trim()
             if (series.isEmpty()) return null
             val same = all.filter {
-                it.id != book.id && !it.isExternal && it.series.trim().equals(series, ignoreCase = true) &&
+                it.id != book.id && it.isPlayable && it.series.trim().equals(series, ignoreCase = true) &&
                     it.status != BookEntity.STATUS_FINISHED
             }
             val idx = book.seriesIndex

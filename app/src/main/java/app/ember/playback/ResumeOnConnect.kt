@@ -57,7 +57,7 @@ object ResumeOnConnect {
                 (ep?.title to (ep?.lastPlayedAt ?: 0L))
             } else {
                 val b = c.db.dao().getBook(id)
-                if (b == null || b.isExternal || b.status == app.ember.data.BookEntity.STATUS_FINISHED) null to 0L else b.title to b.lastPlayedAt
+                if (b == null || !b.isPlayable || b.status == app.ember.data.BookEntity.STATUS_FINISHED) null to 0L else b.title to b.lastPlayedAt
             }
         }
         if (title == null || now - lastPlayed > RECENT_MS) return

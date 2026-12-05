@@ -39,8 +39,27 @@ data class BookEntity(
     /** Seconds skipped at the start / end of each file when playback moves on by itself (repeated intros and outros). */
     @ColumnInfo(defaultValue = "0") val skipIntroSec: Int = 0,
     @ColumnInfo(defaultValue = "0") val skipOutroSec: Int = 0,
+    /** [KIND_AUDIO] (an audiobook, maybe with its ebook) or [KIND_EBOOK] (an ebook on its own: nothing to play). */
+    @ColumnInfo(defaultValue = "0") val kind: Int = KIND_AUDIO,
+    /**
+     * The ebook: found beside the audio (or the book itself, for an ebook on its own), or attached by hand.
+     * A content URI, or [LibraryScanner.DRIVE_EBOOK_PREFIX] + Drive id + "|" + file name. "" = removed by hand.
+     */
+    val ebookUri: String? = null,
+    /** Where you are in the ebook (an EPUB CFI from the reader) and how far through it, 0 to 1. */
+    @ColumnInfo(defaultValue = "") val readCfi: String = "",
+    @ColumnInfo(defaultValue = "0") val readFraction: Float = 0f,
+    @ColumnInfo(defaultValue = "0") val lastReadAt: Long = 0,
 ) {
     val isExternal: Boolean get() = source == SOURCE_EXTERNAL
+    /** An ebook with no audio: it's read, never played. */
+    val isEbookOnly: Boolean get() = kind == KIND_EBOOK
+    /** Something to play here (not an ebook on its own, not a book in another app). */
+    val isPlayable: Boolean get() = !isExternal && !isEbookOnly
+    val hasEbook: Boolean get() = !ebookUri.isNullOrBlank()
+
+    /** When you last listened to or read this book. */
+    val lastUsedAt: Long get() = maxOf(lastPlayedAt, lastReadAt)
     /** The title without filler like ": A Novel" or "(Unabridged)", for covers, rows and players. */
     val displayTitle: String get() = app.ember.util.Names.shortTitle(title)
     val hasPdf: Boolean get() = !pdfUri.isNullOrBlank()
@@ -58,6 +77,12 @@ data class BookEntity(
         const val SOURCE_LOCAL = "local"
         const val SOURCE_DRIVE = "drive"
         const val SOURCE_EXTERNAL = "external"
+
+        const val KIND_AUDIO = 0
+        const val KIND_EBOOK = 1
+
+        /** Ebooks on their own keep reading progress as a fraction: positionMs / [EBOOK_SCALE] (so progress bars just work). */
+        const val EBOOK_SCALE = 10_000L
 
         const val STATUS_NEW = 0
         const val STATUS_IN_PROGRESS = 1
@@ -193,3 +218,23 @@ data class ListenEventEntity(
         const val REASON_FLIPPED = 5
     }
 }
+
+/**
+ * A highlight (with an optional note) or a bookmark in an ebook. [cfi] marks the place (an EPUB CFI,
+ * as the reader gives it); [createdAt] identifies it across your devices (sync).
+ */
+@Entity(tableName = "ebook_notes", indices = [Index("bookId")])
+data class EbookNoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookId: String,
+    /** "highlight" or "bookmark". */
+    val kind: String,
+    val cfi: String,
+    val text: String = "",
+    /** yellow, green, blue, pink or underline. */
+    val color: String = "",
+    val note: String = "",
+    val chapter: String = "",
+    val fraction: Float = 0f,
+    val createdAt: Long = System.currentTimeMillis(),
+)

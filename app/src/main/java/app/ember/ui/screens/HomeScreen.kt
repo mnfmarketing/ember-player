@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,6 +83,7 @@ fun HomeScreen(
     onOpenClips: () -> Unit = {},
     onOpenUpNext: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
+    onRead: (String) -> Unit = {},
 ) {
     val books by vm.books.collectAsState()
     val clips by vm.clips.collectAsState()
@@ -90,8 +92,12 @@ fun HomeScreen(
     val scan by vm.scanProgress.collectAsState()
     val homeSettings by vm.settings.collectAsState()
 
-    val inProgress = books.filter { it.status == BookEntity.STATUS_IN_PROGRESS && it.id != np?.book?.id }
+    val inProgress = books.filter { it.status == BookEntity.STATUS_IN_PROGRESS && it.id != np?.book?.id && !it.isEbookOnly }
         .sortedByDescending { it.lastPlayedAt }
+    // Ebooks you're partway through: books that are only ebooks, and audiobooks whose ebook you've opened.
+    val reading = books.filter {
+        it.hasEbook && it.lastReadAt > 0 && it.status != BookEntity.STATUS_FINISHED && it.readFraction < 0.995f
+    }.sortedByDescending { it.lastReadAt }
     val recent = books.filter { !it.isExternal }.sortedByDescending { it.addedAt }.take(14)
     val external = books.filter { it.isExternal && it.status != BookEntity.STATUS_FINISHED }
     val series = books.filter { it.series.isNotBlank() }.groupBy { it.series }
@@ -208,12 +214,17 @@ fun HomeScreen(
             item { BookRow(inProgress, onOpenBook) }
         }
 
+        if (reading.isNotEmpty()) {
+            item { SectionHeader("Keep reading") }
+            item { ReadingRow(reading, onRead = onRead, onOpenBook = onOpenBook) }
+        }
+
         if (nextUp.isNotEmpty()) {
             item { SectionHeader("Next in your series") }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(nextUp, key = { "next:" + it.id }) { b ->
-                        NextInSeriesCard(b, onOpen = { onOpenBook(b.id) }, onStart = { vm.play(b.id) })
+                        NextInSeriesCard(b, onOpen = { onOpenBook(b.id) }, onStart = { if (b.isEbookOnly) onRead(b.id) else vm.play(b.id) })
                     }
                 }
             }
@@ -394,6 +405,35 @@ fun BookRow(books: List<BookEntity>, onOpenBook: (String) -> Unit) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(books, key = { it.id }) { b ->
             BookTile(b, onClick = { onOpenBook(b.id) }, coverSize = 132.dp)
+        }
+    }
+}
+
+/** Ebooks you're partway through: tap a cover to pick up reading where you stopped. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun ReadingRow(books: List<BookEntity>, onRead: (String) -> Unit, onOpenBook: (String) -> Unit) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(books, key = { "read:" + it.id }) { b ->
+            Column(
+                Modifier
+                    .width(132.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .combinedClickable(onClick = { onRead(b.id) }, onLongClickLabel = "Book details", onLongClick = { onOpenBook(b.id) })
+                    .padding(4.dp),
+            ) {
+                BookCover(b, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                ThinProgress(b.readFraction, color = bookAccent(b))
+                Spacer(Modifier.height(6.dp))
+                Text(b.displayTitle, style = MaterialTheme.typography.titleSmall, color = EmberColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "${(b.readFraction * 100).toInt()}% read",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = EmberColors.TextMuted,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

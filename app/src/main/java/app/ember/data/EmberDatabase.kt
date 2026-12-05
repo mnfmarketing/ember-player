@@ -75,7 +75,36 @@ abstract class LibraryDao {
         deleteShelfLinksFor(id)
         deleteClipsFor(id)
         clearListenLog(id)
+        deleteEbookNotesFor(id)
     }
+
+    // Ebooks: where you are, highlights and bookmarks
+    @Query("UPDATE books SET readCfi = :cfi, readFraction = :fraction, lastReadAt = :at WHERE id = :id")
+    abstract suspend fun setReadPlace(id: String, cfi: String, fraction: Float, at: Long)
+
+    @Query("UPDATE books SET ebookUri = :uri WHERE id = :id")
+    abstract suspend fun setEbook(id: String, uri: String?)
+
+    @Query("SELECT * FROM ebook_notes WHERE bookId = :bookId ORDER BY fraction, createdAt")
+    abstract fun observeEbookNotes(bookId: String): Flow<List<EbookNoteEntity>>
+
+    @Query("SELECT * FROM ebook_notes WHERE bookId = :bookId ORDER BY fraction, createdAt")
+    abstract suspend fun getEbookNotes(bookId: String): List<EbookNoteEntity>
+
+    @Query("SELECT * FROM ebook_notes")
+    abstract suspend fun getAllEbookNotes(): List<EbookNoteEntity>
+
+    @Query("SELECT * FROM ebook_notes WHERE createdAt = :at")
+    abstract suspend fun getEbookNotesCreatedAt(at: Long): List<EbookNoteEntity>
+
+    @Upsert
+    abstract suspend fun upsertEbookNote(note: EbookNoteEntity): Long
+
+    @Query("DELETE FROM ebook_notes WHERE id = :id")
+    abstract suspend fun deleteEbookNote(id: Long)
+
+    @Query("DELETE FROM ebook_notes WHERE bookId = :bookId")
+    abstract suspend fun deleteEbookNotesFor(bookId: String)
 
     // Tracks
     @Query("SELECT * FROM tracks WHERE bookId = :bookId ORDER BY idx")
@@ -363,8 +392,9 @@ data class LogSignature(val n: Int, val maxAt: Long, val maxId: Long) {
         ClipEntity::class,
         ListenEventEntity::class,
         BookMergeEntity::class,
+        EbookNoteEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class EmberDatabase : RoomDatabase() {

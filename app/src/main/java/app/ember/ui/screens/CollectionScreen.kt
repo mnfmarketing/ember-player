@@ -6,6 +6,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Spacer
@@ -64,7 +65,7 @@ fun CollectionScreen(vm: MainViewModel, kind: String, key: String, onBack: () ->
         }
     }
     val finished = list.count { it.status == BookEntity.STATUS_FINISHED }
-    val totalMs = list.filter { !it.isExternal }.sumOf { it.durationMs }
+    val totalMs = list.filter { it.isPlayable }.sumOf { it.durationMs }
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(118.dp),
@@ -125,9 +126,16 @@ fun CollectionScreen(vm: MainViewModel, kind: String, key: String, onBack: () ->
                             colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = if (accent.luminance() > 0.4f) Color.Black else Color.White),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                         ) {
-                            Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
+                            Icon(if (next.isEbookOnly) Icons.Rounded.AutoStories else Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(if (next.status == BookEntity.STATUS_IN_PROGRESS) "Resume" else "Start next")
+                            Text(
+                                when {
+                                    next.isEbookOnly && next.status == BookEntity.STATUS_IN_PROGRESS -> "Keep reading"
+                                    next.isEbookOnly -> "Read next"
+                                    next.status == BookEntity.STATUS_IN_PROGRESS -> "Resume"
+                                    else -> "Start next"
+                                },
+                            )
                         }
                     }
                 }

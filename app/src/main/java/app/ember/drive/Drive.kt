@@ -192,6 +192,16 @@ class DriveApi(private val auth: DriveAuth) {
         }
     }
 
+    /** The file's size in bytes (0 if unknown). */
+    suspend fun size(fileId: String): Long = withContext(Dispatchers.IO) {
+        val token = auth.token() ?: return@withContext 0L
+        try {
+            getJson("https://www.googleapis.com/drive/v3/files/$fileId?fields=size&supportsAllDrives=true", token).optString("size").toLongOrNull() ?: 0L
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
     suspend fun download(fileId: String): ByteArray? = withContext(Dispatchers.IO) {
         val token = auth.token() ?: return@withContext null
         try {
@@ -199,6 +209,33 @@ class DriveApi(private val auth: DriveAuth) {
             conn.inputStream.use { it.readBytes() }.also { conn.disconnect() }
         } catch (e: Exception) {
             null
+        }
+    }
+
+    /** Downloads a file straight to [target] (through a temporary file, so a broken download never looks complete). */
+    suspend fun downloadTo(fileId: String, target: java.io.File, onProgress: (Long) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
+        val token = auth.token() ?: return@withContext false
+        try {
+            target.parentFile?.mkdirs()
+            val tmp = java.io.File(target.path + ".part")
+            val conn = open(mediaUrl(fileId), token)
+            conn.inputStream.use { input ->
+                tmp.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        total += n
+                        onProgress(total)
+                    }
+                }
+            }
+            conn.disconnect()
+            tmp.renameTo(target)
+        } catch (e: Exception) {
+            false
         }
     }
 

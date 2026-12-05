@@ -74,6 +74,15 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// The ebook reader (shared with the iPhone app and the web version) lives in reader/ at the top of the
+// repo; it's copied into the app's assets at build time.
+val copyReader by tasks.registering(Copy::class) {
+    from(rootProject.file("reader")) { exclude("test/**") }
+    into(layout.buildDirectory.dir("generated/reader-assets/reader"))
+}
+android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/reader-assets"))
+tasks.named("preBuild") { dependsOn(copyReader) }
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
@@ -84,6 +93,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     implementation("androidx.core:core-ktx:1.15.0")
+    // Serves the ebook reader and your book to its WebView from inside the app.
+    implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.OpenInNew
@@ -104,6 +105,21 @@ fun BookCover(
                 Icon(Icons.Rounded.OpenInNew, null, Modifier.size(10.dp), tint = EmberColors.Text)
                 Spacer(Modifier.width(3.dp))
                 Text(app.label, fontSize = 11.sp, color = EmberColors.Text, maxLines = 1)
+            }
+        }
+        if (showBadge && book.isEbookOnly) {
+            Row(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xCC0E0D10))
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.AutoStories, null, Modifier.size(10.dp), tint = Color.White)
+                Spacer(Modifier.width(3.dp))
+                Text("Ebook", fontSize = 11.sp, color = Color.White, maxLines = 1)
             }
         }
         if (showBadge && book.status == BookEntity.STATUS_FINISHED) {

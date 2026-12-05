@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CallMerge
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -92,6 +93,7 @@ fun BookQuickSheet(
     onSelect: (() -> Unit)? = null,
     onOpenPdf: () -> Unit = {},
     onFindInfo: () -> Unit = {},
+    onRead: () -> Unit = {},
 ) {
     val bookState by remember(bookId) { vm.observeBook(bookId) }.collectAsState(initial = null)
     val book = bookState ?: return
@@ -140,6 +142,7 @@ fun BookQuickSheet(
                     Text(
                         when {
                             finished -> "Finished"
+                            book.isEbookOnly -> if (book.readFraction > 0f) "${(book.readFraction * 100).toInt()}% read · Ebook" else "Not started · Ebook"
                             book.isExternal -> "${book.positionMs}% in ${ExternalApp.from(book.externalApp).label}"
                             book.positionMs > 0 -> "${(book.progress * 100).toInt()}% · ${formatDuration(book.remainingMs)} left"
                             book.durationMs > 0 -> "Not started · ${formatDuration(book.durationMs)}"
@@ -156,7 +159,7 @@ fun BookQuickSheet(
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
                     onClick = {
-                        if (book.isExternal) vm.openExternal(context, book) else if (playing) vm.togglePlay() else {
+                        if (book.isEbookOnly) onRead() else if (book.isExternal) vm.openExternal(context, book) else if (playing) vm.togglePlay() else {
                             vm.play(book.id)
                             onPlayed()
                         }
@@ -165,10 +168,11 @@ fun BookQuickSheet(
                     colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onColorFor(accent)),
                     modifier = Modifier.weight(1f).height(50.dp),
                 ) {
-                    Icon(if (book.isExternal) Icons.Rounded.OpenInNew else Icons.Rounded.PlayArrow, null)
+                    Icon(if (book.isEbookOnly) Icons.Rounded.AutoStories else if (book.isExternal) Icons.Rounded.OpenInNew else Icons.Rounded.PlayArrow, null)
                     Spacer(Modifier.width(6.dp))
                     Text(
                         when {
+                            book.isEbookOnly -> if (book.readFraction > 0f && !finished) "Continue reading" else "Read"
                             book.isExternal -> "Open in ${ExternalApp.from(book.externalApp).label}"
                             playing -> "Pause"
                             book.positionMs > 0 && !finished -> "Resume"
@@ -257,26 +261,32 @@ fun BookQuickSheet(
                     app.ember.playback.PlaybackStatus.notice.value = "Tick the other parts, then tap Merge at the top"
                 }
             }
+            if (book.hasEbook && !book.isEbookOnly) {
+                SheetAction(Icons.Rounded.AutoStories, if (book.readFraction > 0f) "Keep reading the ebook" else "Read the ebook") {
+                    onDismiss()
+                    onRead()
+                }
+            }
             if (book.hasPdf) {
                 SheetAction(Icons.Rounded.PictureAsPdf, "Open the PDF") {
                     onDismiss()
                     onOpenPdf()
                 }
             }
-            if (!book.isExternal) {
+            if (book.isPlayable) {
                 val queued = settings.upNext.contains(book.id)
                 SheetAction(Icons.Rounded.QueueMusic, if (queued) "Remove from Up Next" else "Add to Up Next") {
                     if (queued) vm.removeFromUpNext(book.id) else vm.addToUpNext(listOf(book.id))
                     onDismiss()
                 }
             }
-            if (!book.isExternal) SheetAction(Icons.Rounded.History, "Listening log") { showLog = true }
+            if (book.isPlayable) SheetAction(Icons.Rounded.History, "Listening log") { showLog = true }
             SheetAction(Icons.Rounded.Description, "Export notes (Notion, Markdown)") { exportNotes = true }
             SheetAction(Icons.Rounded.Edit, "Edit details") {
                 onDismiss()
                 onEdit()
             }
-            if (!book.isExternal) {
+            if (book.isPlayable) {
                 SheetAction(Icons.Rounded.List, "Edit chapters") {
                     onDismiss()
                     onEditChapters()
@@ -290,7 +300,7 @@ fun BookQuickSheet(
             SheetAction(Icons.Rounded.Image, "Choose cover image") {
                 pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
-            if (book.source == BookEntity.SOURCE_DRIVE) {
+            if (book.source == BookEntity.SOURCE_DRIVE && book.isPlayable) {
                 SheetAction(Icons.Rounded.DownloadForOffline, "Download for offline listening") { vm.downloadDriveBook(book.id) }
             }
             if (book.isExternal) {

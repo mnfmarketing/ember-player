@@ -112,6 +112,10 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
                         .put("voiceBoost", b.voiceBoost)
                         .put("skipIntroSec", b.skipIntroSec)
                         .put("skipOutroSec", b.skipOutroSec)
+                        .put("kind", b.kind)
+                        .put("readCfi", b.readCfi)
+                        .put("readFraction", b.readFraction.toDouble())
+                        .put("lastReadAt", b.lastReadAt)
                     if (b.userEdited && !b.isExternal) {
                         o.put(
                             "chapters",
@@ -139,6 +143,18 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
                     put(
                         JSONObject().put("bookId", m.bookId).put("positionMs", m.positionMs).put("note", m.note)
                             .put("chapterTitle", m.chapterTitle).put("createdAt", m.createdAt),
+                    )
+                }
+            },
+        )
+        root.put(
+            "ebookNotes",
+            JSONArray().apply {
+                dao.getAllEbookNotes().forEach { n ->
+                    put(
+                        JSONObject().put("bookId", n.bookId).put("kind", n.kind).put("cfi", n.cfi).put("text", n.text)
+                            .put("color", n.color).put("note", n.note).put("chapter", n.chapter)
+                            .put("fraction", n.fraction.toDouble()).put("createdAt", n.createdAt),
                     )
                 }
             },
@@ -437,8 +453,9 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
             val o = arr.getJSONObject(i)
             val oldId = o.getString("id")
             val external = o.optString("source") == BookEntity.SOURCE_EXTERNAL
+            val kind = o.optInt("kind", BookEntity.KIND_AUDIO)
             val target: BookEntity? = byId[oldId]
-                ?: byKey[key(o.optString("title"), o.optString("author"))]?.firstOrNull { it.id !in usedTargets && it.isExternal == external }
+                ?: byKey[key(o.optString("title"), o.optString("author"))]?.firstOrNull { it.id !in usedTargets && it.isExternal == external && it.kind == kind }
             if (target == null) {
                 if (external) {
                     val created = createExternal(o)
@@ -478,6 +495,34 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
                     ),
                 )
                 bookmarks++
+            }
+        }
+
+        val waitingNotes = JSONArray()
+        root.optJSONArray("ebookNotes")?.let { notes ->
+            val have = dao.getAllEbookNotes().map { it.bookId to it.createdAt }.toHashSet()
+            for (i in 0 until notes.length()) {
+                val n = notes.getJSONObject(i)
+                val newId = idMap[n.getString("bookId")]
+                if (newId == null) {
+                    waitingNotes.put(n)
+                    continue
+                }
+                val created = n.optLong("createdAt", System.currentTimeMillis())
+                if ((newId to created) in have) continue
+                dao.upsertEbookNote(
+                    EbookNoteEntity(
+                        bookId = newId,
+                        kind = n.optString("kind", "highlight"),
+                        cfi = n.optString("cfi"),
+                        text = n.optString("text"),
+                        color = n.optString("color"),
+                        note = n.optString("note"),
+                        chapter = n.optString("chapter"),
+                        fraction = n.optDouble("fraction", 0.0).toFloat(),
+                        createdAt = created,
+                    ),
+                )
             }
         }
 
@@ -544,6 +589,7 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
                 .put("app", "Ember")
                 .put("books", unmatched)
                 .put("bookmarks", waitingMarks)
+                .put("ebookNotes", waitingNotes)
                 .put("clips", waitingClips)
                 .put("shelves", waitingShelves)
             pendingFile.writeText(pending.toString())
@@ -565,6 +611,11 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
                 finishedAt = o.optLong("finishedAt", b.finishedAt),
                 speed = o.optDouble("speed", b.speed.toDouble()).toFloat(),
             )
+        }
+        // Where you were in the ebook, if the backup read it more recently.
+        val backupRead = o.optLong("lastReadAt")
+        if (backupRead > b.lastReadAt) {
+            b = b.copy(readCfi = o.optString("readCfi"), readFraction = o.optDouble("readFraction", 0.0).toFloat(), lastReadAt = backupRead)
         }
         if (b.rating == 0) b = b.copy(rating = o.optInt("rating"))
         if (b.skipIntroSec == 0 && b.skipOutroSec == 0 && (o.optInt("skipIntroSec") > 0 || o.optInt("skipOutroSec") > 0)) {
