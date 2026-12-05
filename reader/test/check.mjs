@@ -127,6 +127,31 @@ for (const name of books) {
     }
 }
 
+// Older web engines (Android System WebView before 117, iOS before 17.4) lack some newer JavaScript;
+// the reader fills it in, in the page and in the PDF worker.
+{
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } })
+    const strip = 'delete Map.groupBy; delete Object.groupBy; delete Promise.withResolvers;'
+    await ctx.addInitScript(strip)
+    await ctx.route('**/_strip.js', r => r.fulfill({ contentType: 'text/javascript', body: strip }))
+    await ctx.route('**/pdf.worker-ember.mjs', r => r.fulfill({ contentType: 'text/javascript', body: "import '../../../test/_strip.js'; import '../../../polyfills.js'; import './pdf.worker.mjs'" }))
+    const page = await ctx.newPage()
+    const errs = []
+    page.on('pageerror', e => errs.push(e.message))
+    await page.goto(`${base}index.html`)
+    for (const name of ['Lantern Thief.epub', 'Lantern Thief.pdf']) {
+        await page.evaluate(async n => {
+            const blob = await (await fetch('test/books/' + encodeURIComponent(n))).blob()
+            await window.emberReader.open({ blob, name: n })
+        }, name)
+        await page.waitForTimeout(2500)
+        const r = await page.evaluate(() => ({ loc: !!window.reader_for_tests.loc, err: document.querySelector('#loading .err')?.textContent ?? '' }))
+        ok(r.loc && !r.err, `${name} opens on an older web engine ${r.err}`)
+    }
+    ok(!errs.length, `older web engine: no errors ${errs.join(' | ')}`)
+    await ctx.close()
+}
+
 await browser.close()
 server.close()
 console.log(fails.length ? `${fails.length} failed` : 'all passed')
