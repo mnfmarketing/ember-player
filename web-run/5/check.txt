@@ -1,6 +1,6 @@
 ok   the last book opens in the player
-ok   plays and moves (126900 → 130640, no error)
-ok   skip forward 30s with the keyboard (130640 → 160747)
+ok   plays and moves (126900 → 130712, no error)
+ok   skip forward 30s with the keyboard (130712 → 160858)
 ok   next chapter goes to the next file (2, tone3.m4a)
 ok   speed changes and is kept with the book
 ok   B adds a bookmark
