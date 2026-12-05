@@ -11,8 +11,8 @@
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put global hide_error_dialogs 1
 + adb shell settings put secure anr_show_background 0
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put secure anr_show_background 0
-+ adb install -r Ember-47.apk
-+ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-47.apk
++ adb install -r Ember-48.apk
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-48.apk
 Performing Streamed Install
 Success
 + adb shell pm grant app.ember.audiobooks android.permission.POST_NOTIFICATIONS
@@ -24,8 +24,8 @@ Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: app.ember.audiobooks/app.ember.ui.MainActivity
-TotalTime: 2698
-WaitTime: 2723
+TotalTime: 2097
+WaitTime: 2122
 Complete
 + sleep 4
 + adb shell am force-stop app.ember.audiobooks
@@ -36,8 +36,8 @@ Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extra
 Status: ok
 LaunchState: COLD
 Activity: app.ember.audiobooks/app.ember.ui.MainActivity
-TotalTime: 2985
-WaitTime: 2987
+TotalTime: 2044
+WaitTime: 2051
 Complete
 + sleep 30
 + adb logcat -c
@@ -74,13 +74,13 @@ Warning: Activity not started, intent has been delivered to currently running to
 + source ci/focus.sh
 ++ adb push ci/fixtures/pride.epub /sdcard/Download/Pride-and-Prejudice.epub
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb push ci/fixtures/pride.epub /sdcard/Download/Pride-and-Prejudice.epub
-ci/fixtures/pride.epub: 1 file pushed, 0 skipped. 236.8 MB/s (14864 bytes in 0.000s)
+ci/fixtures/pride.epub: 1 file pushed, 0 skipped. 272.2 MB/s (14864 bytes in 0.000s)
 ++ adb push ci/fixtures/lantern.epub /sdcard/Download/Lantern-Thief.epub
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb push ci/fixtures/lantern.epub /sdcard/Download/Lantern-Thief.epub
-ci/fixtures/lantern.epub: 1 file pushed, 0 skipped. 167.5 MB/s (16206 bytes in 0.000s)
+ci/fixtures/lantern.epub: 1 file pushed, 0 skipped. 250.6 MB/s (16206 bytes in 0.000s)
 ++ say 'Books + › Add an ebook: one that matches an audiobook'
-++ tee -a smoke-out/focus.txt
 ++ echo '== Books + › Add an ebook: one that matches an audiobook'
+++ tee -a smoke-out/focus.txt
 == Books + › Add an ebook: one that matches an audiobook
 ++ open_route library
 ++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
@@ -92,7 +92,7 @@ Warning: Activity not started, intent has been delivered to currently running to
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 27.5 MB/s (34727 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 59.7 MB/s (34727 bytes in 0.001s)
 ++ python3 - 'Add books'
 tapped Add books at 996,223
 ++ sleep 2
@@ -105,45 +105,53 @@ tapped Add books at 996,223
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.1 MB/s (5092 bytes in 0.044s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 8.4 MB/s (5092 bytes in 0.001s)
 ++ python3 - 'Add an ebook'
 tapped Add an ebook at 667,496
-++ pick Pride-and-Prejudice.epub f02
+++ pick Pride-and-Prejudice f02
 ++ sleep 4
 ++ shot f02-picker 1
 ++ sleep 1
 ++ adb exec-out screencap -p
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ tap_text 'Pride-and-Prejudice*'
+++ adb shell uiautomator dump /sdcard/ui.xml
+++ grep -q 'could not find'
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
+++ adb pull /sdcard/ui.xml /tmp/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.4 MB/s (15546 bytes in 0.042s)
+++ python3 - 'Pride-and-Prejudice*'
 ++ tap_text 'Show roots'
 ++ adb shell uiautomator dump /sdcard/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.3 MB/s (15546 bytes in 0.045s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.3 MB/s (15546 bytes in 0.001s)
 ++ python3 - 'Show roots'
 tapped Show roots at 73,191
 ++ sleep 2
-++ tap_text Downloads
+++ tap_text last:Downloads
 ++ adb shell uiautomator dump /sdcard/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 24.7 MB/s (25061 bytes in 0.001s)
-++ python3 - Downloads
-tapped Downloads at 441,642
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 47.9 MB/s (25061 bytes in 0.000s)
+++ python3 - last:Downloads
+tapped last:Downloads at 441,642
 ++ sleep 3
 ++ shot f02-downloads 1
 ++ sleep 1
 ++ adb exec-out screencap -p
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
-++ tap_text Pride-and-Prejudice.epub
+++ tap_text 'Pride-and-Prejudice*'
 ++ adb shell uiautomator dump /sdcard/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 35.1 MB/s (27151 bytes in 0.001s)
-++ python3 - Pride-and-Prejudice.epub
-tapped Pride-and-Prejudice.epub at 833,1186
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 43.2 MB/s (27151 bytes in 0.001s)
+++ python3 - 'Pride-and-Prejudice*'
+tapped Pride-and-Prejudice* at 833,1186
 ++ sleep 6
 ++ shot f03-match-suggested 2
 ++ sleep 2
@@ -158,7 +166,7 @@ tapped Pride-and-Prejudice.epub at 833,1186
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 11.2 MB/s (8863 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 15.5 MB/s (8863 bytes in 0.001s)
 ++ python3 - 'Pride and Prejudice*'
 tapped Pride and Prejudice* at 417,1794
 ++ sleep 5
@@ -180,7 +188,7 @@ Warning: Activity not started, intent has been delivered to currently running to
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.9 MB/s (34736 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.4 MB/s (34736 bytes in 0.001s)
 ++ python3 - 'Add books'
 tapped Add books at 996,223
 ++ sleep 2
@@ -189,45 +197,23 @@ tapped Add books at 996,223
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 6.9 MB/s (5092 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 10.3 MB/s (5092 bytes in 0.000s)
 ++ python3 - 'Add an ebook'
 tapped Add an ebook at 667,496
-++ pick Lantern-Thief.epub f05
+++ pick Lantern-Thief f05
 ++ sleep 4
 ++ shot f05-picker 1
 ++ sleep 1
 ++ adb exec-out screencap -p
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
-++ tap_text 'Show roots'
+++ tap_text 'Lantern-Thief*'
 ++ adb shell uiautomator dump /sdcard/ui.xml
+++ grep -q 'could not find'
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.2 MB/s (27151 bytes in 0.001s)
-++ python3 - 'Show roots'
-tapped Show roots at 73,191
-++ sleep 2
-++ tap_text Downloads
-++ adb shell uiautomator dump /sdcard/ui.xml
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
-++ adb pull /sdcard/ui.xml /tmp/ui.xml
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 36.0 MB/s (36662 bytes in 0.001s)
-++ python3 - Downloads
-tapped Downloads at 144,317
-++ sleep 3
-++ shot f05-downloads 1
-++ sleep 1
-++ adb exec-out screencap -p
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
-++ tap_text Lantern-Thief.epub
-++ adb shell uiautomator dump /sdcard/ui.xml
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
-++ adb pull /sdcard/ui.xml /tmp/ui.xml
-++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.0 MB/s (19202 bytes in 0.001s)
-++ python3 - Lantern-Thief.epub
-could not find Lantern-Thief.epub
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 43.3 MB/s (27151 bytes in 0.001s)
+++ python3 - 'Lantern-Thief*'
 ++ sleep 6
 ++ shot f06-no-match 2
 ++ sleep 2
@@ -238,9 +224,9 @@ could not find Lantern-Thief.epub
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.0 MB/s (19202 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 13.1 MB/s (7092 bytes in 0.001s)
 ++ python3 - 'Add as its own book'
-could not find Add as its own book
+tapped Add as its own book at 540,2074
 ++ sleep 5
 ++ shot f07-own-book 2
 ++ sleep 2
@@ -251,9 +237,9 @@ could not find Add as its own book
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 19.1 MB/s (19202 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.6 MB/s (15396 bytes in 0.001s)
 ++ python3 - 'Start reading'
-could not find Start reading
+tapped Start reading at 582,1213
 ++ sleep 12
 ++ shot f08-reading 2
 ++ sleep 2
@@ -282,16 +268,16 @@ Warning: Activity not started, intent has been delivered to currently running to
 + sleep 5
 + adb pull /sdcard/Download/EmberTest/quick-end.json smoke-out/quick-end.json
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/Download/EmberTest/quick-end.json smoke-out/quick-end.json
-/sdcard/Download/EmberTest/quick-end.json: 1 file pulled, 0 skipped. 2.9 MB/s (2483 bytes in 0.001s)
+/sdcard/Download/EmberTest/quick-end.json: 1 file pulled, 0 skipped. 4.1 MB/s (2800 bytes in 0.001s)
 + finish_logs
 + adb logcat -d
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb logcat -d
 + grep -E 'FATAL EXCEPTION|AndroidRuntime' -A 25 smoke-out/logcat.txt
 + grep -E 'ANR in app.ember' -A 4 smoke-out/logcat.txt
 + true
-+ grep -iE 'ember|ExoPlayer|MediaSession|Room|SQLite' smoke-out/logcat.txt
 + grep -E ' E | W '
 + head -300
++ grep -iE 'ember|ExoPlayer|MediaSession|Room|SQLite' smoke-out/logcat.txt
 + adb shell pidof app.ember.audiobooks
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell pidof app.ember.audiobooks
 + exit 0
