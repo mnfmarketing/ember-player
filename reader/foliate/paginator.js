@@ -284,7 +284,8 @@ class View {
         })
     }
     render(layout) {
-        if (!layout) return
+        // Ember: a section can be swapped out while a resize is pending; there's nothing to lay out then.
+        if (!layout || !this.document?.body) return
         this.#column = layout.flow !== 'scrolled'
         this.#layout = layout
         if (this.#column) this.columnize(layout)
@@ -951,6 +952,8 @@ export class Paginator extends HTMLElement {
             this.start - size, this.end - size, this.#getRectMapper())
     }
     #afterScroll(reason) {
+        // Ember: the section was swapped out while this scroll was finishing.
+        if (!this.#view?.document?.body) return
         const range = this.#getVisibleRange()
         this.#lastVisibleRange = range
         // don't set new anchor if relocation was to scroll to anchor

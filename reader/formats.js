@@ -162,3 +162,28 @@ export const makeAnyBook = async (file, name) => {
     if (ext === 'cbz' && book.metadata) book.metadata.title = (name || file.name || '').replace(/\.cbz$/i, '')
     return book
 }
+
+// What a book says about itself (for adding it to the library before it's ever opened).
+const langOf = x => !x ? '' : typeof x === 'string' ? x : (x[Object.keys(x)[0]] ?? '')
+const peopleOf = x => {
+    const one = p => (typeof p === 'string' ? p : langOf(p?.name))
+    if (!x) return ''
+    return (Array.isArray(x) ? x.map(one) : [one(x)]).filter(Boolean).join(', ')
+}
+const textOf = s => !s ? '' : new DOMParser().parseFromString(s, 'text/html').body.textContent?.trim() ?? ''
+
+/** { title, author, description, series, seriesIndex, cover (Blob or null), fixedLayout } */
+export const bookInfo = async (file, name) => {
+    const book = await makeAnyBook(file, name)
+    const m = book.metadata ?? {}
+    let cover = null
+    try { cover = (await book.getCover?.()) ?? null } catch { /* no cover */ }
+    const series = m.belongsTo?.series
+    const s = Array.isArray(series) ? series[0] : series
+    const index = s?.position != null ? parseFloat(s.position) : NaN
+    return {
+        title: langOf(m.title), author: peopleOf(m.author), description: textOf(langOf(m.description)),
+        series: s ? langOf(s.name) : '', seriesIndex: isNaN(index) ? null : index, cover,
+        fixedLayout: book.rendition?.layout === 'pre-paginated',
+    }
+}

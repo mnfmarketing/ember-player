@@ -33,7 +33,7 @@ for (const name of books) {
     const fixed = ext === 'cbz' || ext === 'pdf'
     const page = await (await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 })).newPage()
     const errs = []
-    page.on('pageerror', e => errs.push(e.message))
+    page.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')))
     const msgs = []
     await page.exposeFunction('__hostMessage', m => msgs.push(m))
     await page.addInitScript(() => { window.EmberHost = { postMessage: s => window.__hostMessage(JSON.parse(s)) } })
@@ -110,6 +110,21 @@ for (const name of books) {
     await page.screenshot({ path: path.join(out, 'contents-wide.png') })
     void hl
     await page.close()
+}
+
+// What each book says about itself, read before it's ever opened (the library uses this when adding books).
+{
+    const page = await (await browser.newContext()).newPage()
+    await page.goto(`${base}index.html`)
+    for (const name of books) {
+        const info = await page.evaluate(async n => {
+            const { bookInfo } = await import('./formats.js')
+            const blob = await (await fetch('test/books/' + encodeURIComponent(n))).blob()
+            const i = await bookInfo(blob, n)
+            return { ...i, cover: i.cover ? i.cover.size : 0 }
+        }, name)
+        ok(info.title && (name.startsWith('Harbor') || /lantern/i.test(info.title)), `${name}: details before opening (“${info.title}” by ${info.author || 'no author'}, cover ${info.cover} bytes)`)
+    }
 }
 
 await browser.close()
