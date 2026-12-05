@@ -101,7 +101,11 @@ class SyncManager(private val context: Context, private val c: AppContainer) {
     }
 
     /** A device's name for the listening log ("iPhone"); this device's own name for its own entries. */
-    fun nameOf(id: String): String = if (id.isEmpty() || id == deviceId) deviceName else names[id] ?: "Other device"
+    fun nameOf(id: String): String = when {
+        id.isEmpty() || id == deviceId -> deviceName
+        id.startsWith(app.ember.wear.WatchBooks.WATCH_DEVICE_PREFIX) -> "Galaxy Watch"
+        else -> names[id] ?: "Other device"
+    }
 
     private fun loadNames(): Map<String, String> = try {
         val o = JSONObject(prefs.getString("names", "{}") ?: "{}")

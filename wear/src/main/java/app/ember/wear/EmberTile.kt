@@ -37,6 +37,25 @@ class EmberTileService : TileService() {
 
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> = scope.future {
         val clicked = requestParams.currentState.lastClickableId
+        // A book playing (or paused) on the watch itself: the tile controls that.
+        if (WatchPlayerService.now.value != null) {
+            if (clicked.isNotEmpty()) {
+                WatchPlayback.with(this@EmberTileService) { p ->
+                    when (clicked) {
+                        "toggle" -> p.toggle()
+                        "back" -> p.skip(false)
+                        "forward" -> p.skip(true)
+                        "sleep30" -> p.sleep(30)
+                        "sleepoff" -> p.sleep(0)
+                    }
+                }
+                delay(300)
+            }
+            val w = WatchPlayerService.now.value
+            if (w != null) {
+                return@future build(NowPlaying(true, w.title, w.author, w.chapter.ifBlank { "On the watch" }, w.playing, w.sleepEndsAt, w.sleepChapter, w.back, w.forward, w.positionMs, w.durationMs))
+            }
+        }
         if (clicked.isNotEmpty()) {
             val (cmd, arg) = when (clicked) {
                 "sleep30" -> "sleep" to "30"

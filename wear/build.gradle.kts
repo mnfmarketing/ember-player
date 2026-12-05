@@ -4,7 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Ember for Galaxy Watch: remote controls for the phone app. It shares the phone app's
+// Ember for Galaxy Watch: your books from the phone (play them there or save them to the watch and
+// play them here), and remote controls for the phone's player. It shares the phone app's
 // package name and signing key, which is what lets the two talk over Wear OS.
 android {
     namespace = "app.ember.wear"
@@ -64,6 +65,10 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.wear.compose:compose-material:1.4.0")
     implementation("androidx.wear.compose:compose-foundation:1.4.0")
+    implementation("androidx.wear.compose:compose-navigation:1.4.0")
+    // Playing books saved on the watch.
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-session:1.5.1")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")

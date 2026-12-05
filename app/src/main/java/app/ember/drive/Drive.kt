@@ -202,6 +202,18 @@ class DriveApi(private val auth: DriveAuth) {
         }
     }
 
+    /** The file's bytes from [from] on, streamed (for sending a book to the watch). Null without a sign-in. */
+    suspend fun openStream(fileId: String, from: Long): java.io.InputStream? = withContext(Dispatchers.IO) {
+        val token = auth.token() ?: return@withContext null
+        val conn = open(mediaUrl(fileId), token, if (from > 0) "bytes=$from-" else null)
+        object : java.io.FilterInputStream(conn.inputStream) {
+            override fun close() {
+                runCatching { super.close() }
+                conn.disconnect()
+            }
+        }
+    }
+
     suspend fun download(fileId: String): ByteArray? = withContext(Dispatchers.IO) {
         val token = auth.token() ?: return@withContext null
         try {

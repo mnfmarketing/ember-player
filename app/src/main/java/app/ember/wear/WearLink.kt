@@ -11,6 +11,10 @@ import app.ember.container
 import app.ember.data.CoverStore
 import app.ember.playback.PlaybackService
 import com.google.android.gms.wearable.Asset
+import com.google.android.gms.wearable.ChannelClient
+import com.google.android.gms.wearable.DataEvent
+import com.google.android.gms.wearable.DataEventBuffer
+import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
@@ -111,6 +115,17 @@ object WearLink {
 
     /** Runs a command from the watch against the player (starting it if needed). */
     suspend fun run(context: Context, cmd: String, arg: String) = withContext(Dispatchers.Main) {
+        when (cmd) {
+            "library" -> {
+                WatchBooks.publishLibrary(context, force = true)
+                return@withContext
+            }
+            "play" -> {
+                // A book picked on the watch plays on the phone.
+                if (arg.isNotBlank()) context.container.player.playBook(arg)
+                return@withContext
+            }
+        }
         if (cmd == "status") {
             PlaybackService.requestWearStatus()
             if (!PlaybackService.running) {
@@ -163,7 +178,7 @@ object WearLink {
     }
 }
 
-/** Receives the watch's button presses. */
+/** Receives the watch's button presses, its requests for a book's files, and what you listened to on it. */
 class WearCommandService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
         if (!event.path.startsWith("/ember/")) return
@@ -171,5 +186,18 @@ class WearCommandService : WearableListenerService() {
         val arg = String(event.data ?: ByteArray(0))
         val app = applicationContext
         app.container.appScope.launch { WearLink.run(app, cmd, arg) }
+    }
+
+    override fun onChannelOpened(channel: ChannelClient.Channel) {
+        if (!channel.path.startsWith("/ember/")) return
+        val app = applicationContext
+        app.container.appScope.launch { WatchBooks.serve(app, channel) }
+    }
+
+    override fun onDataChanged(events: DataEventBuffer) {
+        val app = applicationContext
+        val states = events.filter { it.type == DataEvent.TYPE_CHANGED && it.dataItem.uri.path == "/ember/watchstate" }
+            .mapNotNull { DataMapItem.fromDataItem(it.dataItem).dataMap.getString("json") }
+        states.forEach { json -> app.container.appScope.launch { WatchBooks.merge(app, json) } }
     }
 }

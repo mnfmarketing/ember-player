@@ -21,6 +21,29 @@ adb shell am start -S -n "$ACT" --ez demo true
 shot w1-now-playing 8
 adb shell am start -S -n "$ACT" --ez demo true --es screen sleep
 shot w2-sleep-timer 6
+# Your books (from the phone; demo list here), a book, a saved book, storage.
+adb shell am start -S -n "$ACT" --ez demo true --es screen home
+shot w5-books 6
+adb shell input swipe 220 360 220 120 300
+shot w5b-books-more 3
+adb shell am start -S -n "$ACT" --ez demo true --es screen book:demo-2
+shot w6-book-on-phone 6
+adb shell am start -S -n "$ACT" --ez demo true --es screen book:demo-watch
+shot w7-book-saved 6
+adb shell am start -S -n "$ACT" --ez demo true --es screen storage
+shot w8-storage 6
+# The watch's own player: plays the saved demo book here.
+adb shell am start -S -n "$ACT" --ez demo true --es screen watch
+shot w9-watch-player 8
+adb shell dumpsys media_session | grep -E "package=app.ember|state=PlaybackState" | head -6 | tee "$OUT/watch-player.txt"
+sleep 6
+adb shell dumpsys media_session | grep -E "state=PlaybackState" | head -2 | tee -a "$OUT/watch-player.txt"
+adb shell am start -n "$ACT" --ez demo true --es screen chapters
+shot w10-chapters 5
+adb shell am start -n "$ACT" --ez demo true --es screen speed
+shot w11-speed 5
+# Stop the watch player before the phone checks.
+adb shell am force-stop $PKG
 # Without a phone: it should say so rather than hang.
 adb shell am start -S -n "$ACT"
 shot w3-no-phone 12
