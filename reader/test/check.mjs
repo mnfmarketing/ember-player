@@ -131,7 +131,7 @@ for (const name of books) {
 // the reader fills it in, in the page and in the PDF worker.
 {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } })
-    const strip = 'delete Map.groupBy; delete Object.groupBy; delete Promise.withResolvers;'
+    const strip = 'delete Map.groupBy; delete Object.groupBy; delete Promise.withResolvers; delete Promise.try; delete Map.prototype.getOrInsertComputed; delete URL.parse; delete Uint8Array.prototype.toBase64; delete Uint8Array.fromBase64;'
     await ctx.addInitScript(strip)
     await ctx.route('**/_strip.js', r => r.fulfill({ contentType: 'text/javascript', body: strip }))
     await ctx.route('**/pdf.worker-ember.mjs', r => r.fulfill({ contentType: 'text/javascript', body: "import '../../../test/_strip.js'; import '../../../polyfills.js'; import './pdf.worker.mjs'" }))

@@ -193,8 +193,11 @@ fun ReaderScreen(vm: MainViewModel, bookId: String, at: String = "", onBack: () 
                                     loader.shouldInterceptRequest(request.url)
 
                                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                    // The reader shows each chapter in a frame of its own (blob: and about: addresses): those stay.
+                                    // Only a link you tap that leaves the book opens in the browser.
                                     val u = request.url
-                                    if (u.host == "appassets.androidplatform.net") return false
+                                    if (!request.isForMainFrame) return false
+                                    if (u.host == "appassets.androidplatform.net" || u.scheme !in setOf("http", "https", "mailto")) return false
                                     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                     return true
                                 }

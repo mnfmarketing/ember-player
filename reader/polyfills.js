@@ -15,6 +15,12 @@
             return m
         }
     }
+    if (!Promise.try) {
+        Promise.try = function (fn) {
+            var args = Array.prototype.slice.call(arguments, 1)
+            return new Promise(function (resolve) { resolve(fn.apply(undefined, args)) })
+        }
+    }
     if (!Promise.withResolvers) {
         Promise.withResolvers = function () {
             var resolve, reject
