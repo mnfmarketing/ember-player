@@ -1,6 +1,6 @@
 ok   the last book opens in the player
-ok   plays and moves (126900 → 130712, no error)
-ok   skip forward 30s with the keyboard (130712 → 160858)
+ok   plays and moves (126900 → 130384, no error)
+ok   skip forward 30s with the keyboard (130384 → 160886)
 ok   next chapter goes to the next file (2, tone3.m4a)
 ok   speed changes and is kept with the book
 ok   B adds a bookmark
@@ -18,5 +18,7 @@ ok   a highlight made in the reader is kept in Ember
 ok   a comic opens and its progress shows on the book (66%)
 ok   Play on an ebook opens it in the reader
 ok   sync sends the reading place, highlights and ebook-only books ({"read":true,"notes":2,"ebookKey":true})
+ok   an added ebook suggests its audiobook (["demo-0"])
+ok   attaching puts the ebook with the audiobook (file:mxar7kcl-96lwb-The Lantern Thief.epub)
 ok   no page errors 
 all passed
