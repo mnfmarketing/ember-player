@@ -1,0 +1,64 @@
+demo ready on 8670E6AF-5319-4748-8377-A0562972F623 after 12s
+demo ready on EC361ABE-55A8-4DB5-ABC2-ECA9423CC4D6 after 24s
+p-d-01-home
+p-d-02-books
+p-d-03-book
+p-d-04-player
+p-d-05-podcasts
+TIMED OUT: xcrun simctl launch --terminate-running-process 8670E6AF-5319-4748-8377-A0562972F623 app.ember.audiobooks -EmberDemo YES -EmberRoute podcasts
+p-d-06-show
+TIMED OUT: xcrun simctl launch --terminate-running-process 8670E6AF-5319-4748-8377-A0562972F623 app.ember.audiobooks -EmberDemo YES -EmberRoute show
+TIMED OUT: xcrun simctl io 8670E6AF-5319-4748-8377-A0562972F623 screenshot ios-out/p-d-06-show.png
+TIMED OUT: sample 33327 4 -file ios-out/hangs/p-d-06-show-33327.txt
+p-d-07-profile
+TIMED OUT: xcrun simctl io 8670E6AF-5319-4748-8377-A0562972F623 screenshot ios-out/p-d-07-profile.png
+TIMED OUT: sample 33327 4 -file ios-out/hangs/p-d-07-profile-33327.txt
+TIMED OUT: sample 52016 4 -file ios-out/hangs/p-d-07-profile-52016.txt
+p-d-08-search
+t-d-01-home
+t-d-02-player
+t-d-03-books
+t-d-04-book
+p-l-01-home
+p-l-02-books
+p-l-03-book
+p-l-04-player
+p-l-05-podcasts
+p-l-06-show
+p-l-07-profile
+p-set-01-settings-list
+p-set-02-settings-page
+p-set-03-settings-search
+p-set-04-books-downloading
+p-set-05-home-downloading
+p-set-06-downloads
+p-set-07-podcasts-idle
+t-set-01-settings-two-panes
+t-set-02-books-downloading
+t-set-03-settings-page
+p-set-08-settings-dark
+p-n-01-appearance
+p-n-02-sleep
+p-n-03-sound
+p-n-04-car-settings
+p-n-05-playback
+p-n-06-player
+p-n-07-clip
+p-n-08-clips
+p-n-09-quote
+p-n-10-recap
+p-n-11-edit
+p-n-12-chapters
+p-n-13-chapters-typing
+p-n-14-merge
+p-n-15-add-external
+p-n-16-notes
+p-n-17-lookup
+p-n-18-finished
+p-n-19-car
+p-n-20-widgets
+p-n-21-external-book
+p-th-02-books-forest
+p-th-03-settings-paper
+p-th-07-book-paper
+p-th-01-home-midnight
