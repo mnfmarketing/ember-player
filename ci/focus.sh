@@ -1,52 +1,41 @@
-# Ember-32: the ebook reader.
+# Ember-33: Add an ebook (Books +), with the audiobook it goes with suggested.
 say() { echo "== $*" | tee -a "$OUT/focus.txt"; }
-webview() { adb shell dumpsys webviewupdate | grep -iE "current webview package|version" | head -3 | tee -a "$OUT/focus.txt"; }
-webview
+adb push ci/fixtures/pride.epub /sdcard/Download/Pride-and-Prejudice.epub > /dev/null
+adb push ci/fixtures/lantern.epub /sdcard/Download/Lantern-Thief.epub > /dev/null
 
-say "Home: Keep reading"
-open_route home; sleep 3
-adb shell input swipe 540 1600 540 700 400; sleep 2
-shot f01-home-keep-reading 2
+pick() {
+  # The system file picker: open the Downloads folder, then the file.
+  sleep 4
+  shot "$2-picker" 1
+  tap_text "Show roots"; sleep 2
+  tap_text "Downloads"; sleep 3
+  shot "$2-downloads" 1
+  tap_text "$1"; sleep 6
+}
 
-say "Books: the Ebooks filter"
+say "Books + › Add an ebook: one that matches an audiobook"
 open_route library; sleep 3
-tap_text "Ebooks"; sleep 2
-shot f02-library-ebooks 2
-tap_text "Ebooks"; sleep 1
+tap_text "Add books"; sleep 2
+shot f01-add-menu 1
+tap_text "Add an ebook"
+pick "Pride-and-Prejudice.epub" f02
+shot f03-match-suggested 2
+say "Attach it to the audiobook"
+tap_text "Pride and Prejudice*"; sleep 5
+shot f04-attached-book-page 2
 
-say "A book that is only an ebook"
-open_route "book/demo-ebook-fb2"; sleep 3
-shot f03-ebook-page 2
-
-say "An audiobook with its ebook: the Read button"
-open_route "book/demo-0"; sleep 3
-shot f04-audiobook-read-button 2
-
-say "Reading the EPUB"
-open_route "read/demo-0"; sleep 12
-shot f05-reader-epub 2
-adb shell input tap 960 1200; sleep 3
-shot f06-reader-next-page 1
-adb shell input tap 540 1200; sleep 2
-shot f07-reader-bars 1
-tap_text "Text and page settings"; sleep 2
-shot f08-reader-text-settings 1
-adb shell input keyevent KEYCODE_BACK; sleep 2
+say "One that matches nothing: its own book"
+open_route library; sleep 3
+tap_text "Add books"; sleep 2
+tap_text "Add an ebook"
+pick "Lantern-Thief.epub" f05
+shot f06-no-match 2
+tap_text "Add as its own book"; sleep 5
+shot f07-own-book 2
+tap_text "Start reading"; sleep 12
+shot f08-reading 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
 
-say "Other formats"
-for b in fb2 cbz pdf; do
-  open_route "read/demo-ebook-$b"; sleep 12
-  shot f10-reader-$b 2
-  adb shell input keyevent KEYCODE_BACK; sleep 2
-done
-
-say "The place is remembered: open the EPUB again"
-open_route "read/demo-0"; sleep 12
-shot f15-reader-epub-again 2
-adb shell input keyevent KEYCODE_BACK; sleep 2
-open_route "book/demo-0"; sleep 3
-shot f16-audiobook-after-reading 2
-
-say "Reader console messages"
-adb logcat -d | grep -iE "chromium|Console|ember-reader" | tail -60 > "$OUT/reader-console.txt" || true
+say "Add the ebook from a book's long-press sheet"
+open_route "book/demo-1"; sleep 3
+shot f09-book-add-ebook-button 2
