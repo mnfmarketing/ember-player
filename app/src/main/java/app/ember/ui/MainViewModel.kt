@@ -1094,6 +1094,134 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun observeEbookNotes(bookId: String): Flow<List<app.ember.data.EbookNoteEntity>> = dao.observeEbookNotes(bookId)
 
+    // ---- Adding an ebook file you pick ----
+
+    /** An ebook you picked, read and ready to add: what it says about itself, and audiobooks it looks like. */
+    data class EbookPick(
+        val file: java.io.File,
+        val name: String,
+        val title: String,
+        val author: String,
+        val format: String,
+        val info: app.ember.data.EbookInfo.Info,
+        val matches: List<BookEntity>,
+    )
+
+    /** Reads a picked ebook (a copy in Ember's storage, so it keeps working whatever happens to the original). */
+    suspend fun inspectEbook(uri: Uri): EbookPick? = withContext(Dispatchers.IO) {
+        val name = runCatching {
+            appContext.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { q ->
+                if (q.moveToFirst()) q.getString(0) else null
+            }
+        }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/') ?: "book.epub"
+        val ext = app.ember.data.EbookInfo.extOf(name)
+        if (ext !in app.ember.data.EbookInfo.EXT) return@withContext null
+        val tmp = java.io.File(appContext.cacheDir, "picked-${System.currentTimeMillis()}.$ext")
+        try {
+            appContext.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } } ?: return@withContext null
+        } catch (e: Exception) {
+            return@withContext null
+        }
+        val info = when (ext) {
+            "cbz" -> app.ember.data.EbookInfo.Info(cover = app.ember.data.EbookInfo.cbzCover { tmp.inputStream() })
+            "pdf" -> runCatching { app.ember.data.EbookInfo.read(tmp, name) }.getOrDefault(app.ember.data.EbookInfo.Info())
+                .let { if (it.cover == null) it.copy(cover = runCatching { app.ember.data.EbookInfo.pdfCover(tmp) }.getOrNull()) else it }
+            else -> app.ember.data.EbookInfo.read(tmp, name)
+        }
+        val title = info.title?.takeIf { it.isNotBlank() } ?: name.substringBeforeLast('.').removeSuffix(".kepub").removeSuffix(".fb2")
+        val author = info.author?.trim().orEmpty()
+        EbookPick(tmp, name, title, author, app.ember.ui.screens.ebookFormat(name) ?: ext.uppercase(), info, matchAudiobooks(title, author, books.value))
+    }
+
+    /** Audiobooks a picked ebook looks like (title first, author to break ties), best first. */
+    private fun matchAudiobooks(title: String, author: String, all: List<BookEntity>): List<BookEntity> {
+        val t = app.ember.data.EbookMatch.title(title)
+        if (t.isEmpty()) return emptyList()
+        val a = app.ember.data.EbookMatch.lastName(author)
+        return all.filter { it.isPlayable }
+            .map { b -> b to app.ember.data.EbookMatch.score(t, a, app.ember.data.EbookMatch.title(b.title), app.ember.data.EbookMatch.lastName(b.author)) }
+            .filter { it.second >= 2 }
+            .sortedByDescending { it.second }
+            .take(3)
+            .map { it.first }
+    }
+
+    /** Audiobooks for "Choose another audiobook": all of them, or those matching what you typed. */
+    fun audiobooksMatching(q: String): List<BookEntity> {
+        val n = q.trim().lowercase()
+        return books.value.filter { it.isPlayable && (n.isEmpty() || it.title.lowercase().contains(n) || it.author.lowercase().contains(n)) }
+            .sortedBy { it.title.lowercase() }
+    }
+
+    /** Adds a picked ebook as a book of its own; [onDone] gets the new book's id. */
+    fun addEbookAlone(p: EbookPick, onDone: (String) -> Unit) {
+        viewModelScope.launch {
+            val id = "ebook-" + java.util.UUID.randomUUID().toString().take(12)
+            val dest = app.ember.data.LibraryScanner.ebookFile(appContext, id, p.name)
+            withContext(Dispatchers.IO) {
+                dest.parentFile?.mkdirs()
+                p.file.copyTo(dest, overwrite = true)
+                p.file.delete()
+            }
+            val saved = p.info.cover?.let { withContext(Dispatchers.IO) { c.covers.saveBytes(id, it) } }
+            dao.replaceContent(
+                BookEntity(
+                    id = id,
+                    title = p.title,
+                    author = p.author,
+                    series = p.info.series.orEmpty(),
+                    seriesIndex = p.info.seriesIndex,
+                    description = p.info.description.orEmpty(),
+                    coverPath = saved?.path,
+                    coverColor = saved?.color,
+                    kind = BookEntity.KIND_EBOOK,
+                    durationMs = BookEntity.EBOOK_SCALE,
+                    ebookUri = Uri.fromFile(dest).toString(),
+                ),
+                emptyList(),
+                emptyList(),
+            )
+            PlaybackStatus.notice.value = "Added ${p.title}"
+            onDone(id)
+        }
+    }
+
+    /** Puts a picked ebook with an audiobook (replacing any ebook it had). */
+    fun attachPickedEbook(p: EbookPick, bookId: String) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                appContext.filesDir.resolve("ebooks").listFiles()?.filter { it.name.startsWith("$bookId.") }?.forEach { it.delete() }
+            }
+            val dest = app.ember.data.LibraryScanner.ebookFile(appContext, bookId, p.name)
+            withContext(Dispatchers.IO) {
+                dest.parentFile?.mkdirs()
+                p.file.copyTo(dest, overwrite = true)
+                p.file.delete()
+            }
+            dao.setEbook(bookId, Uri.fromFile(dest).toString())
+            // A different edition: the old place in the text doesn't apply.
+            dao.setReadPlace(bookId, "", 0f, 0L)
+            val title = dao.getBook(bookId)?.title ?: "the book"
+            PlaybackStatus.notice.value = "Ebook added to $title"
+        }
+    }
+
+    /** "Add the ebook" on a book: reads the file you picked and puts it with the book. */
+    fun addEbookTo(bookId: String, uri: Uri) {
+        viewModelScope.launch {
+            val p = inspectEbook(uri)
+            if (p == null) {
+                PlaybackStatus.notice.value = "Ember can't open that kind of file as an ebook"
+                return@launch
+            }
+            attachPickedEbook(p, bookId)
+        }
+    }
+
+    fun discardPick(p: EbookPick) {
+        viewModelScope.launch(Dispatchers.IO) { p.file.delete() }
+    }
+
     // ---- Listening log ----
 
     fun observeListenLog(bookId: String): Flow<List<app.ember.data.ListenEventEntity>> = dao.observeListenLog(bookId)

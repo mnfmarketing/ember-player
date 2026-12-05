@@ -112,6 +112,11 @@ fun BookQuickSheet(
     val manualMerge by androidx.compose.runtime.produceState(false, bookId) { value = vm.isManualMerge(bookId) }
     val settings by vm.settings.collectAsState()
     val chapters by remember(bookId) { vm.observeChapters(bookId) }.collectAsState(initial = emptyList())
+    val pickEbook = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        // The sheet stays open while you pick (closing it would lose the answer), then closes.
+        if (uri != null) vm.addEbookTo(book.id, uri)
+        onDismiss()
+    }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) vm.applyCoverImage(book.id, uri)
     }
@@ -266,6 +271,8 @@ fun BookQuickSheet(
                     onDismiss()
                     onRead()
                 }
+            } else if (book.isPlayable) {
+                SheetAction(Icons.Rounded.AutoStories, "Add the ebook") { pickEbook.launch(arrayOf("*/*")) }
             }
             if (book.hasPdf) {
                 SheetAction(Icons.Rounded.PictureAsPdf, "Open the PDF") {

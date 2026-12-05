@@ -113,6 +113,7 @@ fun LibraryScreen(
         .filter { it != LibraryFilter.ALL }.toSet()
     val sort = LibrarySort.entries.firstOrNull { it.name == settings.librarySort } ?: LibrarySort.RECENT
     var addMenu by remember { mutableStateOf(false) }
+    val addEbook = rememberEbookAdder(vm, onOpenBook)
     var sortMenu by remember { mutableStateOf(false) }
     var peopleMenu by remember { mutableStateOf(false) }
     var newShelf by remember { mutableStateOf(false) }
@@ -141,6 +142,10 @@ fun LibraryScreen(
                     DropdownMenuItem(text = { Text("Add audiobook folder") }, onClick = {
                         addMenu = false
                         onAddFolder()
+                    })
+                    DropdownMenuItem(text = { Text("Add an ebook") }, onClick = {
+                        addMenu = false
+                        addEbook()
                     })
                     DropdownMenuItem(text = { Text("Add Google Drive folder") }, onClick = {
                         addMenu = false

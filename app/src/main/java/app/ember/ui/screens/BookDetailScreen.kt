@@ -141,6 +141,9 @@ fun BookDetailScreen(
     val bookmarks by remember(bookId) { vm.observeBookmarks(bookId) }.collectAsState(initial = emptyList())
     val clips by remember(bookId) { vm.observeClipsFor(bookId) }.collectAsState(initial = emptyList())
     val highlights by remember(bookId) { vm.observeEbookNotes(bookId) }.collectAsState(initial = emptyList())
+    val pickEbook = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) vm.addEbookTo(bookId, uri)
+    }
     var editingClip by remember { mutableStateOf<app.ember.data.ClipEntity?>(null) }
     val shelves by vm.shelves.collectAsState()
     val links by vm.shelfLinks.collectAsState()
@@ -205,6 +208,12 @@ fun BookDetailScreen(
                                     DropdownMenuItem(text = { Text("Get chapter names") }, onClick = {
                                         menu = false
                                         onOpenRoute("chapters/${book.id}?lookup=true")
+                                    })
+                                }
+                                if (book.isPlayable) {
+                                    DropdownMenuItem(text = { Text(if (book.hasEbook) "Change the ebook" else "Add the ebook") }, onClick = {
+                                        menu = false
+                                        pickEbook.launch(arrayOf("*/*"))
                                     })
                                 }
                                 DropdownMenuItem(text = { Text("Find book info") }, onClick = {
@@ -475,6 +484,8 @@ fun BookDetailScreen(
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                     if (book.hasEbook && !book.isEbookOnly) {
                         PageAction(Icons.Rounded.AutoStories, if (book.readFraction > 0f) "Read · ${(book.readFraction * 100).toInt()}%" else "Read") { onOpenRoute("read/${book.id}") }
+                    } else if (book.isPlayable) {
+                        PageAction(Icons.Rounded.AutoStories, "Add ebook") { pickEbook.launch(arrayOf("*/*")) }
                     }
                     if (book.isPlayable) PageAction(Icons.Rounded.History, "Listening log") { showLog = true }
                     if (book.hasPdf) PageAction(Icons.Rounded.PictureAsPdf, "PDF") { onOpenRoute("pdf/${book.id}") }
