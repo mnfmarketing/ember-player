@@ -11,8 +11,8 @@
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put global hide_error_dialogs 1
 + adb shell settings put secure anr_show_background 0
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put secure anr_show_background 0
-+ adb install -r Ember-43.apk
-+ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-43.apk
++ adb install -r Ember-44.apk
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-44.apk
 Performing Streamed Install
 Success
 + adb shell pm grant app.ember.audiobooks android.permission.POST_NOTIFICATIONS
@@ -24,8 +24,8 @@ Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: app.ember.audiobooks/app.ember.ui.MainActivity
-TotalTime: 3640
-WaitTime: 3649
+TotalTime: 2264
+WaitTime: 2267
 Complete
 + sleep 4
 + adb shell am force-stop app.ember.audiobooks
@@ -36,8 +36,8 @@ Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extra
 Status: ok
 LaunchState: COLD
 Activity: app.ember.audiobooks/app.ember.ui.MainActivity
-TotalTime: 2255
-WaitTime: 2259
+TotalTime: 2647
+WaitTime: 2845
 Complete
 + sleep 30
 + adb logcat -c
@@ -75,15 +75,15 @@ Warning: Activity not started, intent has been delivered to currently running to
 ++ webview
 ++ head -3
 ++ adb shell dumpsys webviewupdate
-++ grep -iE 'current webview package|version'
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys webviewupdate
+++ grep -iE 'current webview package|version'
 ++ tee -a smoke-out/focus.txt
   Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
   Minimum targetSdkVersion: 33
   Minimum WebView version code: 567263637
 ++ say 'Home: Keep reading'
-++ tee -a smoke-out/focus.txt
 ++ echo '== Home: Keep reading'
+++ tee -a smoke-out/focus.txt
 == Home: Keep reading
 ++ open_route home
 ++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
@@ -111,7 +111,7 @@ Warning: Activity not started, intent has been delivered to currently running to
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 1.9 MB/s (34727 bytes in 0.017s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.7 MB/s (34727 bytes in 0.047s)
 ++ python3 - Ebooks
 could not find Ebooks
 ++ sleep 2
@@ -124,13 +124,13 @@ could not find Ebooks
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.8 MB/s (34727 bytes in 0.001s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 13.7 MB/s (34727 bytes in 0.002s)
 ++ python3 - Ebooks
 could not find Ebooks
 ++ sleep 1
 ++ say 'A book that is only an ebook'
-++ tee -a smoke-out/focus.txt
 ++ echo '== A book that is only an ebook'
+++ tee -a smoke-out/focus.txt
 == A book that is only an ebook
 ++ open_route book/demo-ebook-fb2
 ++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route book/demo-ebook-fb2
@@ -142,8 +142,8 @@ Warning: Activity not started, intent has been delivered to currently running to
 ++ adb exec-out screencap -p
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
 ++ say 'An audiobook with its ebook: the Read button'
-++ echo '== An audiobook with its ebook: the Read button'
 ++ tee -a smoke-out/focus.txt
+++ echo '== An audiobook with its ebook: the Read button'
 == An audiobook with its ebook: the Read button
 ++ open_route book/demo-0
 ++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route book/demo-0
@@ -186,7 +186,7 @@ Warning: Activity not started, intent has been delivered to currently running to
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
 ++ adb pull /sdcard/ui.xml /tmp/ui.xml
 ++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
-/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.1 MB/s (2459 bytes in 0.045s)
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (2459 bytes in 0.010s)
 ++ python3 - 'Text and page settings'
 could not find Text and page settings
 ++ sleep 2
@@ -290,9 +290,9 @@ Warning: Activity not started, intent has been delivered to currently running to
 + grep -E 'FATAL EXCEPTION|AndroidRuntime' -A 25 smoke-out/logcat.txt
 + grep -E 'ANR in app.ember' -A 4 smoke-out/logcat.txt
 + true
++ head -300
 + grep -iE 'ember|ExoPlayer|MediaSession|Room|SQLite' smoke-out/logcat.txt
 + grep -E ' E | W '
-+ head -300
 + adb shell pidof app.ember.audiobooks
 + timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell pidof app.ember.audiobooks
 + exit 0
