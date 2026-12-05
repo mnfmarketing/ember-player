@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.ember.data.ListenTimeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:10:27" hostname="ip-10-0-137-48" time="0.002">
+<testsuite name="app.ember.data.ListenTimeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:25:08" hostname="ip-10-0-142-80" time="0.002">
   <properties/>
-  <testcase name="playToPause" classname="app.ember.data.ListenTimeTest" time="0.001"/>
+  <testcase name="playToPause" classname="app.ember.data.ListenTimeTest" time="0.002"/>
   <testcase name="playingNowCounts" classname="app.ember.data.ListenTimeTest" time="0.0"/>
   <testcase name="devicesAddUpSeparately" classname="app.ember.data.ListenTimeTest" time="0.0"/>
   <testcase name="playWithNoPauseIsLeftOut" classname="app.ember.data.ListenTimeTest" time="0.0"/>
