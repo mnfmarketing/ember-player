@@ -1,0 +1,11 @@
+  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: 567263637
+== Home: Keep reading
+== Books: the Ebooks filter
+== A book that is only an ebook
+== An audiobook with its ebook: the Read button
+== Reading the EPUB
+== Other formats
+== The place is remembered: open the EPUB again
+== Reader console messages

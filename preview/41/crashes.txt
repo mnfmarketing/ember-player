@@ -1,0 +1,224 @@
+12-05 16:28:58.811  6259  6259 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 16:28:58.819  6259  6259 I AndroidRuntime: Using default boot image
+12-05 16:28:58.820  6259  6259 I AndroidRuntime: Leaving lock profiling enabled
+12-05 16:28:58.826  6259  6259 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 16:28:58.827  6259  6259 I app_process: Using CollectorTypeCC GC.
+12-05 16:28:58.967  6259  6259 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 16:28:59.004  6259  6259 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 16:28:59.004  6259  6259 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-05 16:28:59.009  6259  6259 W app_process: Unexpected CPU variant for x86: x86_64.
+12-05 16:28:59.009  6259  6259 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-05 16:28:59.018  6259  6259 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-05 16:28:59.022  6259  6259 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-05 16:28:59.065   335   335 I netd    : tetherGetStats() -> {[]} <0.45ms>
+12-05 16:28:59.051  6259  6259 W main    : type=1400 audit(0.0:55): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:28:59.067  6259  6259 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-05 16:28:59.075  6259  6259 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-05 16:28:59.075  6259  6259 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-05 16:28:59.077  6259  6259 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 16:28:59.077   335   335 I netd    : bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-05 16:28:59.079  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:59.079  1026  1026 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="Pride and Prejudice" artist="Jane Austen" album="Pride and Prejudice" duration=600000 trackPosition=1/1 image=<Image source=2> }
+12-05 16:28:59.080  1026  1026 E AudioMediaPlayerWrapper:   └ Current Playstate: PlaybackState {state=PLAYING(3), position=275048, buffered position=383100, speed=1.0, updated=134731, actions=7340031, custom actions=[], active item id=0, error=null}
+12-05 16:28:59.081  1026  1026 E AudioMediaPlayerWrapper:   └ QueueItem(0): { mediaId="NowPlayingId0" title="Pride and Prejudice" artist="Chapter 1" album="" duration=0 trackPosition=1/1 image=null }
+12-05 16:28:59.067  6259  6259 W main    : type=1400 audit(0.0:56): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:28:59.091  1026  1026 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for app.ember.audiobooks
+12-05 16:28:59.091  1026  1026 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=275049, buffered position=383100, speed=1.0, updated=134732, actions=7340031, custom actions=[], active item id=0, error=null}
+12-05 16:28:59.095  6259  6259 D UiAutomationConnection: Created on user UserHandle{0}
+12-05 16:28:59.095  6259  6259 I UiAutomation: Initialized for user 0 on display 0
+12-05 16:28:59.095  6259  6259 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-05 16:28:59.097  1026  1026 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-05 16:28:59.097  1026  1026 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-05 16:28:59.097   519   535 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-05 16:28:59.098   519   535 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-05 16:28:59.099   838   853 I PermissionControllerServiceImpl: Updating user sensitive for uid 10131
+12-05 16:28:59.103  1026  1026 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-05 16:28:59.103  1026  1026 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-05 16:28:59.103  1026  1026 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+--
+12-05 16:29:00.411  6259  6259 D AndroidRuntime: Shutting down VM
+12-05 16:29:00.435  1660  1694 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-05 16:29:00.436  1642  1944 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-05 16:29:00.436  1660  1694 I A       : [Memory] eligibility: StashEligibility{6}
+12-05 16:29:00.437  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.438  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.438  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.438  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.438  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.439   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-05 16:29:00.439  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.444  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.448  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.448  1642  1944 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-05 16:29:00.448  1660  2181 I A       : onOpaVisibilityChanged: false
+12-05 16:29:00.449  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.449  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.449  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.450  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.450  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.451  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.451  1660  2181 I A       : Setting session to type: NO_SESSION
+12-05 16:29:00.503  1660  2171 I A       : Initialize
+12-05 16:29:00.505  1660  2171 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-05 16:29:00.516  1660  2181 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-05 16:29:00.534  1050  1050 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+--
+12-05 16:29:06.625  6388  6388 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 16:29:06.629   837   906 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-05 16:29:06.629  5236  5795 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-05 16:29:06.631  6388  6388 I AndroidRuntime: Using default boot image
+12-05 16:29:06.631  6388  6388 I AndroidRuntime: Leaving lock profiling enabled
+12-05 16:29:06.634  6388  6388 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 16:29:06.635  6388  6388 I app_process: Using CollectorTypeCC GC.
+12-05 16:29:06.648  5236  5795 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-05 16:29:06.649  5236  5795 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-05 16:29:06.650  5236  5795 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-05 16:29:06.675  5236  5935 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-05 16:29:06.677  5236  5935 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-05 16:29:06.711  5236  5791 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-05 16:29:06.723  5236  5792 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-05 16:29:06.737   837   906 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-05 16:29:06.740  6388  6388 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 16:29:06.749  6388  6388 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 16:29:06.749  6388  6388 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-05 16:29:06.756  6388  6388 W app_process: Unexpected CPU variant for x86: x86_64.
+12-05 16:29:06.756  6388  6388 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-05 16:29:06.757  6388  6388 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-05 16:29:06.758  6388  6388 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-05 16:29:06.762  5236  5795 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.security.safebrowsing#com.google.android.gms [CONTEXT service_id=204 ]
+12-05 16:29:06.762  5236  5795 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.security.safebrowsing#com.google.android.gms
+--
+12-05 16:29:06.785  6388  6388 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 16:29:06.786  5236  5791 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-05 16:29:06.786  4453  4550 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@75fa403
+12-05 16:29:06.787  5236  5791 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-05 16:29:06.787  5236  5791 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-05 16:29:06.787  5236  5791 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-05 16:29:06.787  5236  5791 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-05 16:29:06.787  5236  5791 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-05 16:29:06.787  5236  5791 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-05 16:29:06.791  6388  6388 D UiAutomationConnection: Created on user UserHandle{0}
+12-05 16:29:06.791  6388  6388 I UiAutomation: Initialized for user 0 on display 0
+12-05 16:29:06.791  6388  6388 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-05 16:29:06.794  5236  5791 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-05 16:29:06.794  5236  5791 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-05 16:29:06.796  6080  6394 I CAR.DRIVINGMODE: DrivingMode Settings Indexed from the location module
+12-05 16:29:06.798  1050  1322 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-05 16:29:06.779  6388  6388 W main    : type=1400 audit(0.0:60): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:29:06.805   519  2356 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-05 16:29:06.805   519  2356 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-05 16:29:06.783  6388  6388 W main    : type=1400 audit(0.0:61): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:29:06.783  6388  6388 W main    : type=1400 audit(0.0:62): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:29:06.814  5236  5791 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.trustlet_onbody [CONTEXT service_id=204 ]
+12-05 16:29:06.814  5236  5791 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.trustlet_onbody
+12-05 16:29:06.814  5236  5791 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-05 16:29:06.814  5236  5791 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-05 16:29:06.814  5236  5791 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+--
+12-05 16:29:08.045  6388  6388 D AndroidRuntime: Shutting down VM
+12-05 16:29:08.045  5236  6332 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-05 16:29:08.045  5236  6332 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-05 16:29:08.045  5236  6332 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-05 16:29:08.045  5236  6332 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-05 16:29:08.046  5236  6332 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-05 16:29:08.046  5236  6332 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-05 16:29:08.046  5236  6332 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-05 16:29:08.046  5236  6332 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-05 16:29:08.046  5236  6332 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.recaptcha [CONTEXT service_id=204 ]
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.recaptcha
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-05 16:29:08.046  5236  6332 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-05 16:29:08.047  1744  2199 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-05 16:29:08.048  5236  5786 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-05 16:29:08.048  5236  5786 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+--
+12-05 16:29:43.001  6936  6936 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 16:29:43.004  6936  6936 I AndroidRuntime: Using default boot image
+12-05 16:29:43.005  6936  6936 I AndroidRuntime: Leaving lock profiling enabled
+12-05 16:29:43.006  6936  6936 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 16:29:43.006  6936  6936 I app_process: Using CollectorTypeCC GC.
+12-05 16:29:43.058  6936  6936 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 16:29:43.066  6936  6936 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 16:29:43.066  6936  6936 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-05 16:29:43.071  6936  6936 W app_process: Unexpected CPU variant for x86: x86_64.
+12-05 16:29:43.071  6936  6936 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-05 16:29:43.072  6936  6936 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-05 16:29:43.073  6936  6936 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-05 16:29:43.085  6936  6936 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-05 16:29:43.085  6936  6936 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-05 16:29:43.085  6936  6936 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-05 16:29:43.086  6936  6936 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 16:29:43.088  6936  6936 D UiAutomationConnection: Created on user UserHandle{0}
+12-05 16:29:43.088  6936  6936 I UiAutomation: Initialized for user 0 on display 0
+12-05 16:29:43.088  6936  6936 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-05 16:29:43.089   519   534 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-05 16:29:43.089   519   534 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-05 16:29:43.083  6936  6936 W main    : type=1400 audit(0.0:65): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:29:43.083  6936  6936 W main    : type=1400 audit(0.0:66): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:29:43.093   519   534 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-05 16:29:43.096   519   519 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-05 16:29:43.097  1642  3472 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-05 16:29:43.098  1642  1944 I AiAiEcho: Predicting[0]: 
+12-05 16:29:43.098  1642  1944 I AiAiEcho: EchoTargets: 
+12-05 16:29:43.098  1642  1944 I AiAiEcho: Filtered by AiAi flag check: 
+12-05 16:29:43.098  1642  1944 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 16:29:43.083  6936  6936 W main    : type=1400 audit(0.0:67): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 16:29:43.098  1642  1944 I AiAiEcho: Predicting[0]: 
+12-05 16:29:43.098  1642  1944 I AiAiEcho: EchoTargets: 
+12-05 16:29:43.098  1642  1944 I AiAiEcho: Filtered by AiAi flag check: 
+12-05 16:29:43.098  1642  1944 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 16:29:43.100  6936  6949 V UiAutomation: Init UiAutomation@dbeaf66[id=3, displayId=0, flags=0]
+12-05 16:29:43.100  1642  3472 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-05 16:29:43.101   519  1835 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-05 16:29:43.104  1642  1944 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-05 16:29:43.104  1642  1944 I AiAiEcho: Predicting[0]: 
+12-05 16:29:43.104  1642  1944 I AiAiEcho: EchoTargets: 
+--
+12-05 16:29:44.154  6936  6936 D AndroidRuntime: Shutting down VM
+12-05 16:29:44.160  1660  2181 I A       : Initialize
+12-05 16:29:44.161  1660  2181 I A       : on opa visibility changed false
+12-05 16:29:44.162  1660  2181 I A       : on opa visibility changed false
+12-05 16:29:44.162  1660  2181 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-05 16:29:44.166   519   610 D ActivityManager: freezing 6754 com.google.android.healthconnect.controller
+12-05 16:29:44.166   519   610 D ActivityManager: freezing 6736 com.google.android.marvin.talkback
+12-05 16:29:44.170  1660  2181 I NgaEntryPointEventSendr: setupConnection
+12-05 16:29:44.172   519  1835 W ProcessStats: Tracking association SourceState{a381163 com.google.android.googlequicksearchbox:interactor/10132 BFgs #11721} whose proc state 4 is better than process ProcessState{9302846 com.google.android.googlequicksearchbox:search/10132 pkg=com.google.android.googlequicksearchbox} proc state 6 (2632 skipped)
+12-05 16:29:44.173  1744  1744 I A       : Creating pss binder().
+12-05 16:29:44.174  1660  2181 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-05 16:29:44.175  1660  2181 I NgaEntryPointEventSendr: onServiceConnected
+12-05 16:29:44.175  1744  2279 I A       : Calling beginBinderSession().
+12-05 16:29:44.176  1744  2279 I A       : beginBinderSession(): calling binder
+12-05 16:29:44.176  1660  2181 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-05 16:29:44.178  1660  2171 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-05 16:29:44.187   519  1835 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-05 16:29:44.190  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:44.191  1026  1026 E AudioMediaPlayerWrapper:   └ Current Metadata: { mediaId="currsong" title="Pride and Prejudice" artist="Jane Austen" album="Pride and Prejudice" duration=600000 trackPosition=1/1 image=<Image source=2> }
+12-05 16:29:44.191  1026  1026 E AudioMediaPlayerWrapper:   └ Current Playstate: PlaybackState {state=PLAYING(3), position=320157, buffered position=383100, speed=1.0, updated=179842, actions=7340031, custom actions=[], active item id=0, error=null}
+12-05 16:29:44.192  1026  1026 E AudioMediaPlayerWrapper:   └ QueueItem(0): { mediaId="NowPlayingId0" title="Pride and Prejudice" artist="Chapter 1" album="" duration=0 trackPosition=1/1 image=null }
+12-05 16:29:44.199  1744  2476 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-05 16:29:44.202  1744  2299 I PBSessionCacheImpl: Deleted sessionId[7671989603410711] from persistence.
+12-05 16:29:44.203  1744  2476 W SearchServiceCore: Abort, client detached.
+12-05 16:29:44.204  1744  2476 W SearchServiceCore: Abort, client detached.
+12-05 16:29:44.204  1744  2476 W SearchServiceCore: Abort, client detached.

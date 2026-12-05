@@ -1,0 +1,143 @@
+12-05 16:28:36.009  1026  1026 W AudioMediaPlayerWrapper: onQueueChanged(): app.ember.audiobooks tried to update with no new data
+12-05 16:28:36.015  1026  1026 W AudioMediaPlayerWrapper: onQueueChanged(): app.ember.audiobooks tried to update with no new data
+12-05 16:28:36.016  1026  1026 W AudioMediaPlayerWrapper: onQueueChanged(): app.ember.audiobooks tried to update with no new data
+12-05 16:28:36.019  1026  1026 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): app.ember.audiobooks tried to update with no new data
+12-05 16:28:36.019  1026  1026 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): app.ember.audiobooks tried to update with no new data
+12-05 16:28:36.218   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.225   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.225   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.260   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.261   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.262   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.469   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.470   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:36.470   837   906 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796488084621.jpg: open failed: EACCES (Permission denied)
+12-05 16:28:38.032  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:38.039  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:41.043  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:41.046  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:44.096  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:44.097  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:47.055  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:47.058  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:50.058  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:50.064  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:53.080  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:53.122  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:53.638  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.cellbroadcastreceiver"
+12-05 16:28:53.651  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.emergency"
+12-05 16:28:53.653  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.healthconnect.controller"
+12-05 16:28:53.654  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.permissioncontroller"
+12-05 16:28:53.660  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.permissioncontroller.role"
+12-05 16:28:53.663  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.permissioncontroller.safetycenter"
+12-05 16:28:53.667  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.settings"
+12-05 16:28:53.725  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.android.traceur"
+12-05 16:28:53.741  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.gsa.opa.AssistantSettingsProvider"
+12-05 16:28:53.751  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.messaging.settings.search"
+12-05 16:28:53.763  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.nexuslauncher"
+12-05 16:28:53.764  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.wellbeing"
+12-05 16:28:53.765  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.gms"
+12-05 16:28:53.765  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.gms.accountsettings.content"
+12-05 16:28:53.766  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.inputmethod.latin"
+12-05 16:28:53.781  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.marvin.talkback.preference.search.TalkBackSearchIndexablesProvider"
+12-05 16:28:53.782  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.settings.intelligence.provider.search"
+12-05 16:28:53.782  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.settings.intelligence.routines.impl"
+12-05 16:28:53.826  5806  5844 W SQLiteLog: (28) double-quoted string literal: "com.google.android.settings.intelligence.smartringer.impl"
+12-05 16:28:56.066  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:56.076  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:59.079  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:28:59.103  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:02.067  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:02.076  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:05.080  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:05.084  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:08.092  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:08.122  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:11.095  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:11.099  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:14.096  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:14.099  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:17.097  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:17.101  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:20.100  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:20.102  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:23.181  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:23.183  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:26.181  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:26.184  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:29.183  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:29.186  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:32.183  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:32.185  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:35.188  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:35.192  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:38.188  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:38.192  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:41.188  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:41.191  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:44.190  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:44.211  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:47.191  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:47.192  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:50.197  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:50.199  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:53.200  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:53.201  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:56.203  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:56.206  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:59.202  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:29:59.203  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:02.203  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:02.205  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:05.204  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:05.208  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:08.204  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:08.205  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:11.205  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:11.207  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:14.206  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:14.211  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:17.207  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:17.210  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:20.208  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:20.211  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:23.214  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:23.235  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:26.212  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:26.217  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:29.212  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:29.215  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:32.215  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:32.216  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:37.154  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:37.159  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:40.154  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:40.158  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:43.158  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:43.162  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:46.157  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:46.160  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:49.160  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:49.161  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:52.158  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:52.161  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:55.162  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:55.163  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:58.162  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:30:58.166  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:01.163  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:01.164  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:04.164  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:04.165  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:07.164  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:07.166  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:10.168  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:10.171  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:13.169  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:13.176  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:16.226  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:16.228  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:19.217  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:19.220  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:22.220  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-05 16:31:22.223  1026  1026 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
