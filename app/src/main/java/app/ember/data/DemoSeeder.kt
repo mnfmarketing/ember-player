@@ -151,39 +151,45 @@ object DemoSeeder {
 
     /** A small companion PDF for the first demo book (a title page, a family tree and a map). */
     /**
-     * Ebooks the emulator check pushes into demo-ebooks/ (the reader's sample books): the EPUB goes with
-     * the first audiobook, and a few others become books that are only ebooks, one of them half read.
+     * Ebooks for the demo library, made here (an EPUB, an FB2, a comic and a PDF): the EPUB goes with
+     * the first audiobook, the others are books that are only ebooks, one of them partly read.
      */
     private suspend fun addDemoEbooks(context: Context) {
-        val dir = File(context.getExternalFilesDir(null), "demo-ebooks")
-        val files = dir.listFiles()?.filter { it.isFile } ?: return
+        val dir = File(context.filesDir, "demo-ebooks").apply { mkdirs() }
         val dao = context.container.db.dao()
         val covers = context.container.covers
-        files.firstOrNull { it.extension == "epub" }?.let { f ->
-            if (dao.getBook("demo-0")?.ebookUri.isNullOrBlank()) dao.setEbook("demo-0", Uri.fromFile(f).toString())
-        }
+        val epub = File(dir, "Pride and Prejudice.epub")
+        runCatching { if (!epub.exists()) DemoEbooks.epub(epub) }
+        if (epub.exists() && dao.getBook("demo-0")?.ebookUri.isNullOrBlank()) dao.setEbook("demo-0", Uri.fromFile(epub).toString())
         val now = System.currentTimeMillis()
-        val picks = listOf("mobi" to 0.42f, "cbz" to 0f, "fb2" to 0f, "pdf" to 0f)
-        picks.forEachIndexed { i, (ext, read) ->
-            val f = files.firstOrNull { it.extension == ext } ?: return@forEachIndexed
+        val picks = listOf(
+            Triple("fb2", "A Field Guide to Vell.fb2", 0.42f),
+            Triple("cbz", "Harbor Comics.cbz", 0f),
+            Triple("pdf", "Night Ferry Timetable.pdf", 0f),
+        )
+        picks.forEachIndexed { i, (ext, name, read) ->
             val id = "demo-ebook-$ext"
             if (dao.getBook(id) != null) return@forEachIndexed
+            val f = File(dir, name)
+            runCatching {
+                if (!f.exists()) when (ext) {
+                    "fb2" -> DemoEbooks.fb2(f)
+                    "cbz" -> DemoEbooks.cbz(f)
+                    else -> DemoEbooks.pdf(f)
+                }
+            }
+            if (!f.exists()) return@forEachIndexed
             val info = when (ext) {
                 "cbz" -> EbookInfo.Info(cover = EbookInfo.cbzCover { f.inputStream() })
                 "pdf" -> EbookInfo.Info(cover = runCatching { EbookInfo.pdfCover(f) }.getOrNull())
                 else -> EbookInfo.read(f, f.name)
             }
             val saved = info.cover?.let { covers.saveBytes(id, it) }
-            val title = when (ext) {
-                "mobi" -> info.title ?: f.nameWithoutExtension
-                "cbz" -> f.nameWithoutExtension
-                else -> f.nameWithoutExtension + " (" + ext.uppercase() + ")"
-            }
             dao.replaceContent(
                 BookEntity(
                     id = id,
-                    title = title,
-                    author = info.author.orEmpty(),
+                    title = info.title ?: f.nameWithoutExtension,
+                    author = info.author ?: "Ada Wren",
                     description = info.description.orEmpty(),
                     coverPath = saved?.path,
                     coverColor = saved?.color,

@@ -14,11 +14,6 @@ adb shell settings put secure anr_show_background 0
 adb install -r "$APK" || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 seed_files
-# The reader's sample books, for the demo library's ebooks.
-if [ -d reader/test/books ]; then
-  adb shell mkdir -p /sdcard/Android/data/$PKG/files/demo-ebooks
-  for f in reader/test/books/*; do adb push "$f" /sdcard/Android/data/$PKG/files/demo-ebooks/ > /dev/null; done
-fi
 adb shell am force-stop $PKG
 adb shell am start -W -n "$ACT" --ez ember_demo true
 sleep 30

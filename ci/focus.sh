@@ -15,7 +15,7 @@ shot f02-library-ebooks 2
 tap_text "Ebooks"; sleep 1
 
 say "A book that is only an ebook"
-open_route "book/demo-ebook-mobi"; sleep 3
+open_route "book/demo-ebook-fb2"; sleep 3
 shot f03-ebook-page 2
 
 say "An audiobook with its ebook: the Read button"
@@ -35,7 +35,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
 
 say "Other formats"
-for b in mobi fb2 cbz pdf; do
+for b in fb2 cbz pdf; do
   open_route "read/demo-ebook-$b"; sleep 12
   shot f10-reader-$b 2
   adb shell input keyevent KEYCODE_BACK; sleep 2

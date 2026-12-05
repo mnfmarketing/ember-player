@@ -130,8 +130,8 @@ class Reader {
             if (!cfg.title) $('#title').textContent = lang(meta.title) || cfg.name || ''
             if (!cfg.author) $('#subtitle').textContent = people(meta.author)
             const pos = cfg.position ?? {}
-            if (pos.cfi) await view.init({ lastLocation: pos.cfi }).catch(() => view.goToFraction(pos.fraction ?? 0))
-            else if (pos.fraction) await view.goToFraction(pos.fraction)
+            if (pos.cfi) await view.init({ lastLocation: pos.cfi }).catch(() => this.goToFraction(pos.fraction ?? 0))
+            else if (pos.fraction) await this.goToFraction(pos.fraction)
             else await view.init({ showTextStart: true }).catch(() => view.next())
             $('#loading').classList.add('gone')
             this.sendInfo()
@@ -159,6 +159,14 @@ class Reader {
     }
 
     setDark(dark) { this.hostDark = !!dark; this.applyPrefs() }
+
+    /** Goes to how far through the book; if that lands on the blank end of a chapter, back one page. */
+    async goToFraction(f) {
+        await this.view.goToFraction(f)
+        await new Promise(r => setTimeout(r, 60))
+        const text = this.view.lastLocation?.range?.toString?.().trim()
+        if (!text && !this.view.isFixedLayout && (this.view.renderer?.page ?? 0) > 1) await this.view.prev()
+    }
 
     // Text and page settings
 
@@ -305,9 +313,11 @@ class Reader {
 
     drawAnnotations(index) {
         for (const a of this.annotations) {
-            if (a.kind !== 'highlight') continue
-            const r = this.view.resolveCFI(a.cfi)
-            if (r?.index === index) this.view.addAnnotation({ value: a.cfi, color: a.color })
+            if (a.kind !== 'highlight' || !a.cfi) continue
+            try {
+                const r = this.view.resolveCFI(a.cfi)
+                if (r?.index === index) this.view.addAnnotation({ value: a.cfi, color: a.color })
+            } catch { /* a place from another edition of the book */ }
         }
     }
 
