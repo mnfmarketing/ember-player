@@ -1,0 +1,302 @@
+++ dirname ci/quick.sh
++ source ci/lib.sh
+++ PKG=app.ember.audiobooks
+++ ACT=app.ember.audiobooks/app.ember.ui.MainActivity
+++ REPORTS=/sdcard/Download/EmberTest
+++ OUT=smoke-out
+++ mkdir -p smoke-out
++++ command -v adb
+++ ADB_BIN=/usr/local/lib/android/sdk/platform-tools/adb
++ adb shell settings put global hide_error_dialogs 1
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put global hide_error_dialogs 1
++ adb shell settings put secure anr_show_background 0
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell settings put secure anr_show_background 0
++ adb install -r Ember-50.apk
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb install -r Ember-50.apk
+Performing Streamed Install
+Success
++ adb shell pm grant app.ember.audiobooks android.permission.POST_NOTIFICATIONS
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell pm grant app.ember.audiobooks android.permission.POST_NOTIFICATIONS
++ seed_files
++ adb shell am start -W -n app.ember.audiobooks/app.ember.ui.MainActivity
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -W -n app.ember.audiobooks/app.ember.ui.MainActivity
+Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.ember.audiobooks/app.ember.ui.MainActivity
+TotalTime: 3402
+WaitTime: 3403
+Complete
++ sleep 4
++ adb shell am force-stop app.ember.audiobooks
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am force-stop app.ember.audiobooks
++ adb shell am start -W -n app.ember.audiobooks/app.ember.ui.MainActivity --ez ember_demo true
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -W -n app.ember.audiobooks/app.ember.ui.MainActivity --ez ember_demo true
+Starting: Intent { cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.ember.audiobooks/app.ember.ui.MainActivity
+TotalTime: 2900
+WaitTime: 2909
+Complete
++ sleep 30
++ adb logcat -c
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb logcat -c
++ open_route home
++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ shot q01-home 5
++ sleep 5
++ adb exec-out screencap -p
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
++ open_route library
++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ shot q02-library 4
++ sleep 4
++ adb exec-out screencap -p
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_play demo-0
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_play demo-0
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ sleep 5
++ open_route player
++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route player
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route player
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ shot q03-player 4
++ sleep 4
++ adb exec-out screencap -p
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ dirname ci/quick.sh
++ source ci/focus.sh
+++ adb shell input keyevent KEYCODE_BACK
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_BACK
+++ sleep 2
+++ say 'Folded: reading. The bars and mini player hide after a moment'
+++ echo '== Folded: reading. The bars and mini player hide after a moment'
+++ tee -a smoke-out/focus.txt
+== Folded: reading. The bars and mini player hide after a moment
+++ open_route read/demo-0
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route read/demo-0
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route read/demo-0
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ sleep 12
+++ shot f01-folded-reading 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ say 'Tap the middle: bars and mini player show'
+++ echo '== Tap the middle: bars and mini player show'
+++ tee -a smoke-out/focus.txt
+== Tap the middle: bars and mini player show
+++ adb shell input tap 540 1100
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input tap 540 1100
+++ sleep 2
+++ shot f02-folded-reading-player 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ say 'Tap again: all hidden'
+++ echo '== Tap again: all hidden'
+++ tee -a smoke-out/focus.txt
+== Tap again: all hidden
+++ adb shell input tap 540 1100
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input tap 540 1100
+++ sleep 2
+++ shot f03-folded-reading-hidden 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input keyevent KEYCODE_BACK
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_BACK
+++ sleep 2
+++ say 'Unfolded: the bar along the bottom'
+++ tee -a smoke-out/focus.txt
+++ echo '== Unfolded: the bar along the bottom'
+== Unfolded: the bar along the bottom
+++ adb shell wm size 1968x2184
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell wm size 1968x2184
+++ adb shell wm density 380
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell wm density 380
+++ sleep 4
+++ open_route home
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ shot f04-unfolded-home-bar 5
+++ sleep 5
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ open_route library
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ shot f05-unfolded-library-bar 4
+++ sleep 4
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ say 'Tap the bar: the player slides up'
+++ tee -a smoke-out/focus.txt
+++ echo '== Tap the bar: the player slides up'
+== Tap the bar: the player slides up
+++ adb shell input tap 500 2040
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input tap 500 2040
+++ sleep 3
+++ shot f06-unfolded-sheet 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input keyevent KEYCODE_BACK
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_BACK
+++ sleep 2
+++ shot f07-unfolded-sheet-closed 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ say 'The player route opens the sheet too'
+++ echo '== The player route opens the sheet too'
+++ tee -a smoke-out/focus.txt
+== The player route opens the sheet too
+++ open_route player
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route player
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route player
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ shot f08-unfolded-sheet-route 4
+++ sleep 4
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input keyevent KEYCODE_BACK
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_BACK
+++ sleep 2
+++ say 'A book'\''s page beside the library keeps the bar'
+++ echo '== A book'\''s page beside the library keeps the bar'
+++ tee -a smoke-out/focus.txt
+== A book's page beside the library keeps the bar
+++ tap_text Frankenstein
+++ adb shell uiautomator dump /sdcard/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
+++ adb pull /sdcard/ui.xml /tmp/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.7 MB/s (43432 bytes in 0.002s)
+++ python3 - Frankenstein
+tapped Frankenstein at 1080,869
+++ shot f09-unfolded-book-page-bar 4
+++ sleep 4
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input keyevent KEYCODE_BACK
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_BACK
+++ sleep 2
+++ say 'Unfolded: reading'
+++ echo '== Unfolded: reading'
+++ tee -a smoke-out/focus.txt
+== Unfolded: reading
+++ open_route read/demo-0
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route read/demo-0
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route read/demo-0
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ sleep 12
+++ shot f10-unfolded-reading 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input tap 984 1000
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input tap 984 1000
+++ sleep 2
+++ shot f11-unfolded-reading-player 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input tap 984 1000
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input tap 984 1000
+++ sleep 2
+++ shot f12-unfolded-reading-hidden 1
+++ sleep 1
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell input keyevent KEYCODE_BACK
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_BACK
+++ sleep 2
+++ say 'A finished book leaves Home'\''s top card'
+++ tee -a smoke-out/focus.txt
+++ echo '== A finished book leaves Home'\''s top card'
+== A finished book leaves Home's top card
+++ adb shell input keyevent KEYCODE_MEDIA_PAUSE
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell input keyevent KEYCODE_MEDIA_PAUSE
+++ sleep 2
+++ open_route home
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ shot f13-home-before-finished 4
+++ sleep 4
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ open_route library
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route library
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ sleep 3
+++ long_press_text 'Pride and Prejudice'
+++ tap_text 'Pride and Prejudice' 900
+++ adb shell uiautomator dump /sdcard/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
+++ adb pull /sdcard/ui.xml /tmp/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 34.2 MB/s (43431 bytes in 0.001s)
+++ python3 - 'Pride and Prejudice' 900
+tapped Pride and Prejudice at 387,869
+++ sleep 3
+++ tap_text 'Mark as finished'
+++ adb shell uiautomator dump /sdcard/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell uiautomator dump /sdcard/ui.xml
+++ adb pull /sdcard/ui.xml /tmp/ui.xml
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/ui.xml /tmp/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.2 MB/s (18707 bytes in 0.001s)
+++ python3 - 'Mark as finished'
+tapped Mark as finished at 519,905
+++ sleep 3
+++ open_route home
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ shot f14-home-after-finished 4
+++ sleep 4
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
+++ adb shell wm size reset
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell wm size reset
+++ adb shell wm density reset
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell wm density reset
+++ sleep 3
+++ open_route home
+++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_route home
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+++ shot f15-folded-home-after-finished 4
+++ sleep 4
+++ adb exec-out screencap -p
+++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p
++ selfcheck quick-end.json
++ adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_selfcheck quick-end.json
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell am start -n app.ember.audiobooks/app.ember.ui.MainActivity --es ember_selfcheck quick-end.json
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ sleep 5
++ adb pull /sdcard/Download/EmberTest/quick-end.json smoke-out/quick-end.json
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb pull /sdcard/Download/EmberTest/quick-end.json smoke-out/quick-end.json
+/sdcard/Download/EmberTest/quick-end.json: 1 file pulled, 0 skipped. 1.9 MB/s (2620 bytes in 0.001s)
++ finish_logs
++ adb logcat -d
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb logcat -d
++ grep -E 'FATAL EXCEPTION|AndroidRuntime' -A 25 smoke-out/logcat.txt
++ grep -E 'ANR in app.ember' -A 4 smoke-out/logcat.txt
++ true
++ grep -iE 'ember|ExoPlayer|MediaSession|Room|SQLite' smoke-out/logcat.txt
++ grep -E ' E | W '
++ head -300
++ adb shell pidof app.ember.audiobooks
++ timeout 90 /usr/local/lib/android/sdk/platform-tools/adb shell pidof app.ember.audiobooks
++ exit 0

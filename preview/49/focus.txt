@@ -1,3 +1,0 @@
-== App list: the new icon
-== Home screen: put Ember on it and look
-== Opening Ember: the splash uses the new icon

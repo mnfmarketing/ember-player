@@ -1,0 +1,116 @@
+12-06 15:38:51.095   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.134   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.135   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.153   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.155   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.155   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.183   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.184   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.184   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.548   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.549   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:51.549   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:38:55.966  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:38:55.968  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:38:58.973  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:38:58.975  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:01.982  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:01.988  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteConnectionPool.throwIfClosedLocked(SQLiteConnectionPool.java:1096)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteConnectionPool.waitForConnection(SQLiteConnectionPool.java:787)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteConnectionPool.acquireConnection(SQLiteConnectionPool.java:392)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteSession.acquireConnection(SQLiteSession.java:896)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:754)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+12-06 15:39:03.808  5415  5517 W FontLog : 	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+12-06 15:39:03.988  5415  5423 W SQLiteConnectionPool: A SQLiteConnection object for database '/data/user/0/com.google.android.gms/databases/metadata.db' was leaked!  Please fix your application to end transactions in progress properly and to close the database when it is no longer needed.
+12-06 15:39:03.988  5415  5423 W System  : A resource failed to call SQLiteConnection.close. 
+12-06 15:39:04.997  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:05.000  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:08.131  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:08.135  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:11.257  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:11.259  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:14.215  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:14.224  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:17.223  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:17.229  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:18.636  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.cellbroadcastreceiver"
+12-06 15:39:18.639  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.emergency"
+12-06 15:39:18.641  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.healthconnect.controller"
+12-06 15:39:18.642  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.permissioncontroller"
+12-06 15:39:18.644  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.permissioncontroller.role"
+12-06 15:39:18.645  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.permissioncontroller.safetycenter"
+12-06 15:39:18.651  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.settings"
+12-06 15:39:18.688  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.android.traceur"
+12-06 15:39:18.692  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.gsa.opa.AssistantSettingsProvider"
+12-06 15:39:18.694  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.messaging.settings.search"
+12-06 15:39:18.696  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.nexuslauncher"
+12-06 15:39:18.697  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.apps.wellbeing"
+12-06 15:39:18.701  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.gms"
+12-06 15:39:18.701  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.gms.accountsettings.content"
+12-06 15:39:18.702  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.inputmethod.latin"
+12-06 15:39:18.711  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.marvin.talkback.preference.search.TalkBackSearchIndexablesProvider"
+12-06 15:39:18.714  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.settings.intelligence.provider.search"
+12-06 15:39:18.730  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.settings.intelligence.routines.impl"
+12-06 15:39:18.730  5428  6119 W SQLiteLog: (28) double-quoted string literal: "com.google.android.settings.intelligence.smartringer.impl"
+12-06 15:39:20.261  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:20.268  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:23.224  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:23.227  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:26.226  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:26.255  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:29.571  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:29.576  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:32.439  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:32.441  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:35.440  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:35.442  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:38.441  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:38.442  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:41.443  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:41.448  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:44.451  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:44.452  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:47.452  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:47.455  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:50.479  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:50.491  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:53.460  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:53.462  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:56.535  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:56.538  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:59.544  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:39:59.546  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:02.821  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:02.822  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:05.825  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:05.827  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:08.826  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:08.831  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:11.966  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:11.976  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:14.971  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:14.972  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:17.971  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:17.973  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:20.984  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:20.986  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:23.972  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:23.974  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:26.981  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:26.982  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:27.759   523  2281 W ActivityManager: Scheduling restart of crashed service app.ember.audiobooks/org.chromium.content.app.SandboxedProcessService0:1 in 1000ms for connection
+12-06 15:40:29.776   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.778   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.778   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.784   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.785   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.786   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.981   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.981   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:29.983   838   907 E MediaDataManager: java.io.FileNotFoundException: /data/user/0/app.ember.audiobooks/files/covers/demo-0-1796571498353.jpg: open failed: EACCES (Permission denied)
+12-06 15:40:31.564  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:31.567  1031  1031 E AudioMediaPlayerWrapper: Timeout while waiting for metadata to sync for app.ember.audiobooks
+12-06 15:40:47.302   523   596 W InputManager-JNI: Input channel object '5915018 app.ember.audiobooks/app.ember.ui.MainActivity (client)' was disposed without first being removed with the input manager!

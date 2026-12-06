@@ -1,0 +1,9 @@
+== Folded: reading. The bars and mini player hide after a moment
+== Tap the middle: bars and mini player show
+== Tap again: all hidden
+== Unfolded: the bar along the bottom
+== Tap the bar: the player slides up
+== The player route opens the sheet too
+== A book's page beside the library keeps the bar
+== Unfolded: reading
+== A finished book leaves Home's top card
