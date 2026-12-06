@@ -57,7 +57,16 @@ import java.io.File
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun ReaderScreen(vm: MainViewModel, bookId: String, at: String = "", onBack: () -> Unit) {
+fun ReaderScreen(
+    vm: MainViewModel,
+    bookId: String,
+    at: String = "",
+    onBack: () -> Unit,
+    /** The reader's bars showed or hid (a tap in the middle of the page); the player follows them. */
+    onBars: (Boolean) -> Unit = {},
+    /** How much of the bottom the player covers while it shows, so the reader's own bar sits above it. */
+    bottomCover: androidx.compose.ui.unit.Dp = 0.dp,
+) {
     val context = LocalContext.current
     var file by remember { mutableStateOf<File?>(null) }
     var config by remember { mutableStateOf<String?>(null) }
@@ -105,6 +114,12 @@ fun ReaderScreen(vm: MainViewModel, bookId: String, at: String = "", onBack: () 
         if (w == null) onBack() else w.evaluateJavascript("window.emberReader ? window.emberReader.back() : false") { r -> if (r != "true") onBack() }
     }
 
+    // Lift the reader's bottom bar and panels above the player while it shows.
+    val coverNow by androidx.compose.runtime.rememberUpdatedState(bottomCover)
+    LaunchedEffect(web, bottomCover) {
+        web?.evaluateJavascript("document.documentElement.style.setProperty('--host-bottom','${bottomCover.value}px')", null)
+    }
+
     val bg = Color(pageBg ?: if (dark) 0xFF1B1B1D.toInt() else 0xFFFBFAF7.toInt())
     Box(Modifier.fillMaxSize().background(bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val f = file
@@ -137,6 +152,7 @@ fun ReaderScreen(vm: MainViewModel, bookId: String, at: String = "", onBack: () 
                         onMessage = { msg ->
                             when (msg.optString("type")) {
                                 "close" -> onBack()
+                                "bars" -> onBars(msg.optBoolean("shown"))
                                 "relocate" -> vm.saveReadPlace(bookId, msg.optString("cfi"), msg.optDouble("fraction", 0.0).toFloat())
                                 "annotations" -> vm.saveEbookNotes(bookId, msg.optJSONArray("annotations"))
                                 "prefs" -> vm.setReaderPrefs(msg.optJSONObject("prefs")?.toString() ?: "")
@@ -187,7 +203,7 @@ fun ReaderScreen(vm: MainViewModel, bookId: String, at: String = "", onBack: () 
                             settings.mediaPlaybackRequiresUserGesture = true
                             setBackgroundColor(android.graphics.Color.TRANSPARENT)
                             addJavascriptInterface(bridge, "EmberHost")
-                            bridge.onReady = { post { evaluateJavascript(openCall, null) } }
+                            bridge.onReady = { post { evaluateJavascript("document.documentElement.style.setProperty('--host-bottom','${coverNow.value}px');$openCall", null) } }
                             webViewClient = object : WebViewClient() {
                                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                                     loader.shouldInterceptRequest(request.url)

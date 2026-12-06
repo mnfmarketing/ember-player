@@ -1352,6 +1352,8 @@ fun MiniPlayer(
     onSkipBack: () -> Unit = {},
     onSkipForward: () -> Unit = {},
     percent: Boolean = false,
+    /** Unfolded: a full-width strip along the bottom, details on the left, controls in the right half. */
+    wide: Boolean = false,
 ) {
     val accent = bookAccent(np.book)
     val tick = rememberTick()
@@ -1365,16 +1367,17 @@ fun MiniPlayer(
     val back by androidx.compose.runtime.rememberUpdatedState(onSkipBack)
     val forward by androidx.compose.runtime.rememberUpdatedState(onSkipForward)
 
+    val shape = if (wide) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(18.dp)
     Box(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .then(if (wide) Modifier else Modifier.padding(horizontal = 10.dp, vertical = 6.dp)),
     ) {
         // What a sideways swipe will do, revealed under the bar as it slides.
         Row(
             Modifier
                 .matchParentSize()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(shape)
                 .background(accent.copy(alpha = 0.22f))
                 .padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1387,7 +1390,7 @@ fun MiniPlayer(
             Modifier
                 .fillMaxWidth()
                 .graphicsLayer { translationX = shownX }
-                .clip(RoundedCornerShape(18.dp))
+                .clip(shape)
                 .background(EmberColors.SurfaceHigh)
                 .pointerInput(Unit) {
                     detectDragGestures(
@@ -1425,67 +1428,100 @@ fun MiniPlayer(
                     .background(accent.copy(alpha = 0.10f)),
             )
             Column {
+                if (wide) androidx.compose.material3.HorizontalDivider(color = EmberColors.Wash.copy(alpha = 0.10f))
                 Row(
-                    Modifier.padding(8.dp),
+                    Modifier.padding(horizontal = if (wide) 14.dp else 8.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BookCover(np.book, Modifier.size(46.dp), corner = 8.dp, showBadge = false)
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(np.book.displayTitle, style = MaterialTheme.typography.titleSmall, color = EmberColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            (np.chapter?.title ?: np.book.author) +
-                                // How far along, the way you chose in the player (time left or percent).
-                                (if (percent) " · ${(np.progress * 100).toInt()}%" else " · ${formatDuration((np.remaining / np.speed.coerceAtLeast(0.1f)).toLong())} left"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = EmberColors.TextMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                     // Icons light up in the book's accent color when not at their defaults.
                     // The speed itself, as in the player's bottom row.
-                    IconButton(onClick = onSpeed) {
-                        Text(
-                            formatSpeed(np.speed),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (np.speed != 1f) accent else EmberColors.TextMuted,
-                            maxLines = 1,
-                            modifier = Modifier.semantics { contentDescription = "Playback speed, ${formatSpeed(np.speed)}" },
-                        )
+                    val speedButton: @Composable () -> Unit = {
+                        IconButton(onClick = onSpeed) {
+                            Text(
+                                formatSpeed(np.speed),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (np.speed != 1f) accent else EmberColors.TextMuted,
+                                maxLines = 1,
+                                modifier = Modifier.semantics { contentDescription = "Playback speed, ${formatSpeed(np.speed)}" },
+                            )
+                        }
                     }
-                    IconButton(onClick = onSleep) {
-                        // Minutes left while a timer runs (or "Ch." for end of chapter).
-                        var now by remember { mutableStateOf(System.currentTimeMillis()) }
-                        androidx.compose.runtime.LaunchedEffect(sleep) {
-                            while (sleep.endsAt != null) {
-                                now = System.currentTimeMillis()
-                                kotlinx.coroutines.delay(5_000)
+                    val sleepButton: @Composable () -> Unit = {
+                        IconButton(onClick = onSleep) {
+                            // Minutes left while a timer runs (or "Ch." for end of chapter).
+                            var now by remember { mutableStateOf(System.currentTimeMillis()) }
+                            androidx.compose.runtime.LaunchedEffect(sleep) {
+                                while (sleep.endsAt != null) {
+                                    now = System.currentTimeMillis()
+                                    kotlinx.coroutines.delay(5_000)
+                                }
+                            }
+                            val left = sleep.endsAt?.let { ((it - now).coerceAtLeast(0) + 59_999) / 60_000 }
+                            when {
+                                left != null -> Text(
+                                    "${left}m",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = accent,
+                                    modifier = Modifier.semantics { contentDescription = "Sleep timer, $left minutes left" },
+                                )
+                                sleep.stopAtPositionMs != null -> Text(
+                                    "Ch.",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = accent,
+                                    modifier = Modifier.semantics { contentDescription = "Sleep timer, end of chapter" },
+                                )
+                                else -> Icon(
+                                    Icons.Rounded.Bedtime,
+                                    if (sleepActive) "Sleep timer on" else "Sleep timer",
+                                    tint = if (sleepActive) accent else EmberColors.TextMuted,
+                                    modifier = Modifier.size(22.dp),
+                                )
                             }
                         }
-                        val left = sleep.endsAt?.let { ((it - now).coerceAtLeast(0) + 59_999) / 60_000 }
-                        when {
-                            left != null -> Text(
-                                "${left}m",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = accent,
-                                modifier = Modifier.semantics { contentDescription = "Sleep timer, $left minutes left" },
-                            )
-                            sleep.stopAtPositionMs != null -> Text(
-                                "Ch.",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = accent,
-                                modifier = Modifier.semantics { contentDescription = "Sleep timer, end of chapter" },
-                            )
-                            else -> Icon(
-                                Icons.Rounded.Bedtime,
-                                if (sleepActive) "Sleep timer on" else "Sleep timer",
-                                tint = if (sleepActive) accent else EmberColors.TextMuted,
-                                modifier = Modifier.size(22.dp),
+                    }
+                    if (wide) {
+                        // Details on the left half, the controls grouped in the right half (play in the middle).
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(np.book.displayTitle, style = MaterialTheme.typography.titleSmall, color = EmberColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                (np.chapter?.title ?: np.book.author) +
+                                    // How far along, the way you chose in the player (time left or percent).
+                                    (if (percent) " · ${(np.progress * 100).toInt()}%" else " · ${formatDuration((np.remaining / np.speed.coerceAtLeast(0.1f)).toLong())} left"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = EmberColors.TextMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
+
+                        Row(
+                            Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            speedButton()
+                            PlayPauseWithSleep(np.isPlaying, accent, onToggle, onSleep)
+                            sleepButton()
+                        }
+                    } else {
+                        Column(Modifier.weight(1f)) {
+                            Text(np.book.displayTitle, style = MaterialTheme.typography.titleSmall, color = EmberColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                (np.chapter?.title ?: np.book.author) +
+                                    // How far along, the way you chose in the player (time left or percent).
+                                    (if (percent) " · ${(np.progress * 100).toInt()}%" else " · ${formatDuration((np.remaining / np.speed.coerceAtLeast(0.1f)).toLong())} left"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = EmberColors.TextMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        speedButton()
+                        sleepButton()
+                        PlayPauseWithSleep(np.isPlaying, accent, onToggle, onSleep)
                     }
-                    PlayPauseWithSleep(np.isPlaying, accent, onToggle, onSleep)
                 }
                 ThinProgress(
                     np.chapterPosition.toFloat() / np.chapterLength,
@@ -1710,47 +1746,6 @@ private fun SmallRoundButton(icon: ImageVector, label: String, highlighted: Bool
     }
 }
 
-/** The minimized player: a small floating bar in the bottom-right corner of the unfolded screen. */
-@Composable
-fun DockedMiniPlayer(np: NowPlaying, onExpand: () -> Unit, onToggle: () -> Unit, modifier: Modifier = Modifier, onSleep: () -> Unit = {}) {
-    val accent = bookAccent(np.book)
-    Box(
-        modifier
-            .width(320.dp)
-            .shadow(16.dp, RoundedCornerShape(20.dp))
-            .clip(RoundedCornerShape(20.dp))
-            .background(EmberColors.SurfaceHighest)
-            .clickable(onClick = onExpand),
-    ) {
-        Box(Modifier.matchParentSize().background(accent.copy(alpha = 0.12f)))
-        Column {
-            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BookCover(np.book, Modifier.size(48.dp), corner = 8.dp, showBadge = false)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(np.book.displayTitle, style = MaterialTheme.typography.titleSmall, color = EmberColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        np.chapter?.title ?: np.book.author,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = EmberColors.TextMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                PlayPauseWithSleep(np.isPlaying, accent, onToggle, onSleep)
-                IconButton(onClick = onExpand) {
-                    Icon(Icons.Rounded.OpenInFull, "Show player", tint = EmberColors.TextMuted, modifier = Modifier.size(20.dp))
-                }
-            }
-            ThinProgress(
-                np.chapterPosition.toFloat() / np.chapterLength,
-                modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 6.dp),
-                color = accent,
-                height = 2.dp,
-            )
-        }
-    }
-}
 
 
 /**

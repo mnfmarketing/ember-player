@@ -335,14 +335,11 @@ tap_text "Library"; shot 77b-tabletop-closed 2
 adb shell am start -n "$ACT" --ez ember_tabletop false > /dev/null
 adb shell wm size 1968x2184
 sleep 3
-# A wider player column (dragged to about half the screen).
-adb shell am start -n "$ACT" --ef ember_pane 0.6 > /dev/null
-sleep 2
+# The player slides up from the bottom bar.
 adb shell am start -n "$ACT" --es ember_play demo-0 > /dev/null
-open_route "collection/series/March%20Family"; shot 13c-unfolded-wide-player 6
-tap_text "Chapters"; shot 13d-unfolded-wide-player-chapters 3
+open_route player; shot 13c-unfolded-player-sheet 6
+tap_text "Chapters"; shot 13d-unfolded-player-sheet-chapters 3
 adb shell input keyevent KEYCODE_BACK
-adb shell am start -n "$ACT" --ef ember_pane 0.33 > /dev/null
 sleep 2
 # Car mode on the inner screen, then on a landscape phone (as in a dashboard mount).
 adb shell am start -n "$ACT" -a app.ember.SHORTCUT --es ember_shortcut car > /dev/null

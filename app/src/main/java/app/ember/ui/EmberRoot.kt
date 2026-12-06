@@ -105,6 +105,11 @@ import app.ember.ui.screens.ShowSettingsScreen
 import app.ember.ui.screens.PodcastPreviewScreen
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import app.ember.ui.screens.ChapterEditorScreen
@@ -119,7 +124,6 @@ import app.ember.ui.screens.EditBookScreen
 import app.ember.ui.screens.HomeScreen
 import app.ember.ui.screens.LibraryScreen
 import app.ember.ui.screens.MiniPlayer
-import app.ember.ui.screens.DockedMiniPlayer
 import app.ember.ui.screens.SleepSheet
 import app.ember.ui.screens.SpeedSheet
 import app.ember.ui.screens.PlayerScreen
@@ -172,15 +176,12 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
         // wait until it's fully gone; appearing earlier would take its room and squash the cover.
         val visibleEntries by nav.visibleEntries.collectAsState()
         val playerOnScreen = visibleEntries.any { it.destination.route == "player" }
-        var focused by rememberSaveable { mutableStateOf(false) }
-        // Unfolded: the player can shrink to a small bar so the library gets the whole screen.
-        var minimized by rememberSaveable { mutableStateOf(false) }
-        // About a quarter of the screen, but never so narrow the buttons get cramped.
-        // Player column width: drag the handle to resize; Ember remembers it.
+        // Unfolded: the player slides up from the bottom bar as a sheet (like Apple Music on the iPad).
+        var sheetOpen by rememberSaveable { mutableStateOf(false) }
+        // In the reader: the tabs, bars and player show and hide together (tap the middle of the page).
+        var readerChrome by remember { mutableStateOf(true) }
         val savedFraction by vm.settings.collectAsState()
-        var paneFraction by remember(savedFraction.playerPaneFraction) { mutableFloatStateOf(savedFraction.playerPaneFraction) }
         val screenW = config.screenWidthDp.toFloat()
-        val paneWidth = (paneFraction * screenW).coerceIn(260f, maxOf(260f, screenW * 0.6f)).dp
         var miniSpeed by rememberSaveable { mutableStateOf(false) }
         var miniSleep by rememberSaveable { mutableStateOf(false) }
         val sleepState by vm.sleep.collectAsState()
@@ -256,8 +257,21 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
         }
 
         LaunchedEffect(expanded, route) {
-            if (expanded && route == "player") nav.popBackStack()
+            if (expanded && route == "player") {
+                nav.popBackStack()
+                sheetOpen = true
+            }
         }
+        // Folding the phone with the sheet open: the full player screen instead.
+        LaunchedEffect(expanded) {
+            if (!expanded && sheetOpen) {
+                sheetOpen = false
+                nav.navigate("player") { launchSingleTop = true }
+            }
+        }
+        if (np == null) sheetOpen = false
+        val reading = route == "read/{id}?at={at}"
+        LaunchedEffect(route) { readerChrome = true }
         LaunchedEffect(routeRequest) {
             val r = routeRequest ?: return@LaunchedEffect
             if (r == "sleep") {
@@ -271,12 +285,9 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
             }
             onRouteHandled()
         }
-        if (np == null && focused) focused = false
-
         val openPlayer: () -> Unit = {
-            if (!expanded) nav.navigate("player") { launchSingleTop = true }
+            if (expanded) sheetOpen = true else nav.navigate("player") { launchSingleTop = true }
         }
-        val hideNav = expanded && focused && np != null
         // Unfolded, a book's page opens on the right instead of covering the library.
         var sideBookId by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(expanded) {
@@ -288,7 +299,7 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
         }
         val openBook: (String) -> Unit = { id ->
             if (expanded) {
-                focused = false
+                sheetOpen = false
                 sideBookId = id
             } else {
                 nav.navigate("book/$id")
@@ -332,13 +343,44 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
             app.ember.ui.components.LocalShareClipAudio provides { clip: app.ember.data.ClipEntity -> vm.shareClipAudio(clip) },
             LocalBookSelection provides selection,
         ) {
+            // The mini player (folded) and the bottom bar (unfolded) are one control in two shapes.
+            val playerBar: @Composable (NowPlaying, Boolean) -> Unit = { cur, wide ->
+                MiniPlayer(
+                    cur,
+                    onOpen = openPlayer,
+                    onToggle = vm::togglePlay,
+                    onSpeed = { miniSpeed = true },
+                    onSleep = { miniSleep = true },
+                    sleepActive = sleepState.active,
+                    sleep = sleepState,
+                    skipBackSec = savedFraction.skipBackSec,
+                    skipForwardSec = savedFraction.skipForwardSec,
+                    onSkipBack = vm::skipBack,
+                    onSkipForward = vm::skipForward,
+                    percent = savedFraction.showPercent,
+                    wide = wide,
+                )
+            }
+            var readerBarPx by remember { mutableStateOf(0) }
+            val readerBarHeight = with(LocalDensity.current) { readerBarPx.toDp() }
+            val sheetShown = expanded && sheetOpen && np != null
+            // Behind the sheet, the screen steps back a little and darkens, as on the iPad.
+            val behind by androidx.compose.animation.core.animateFloatAsState(if (sheetShown) 1f else 0f, label = "sheetBehind")
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
             Row(
                 Modifier
                     .fillMaxSize()
+                    .graphicsLayer {
+                        val k = 1f - 0.06f * behind
+                        scaleX = k
+                        scaleY = k
+                        shape = RoundedCornerShape((16 * behind).dp)
+                        clip = behind > 0f
+                    }
                     .background(EmberColors.Background),
             ) {
                 val carScreen = route == "car"
-                if (expanded && !hideNav && !carScreen) {
+                if (expanded && !carScreen && !reading) {
                     NavigationRail(
                         containerColor = EmberColors.Background,
                         header = { Spacer(Modifier.height(12.dp)) },
@@ -361,11 +403,8 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                     }
                 }
 
-                Column(
-                    if (hideNav && !carScreen) Modifier.width(0.dp) else Modifier.weight(1f).fillMaxHeight(),
-                ) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
                     Box(Modifier.weight(1f)) {
-                        val docked = np
                         NavHost(navController = nav, startDestination = "home") {
                             composable("home") {
                                 HomeScreen(
@@ -586,6 +625,8 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                                     bookId = e.arguments?.getString("id").orEmpty(),
                                     at = e.arguments?.getString("at").orEmpty(),
                                     onBack = { nav.popBackStack() },
+                                    onBars = { readerChrome = it },
+                                    bottomCover = if (np != null && readerChrome) readerBarHeight else 0.dp,
                                 )
                             }
                             composable(
@@ -675,24 +716,37 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                                 .widthIn(max = 520.dp)
                                 .padding(8.dp),
                         )
-                        if (expanded && (minimized || sideBookId != null) && docked != null) {
-                            DockedMiniPlayer(
-                                np = docked,
-                                onExpand = {
-                                    minimized = false
-                                    sideBookId = null
-                                },
-                                onToggle = vm::togglePlay,
-                                onSleep = { miniSleep = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .navigationBarsPadding()
-                                    .padding(16.dp),
-                            )
+                        // Reading: the player lies over the bottom of the page while the reader's bars show,
+                        // and hides with them (the page itself never changes size, so nothing reflows).
+                        val readerNp = np
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = reading && readerNp != null && readerChrome,
+                            enter = slideInVertically { it } + fadeIn(),
+                            exit = slideOutVertically { it } + fadeOut(),
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        ) {
+                            if (readerNp != null) {
+                                Box(
+                                    Modifier
+                                        .background(if (expanded) EmberColors.Background else Color.Transparent)
+                                        .navigationBarsPadding(),
+                                ) {
+                                    Box(Modifier.onSizeChanged { readerBarPx = it.height }) {
+                                        playerBar(readerNp, expanded)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Unfolded: the bar along the bottom, beside the tabs; screens end above it.
+                    val barNp = np
+                    if (expanded && barNp != null && !reading && route !in formRoutes && !carScreen) {
+                        Box(Modifier.background(EmberColors.Background).navigationBarsPadding()) {
+                            playerBar(barNp, true)
                         }
                     }
 
-                    if (!expanded) {
+                    if (!expanded && !reading) {
                         issue?.let { shownIssue ->
                             IssueBanner(shownIssue, onAction = onIssueAction, onDismiss = vm::dismissPlaybackIssue)
                         }
@@ -768,51 +822,66 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                                 onEdit = { nav.navigate("edit/$it") },
                                 onEditChapters = { nav.navigate("chapters/$it") },
                                 onOpenCollection = { kind, key -> nav.navigate("collection/$kind/${Uri.encode(key)}") },
-                                onPlayed = {
-                                    sideBookId = null
-                                    minimized = false
-                                },
+                                onPlayed = { sheetOpen = true },
                                 onOpenRoute = { nav.navigate(it) },
                             )
                         }
                     }
-                } else if (expanded && current != null && !minimized) {
-                    if (!hideNav) {
-                        PaneResizeHandle(
-                            onDrag = { deltaDp ->
-                                val current = paneWidth.value
-                                paneFraction = ((current - deltaDp) / screenW).coerceIn(260f / screenW, 0.6f)
-                            },
-                            onDragEnd = { vm.setPlayerPaneFraction(paneFraction) },
-                        )
-                    }
-                    Box(
-                        (if (hideNav) Modifier.weight(1f) else Modifier.width(paneWidth))
-                            .fillMaxHeight()
-                            .clipToBounds(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        PlayerScreen(
-                            vm = vm,
-                            embedded = true,
-                            onCollapse = null,
-                            onOpenBook = {
-                                focused = false
-                                openItem(it)
-                            },
-                            focused = focused,
-                            onToggleFocus = { focused = !focused },
-                            onMinimize = {
-                                focused = false
-                                minimized = true
-                            },
-                            onOpenRoute = {
-                                focused = false
-                                nav.navigate(it)
-                            },
-                        )
-                    }
                 }
+            }
+            // The player sheet: slides up to just below the top, rounded on top, joined to the bottom.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = behind > 0.01f || sheetShown,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.35f * behind))
+                        .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { sheetOpen = false },
+                )
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = sheetShown,
+                enter = slideInVertically(androidx.compose.animation.core.tween(380)) { it },
+                exit = slideOutVertically(androidx.compose.animation.core.tween(300)) { it },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(top = 10.dp)
+                        .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                        .consumeWindowInsets(WindowInsets.statusBars),
+                ) {
+                    PlayerScreen(
+                        vm = vm,
+                        embedded = false,
+                        onCollapse = { sheetOpen = false },
+                        onOpenBook = {
+                            sheetOpen = false
+                            openItem(it)
+                        },
+                        onOpenRoute = {
+                            sheetOpen = false
+                            nav.navigate(it)
+                        },
+                    )
+                    // The grab handle, as on the iPad.
+                    Box(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 6.dp)
+                            .width(40.dp)
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.45f)),
+                    )
+                }
+            }
+            BackHandler(enabled = sheetShown) { sheetOpen = false }
             }
         }
         // Back closes the side page or ends selecting first. These come after the screens
@@ -930,29 +999,4 @@ private fun NavHostController.navigateTop(route: String) {
     }
 }
 
-/** Grab handle between the library and the player. Drag left to widen the player. */
-@Composable
-private fun PaneResizeHandle(onDrag: (Float) -> Unit, onDragEnd: () -> Unit) {
-    val density = LocalDensity.current
-    Box(
-        Modifier
-            .width(14.dp)
-            .fillMaxHeight()
-            .background(EmberColors.Background)
-            .draggable(
-                orientation = Orientation.Horizontal,
-                state = rememberDraggableState { px -> onDrag(with(density) { px.toDp().value }) },
-                onDragStopped = { onDragEnd() },
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .width(4.dp)
-                .height(48.dp)
-                .clip(RoundedCornerShape(50))
-                .background(EmberColors.TextFaint),
-        )
-    }
-}
 

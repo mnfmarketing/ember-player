@@ -195,7 +195,11 @@ fun HomeScreen(
             return@LazyColumn
         }
 
-        np?.let { current ->
+        // A book you've finished (or marked finished) leaves the top card, unless you start it again.
+        val heroBook = np?.takeIf { current ->
+            current.isPlaying || books.firstOrNull { it.id == current.book.id }?.status != app.ember.data.BookEntity.STATUS_FINISHED
+        }
+        heroBook?.let { current ->
             item(key = "hero") { ContinueHero(current, onOpen = onOpenPlayer, onToggle = vm::togglePlay, onDetails = { onOpenBook(current.book.id) }, percent = homeSettings.showPercent) }
         }
 
