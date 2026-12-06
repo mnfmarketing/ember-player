@@ -403,6 +403,9 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                     }
                 }
 
+                // Unfolded, the player bar runs along the bottom under the screen and any side page.
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                Row(Modifier.weight(1f)) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     Box(Modifier.weight(1f)) {
                         NavHost(navController = nav, startDestination = "home") {
@@ -738,13 +741,6 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                             }
                         }
                     }
-                    // Unfolded: the bar along the bottom, beside the tabs; screens end above it.
-                    val barNp = np
-                    if (expanded && barNp != null && !reading && route !in formRoutes && !carScreen) {
-                        Box(Modifier.background(EmberColors.Background).navigationBarsPadding()) {
-                            playerBar(barNp, true)
-                        }
-                    }
 
                     if (!expanded && !reading) {
                         issue?.let { shownIssue ->
@@ -827,6 +823,15 @@ fun EmberRoot(vm: MainViewModel, routeRequest: String? = null, onRouteHandled: (
                             )
                         }
                     }
+                }
+                }
+                // Unfolded: the bar along the bottom, beside the tabs; screens end above it.
+                val barNp = np
+                if (expanded && barNp != null && !reading && route !in formRoutes && !carScreen) {
+                    Box(Modifier.background(EmberColors.Background).navigationBarsPadding()) {
+                        playerBar(barNp, true)
+                    }
+                }
                 }
             }
             // The player sheet: slides up to just below the top, rounded on top, joined to the bottom.

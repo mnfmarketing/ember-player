@@ -286,7 +286,8 @@ fun PlayerScreen(
                                 skipBack = settings.skipBackSec,
                                 skipForward = settings.skipForwardSec,
                                 sleep = sleep,
-                                coverMax = 360,
+                                // Shorter screens (the slide-up player) shrink the cover so every button fits.
+                                coverMax = (availHeight - 520f).toInt().coerceIn(180, 360),
                                 showListButton = false,
                                 onSpeed = { showSpeed = true },
                                 onSleep = { showSleep = true },
