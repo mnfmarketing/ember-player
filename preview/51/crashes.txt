@@ -1,0 +1,207 @@
+12-06 15:50:54.928  7074  7074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 15:50:54.932  7074  7074 I AndroidRuntime: Using default boot image
+12-06 15:50:54.932  7074  7074 I AndroidRuntime: Leaving lock profiling enabled
+12-06 15:50:54.935  7074  7074 I app_process: Core platform API reporting enabled, enforcing=false
+12-06 15:50:54.935  7074  7074 I app_process: Using CollectorTypeCC GC.
+12-06 15:50:54.945   524  2074 D OomAdjuster: Not killing cached processes
+12-06 15:50:55.009  7074  7074 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-06 15:50:55.022  7074  7074 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-06 15:50:55.022  7074  7074 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-06 15:50:55.028  7074  7074 W app_process: Unexpected CPU variant for x86: x86_64.
+12-06 15:50:55.028  7074  7074 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-06 15:50:55.031  7074  7074 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-06 15:50:55.033  7074  7074 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-06 15:50:55.047  7074  7074 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-06 15:50:55.047  7074  7074 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-06 15:50:55.047  7074  7074 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-06 15:50:55.048  7074  7074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-06 15:50:55.045  7074  7074 W main    : type=1400 audit(0.0:47): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:50:55.051  7074  7074 D UiAutomationConnection: Created on user UserHandle{0}
+12-06 15:50:55.051  7074  7074 I UiAutomation: Initialized for user 0 on display 0
+12-06 15:50:55.051  7074  7074 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-06 15:50:55.052   524  2074 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-06 15:50:55.052   524  2074 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-06 15:50:55.045  7074  7074 W main    : type=1400 audit(0.0:48): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:50:55.045  7074  7074 W main    : type=1400 audit(0.0:49): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:50:55.060   524  2074 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 15:50:55.061  1669  2796 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 15:50:55.061  7074  7089 V UiAutomation: Init UiAutomation@30157a5[id=1, displayId=0, flags=0]
+12-06 15:50:55.061  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:50:55.061  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:50:55.061  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+12-06 15:50:55.061  1669  1734 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 15:50:55.062   524   524 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-06 15:50:55.066  1798  2405 I A       : NGA disabled due to not being eligible.
+12-06 15:50:55.068  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:50:55.068  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:50:55.068  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+12-06 15:50:55.068  1669  1734 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 15:50:55.068  1669  1734 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-06 15:50:55.068  1669  1734 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-06 15:50:55.069   845   845 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-06 15:50:55.072   524   929 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+--
+12-06 15:50:56.230  7074  7074 D AndroidRuntime: Shutting down VM
+12-06 15:50:56.827   845   845 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-06 15:50:57.022   524  2389 W JobScheduler: Job didn't exist in JobStore: a479cfe #u0a154/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-06 15:50:57.110  1103  1103 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1079.999, y[0]=869.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=171515, downTime=171515, deviceId=-1, source=0x1002, displayId=0, eventId=-891726567 }
+12-06 15:50:57.113  1103  1103 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1079.999, y[0]=869.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=171515, downTime=171515, deviceId=-1, source=0x1002, displayId=0, eventId=-991642658 }
+12-06 15:50:57.275  6231  6594 D EGL_emulation: app_time_stats: avg=1133.82ms min=1133.82ms max=1133.82ms count=1
+12-06 15:50:58.019   524  2389 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-06 15:50:58.019   524  2389 D PackageManager: Clear ephemeral installer activity
+12-06 15:50:58.022   524  2389 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-06 15:50:58.022   524  2389 D PackageManager: Clear ephemeral installer activity
+12-06 15:50:58.097   524   615 D ActivityManager: freezing 6907 com.google.android.marvin.talkback
+12-06 15:50:58.098   524   615 D ActivityManager: freezing 6911 com.google.android.cellbroadcastreceiver
+12-06 15:50:58.098   524   615 D ActivityManager: freezing 6861 com.google.android.healthconnect.controller
+12-06 15:50:58.098   524   615 D ActivityManager: freezing 6844 com.android.traceur
+12-06 15:50:58.098   524   615 D ActivityManager: freezing 6828 com.android.emergency
+12-06 15:50:58.143  6173  7103 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-06 15:50:58.153  6173  7103 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-06 15:50:58.159  6173  7103 I GmsDebugLogger: [73] 1801
+12-06 15:50:58.162  6173  7103 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-06 15:50:58.162  6173  7103 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-06 15:50:58.164  6173  7103 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-06 15:50:58.164  6173  7103 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-06 15:50:58.167  6173  7102 W Vision  : Request for optional module download of ocr failed. Request again.
+12-06 15:50:58.167  6173  7102 W Vision  : Would have logged:
+12-06 15:50:58.167  6173  7102 W Vision  : # dsae@37884fe7
+12-06 15:50:58.168  6173  7102 I Vision  : Schedule retrying download ocr at 172574 with backoff 20 seconds
+--
+12-06 15:51:36.113  7313  7313 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 15:51:36.117  7313  7313 I AndroidRuntime: Using default boot image
+12-06 15:51:36.117  7313  7313 I AndroidRuntime: Leaving lock profiling enabled
+12-06 15:51:36.119  7313  7313 I app_process: Core platform API reporting enabled, enforcing=false
+12-06 15:51:36.119  7313  7313 I app_process: Using CollectorTypeCC GC.
+12-06 15:51:36.190  7313  7313 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-06 15:51:36.199  7313  7313 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-06 15:51:36.200  7313  7313 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-06 15:51:36.205  7313  7313 W app_process: Unexpected CPU variant for x86: x86_64.
+12-06 15:51:36.205  7313  7313 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-06 15:51:36.207  7313  7313 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-06 15:51:36.208  7313  7313 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-06 15:51:36.221  7313  7313 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-06 15:51:36.221  7313  7313 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-06 15:51:36.221  7313  7313 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-06 15:51:36.223  7313  7313 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-06 15:51:36.225  7313  7313 D UiAutomationConnection: Created on user UserHandle{0}
+12-06 15:51:36.225  7313  7313 I UiAutomation: Initialized for user 0 on display 0
+12-06 15:51:36.225  7313  7313 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-06 15:51:36.217  7313  7313 W main    : type=1400 audit(0.0:54): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:51:36.227   524  2383 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-06 15:51:36.227   524  2383 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-06 15:51:36.229   524  2383 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 15:51:36.217  7313  7313 W main    : type=1400 audit(0.0:55): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:51:36.230  1669  4602 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 15:51:36.235  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 15:51:36.235  1669  1734 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-06 15:51:36.236  1669  1734 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-06 15:51:36.217  7313  7313 W main    : type=1400 audit(0.0:56): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:51:36.239   524   524 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-06 15:51:36.241   845   845 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-06 15:51:36.244  7313  7326 V UiAutomation: Init UiAutomation@1aeacdf[id=2, displayId=0, flags=0]
+12-06 15:51:36.245   524   929 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 15:51:36.247  1669  2796 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+--
+12-06 15:51:37.328  7313  7313 D AndroidRuntime: Shutting down VM
+12-06 15:51:38.207  1103  1103 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=387.0, y[0]=869.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=212612, downTime=212612, deviceId=-1, source=0x1002, displayId=0, eventId=-208275290 }
+12-06 15:51:38.252  6231  6594 D EGL_emulation: app_time_stats: avg=1681.84ms min=76.52ms max=4879.74ms count=3
+12-06 15:51:38.444   524  2002 D OomAdjuster: Not killing cached processes
+12-06 15:51:38.444   524  2002 W ProcessStats: Tracking association SourceState{612ec7e app.ember.audiobooks/10192 BTop #14763} whose proc state 2 is better than process ProcessState{11ee52c com.google.android.gms.persistent/10131 pkg=com.google.android.gms} proc state 4 (331 skipped)
+12-06 15:51:38.502   524   615 D ActivityManager: freezing 4363 com.google.android.apps.messaging
+12-06 15:51:38.503   524   615 D ActivityManager: freezing 1838 android.process.acore
+12-06 15:51:38.582  6170  7301 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.indexapi.OneoffRebuildIndexService started execution. cause:4 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-06 15:51:38.584  6173  6173 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-06 15:51:38.584  6173  6173 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-06 15:51:38.597  6170  7232 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.indexapi.OneoffRebuildIndexService finished executing. cause:4 result: 1 elapsed_millis: 20 uptime_millis: 20 exec_start_elapsed_seconds: 212 [CONTEXT service_id=218 ]
+12-06 15:51:38.618  6173  6363 I TelephonySpamChimeraSer: Running Telephony Spam Chimera Service [CONTEXT service_id=150 ]
+12-06 15:51:38.618  6173  6363 I TelephonySpamChimeraSer: Cleaning SIP Header local table of old entries [CONTEXT service_id=150 ]
+12-06 15:51:38.618  6173  6363 I SpamListSync: Call spam module disabled. Skipping cleaning cache sip header table. [CONTEXT service_id=150 ]
+12-06 15:51:38.618  6173  6363 I TelephonySpamChimeraSer: Syncing Call Spam List [CONTEXT service_id=150 ]
+12-06 15:51:38.618  6173  6363 I SpamListSync: SpamListSyncChimeraService.syncSpamList called with tag: telephonyspam.SpamListSyncOneOffTask, extras: Bundle[{SpamList Type=0, Action=1.0}] [CONTEXT service_id=150 ]
+12-06 15:51:38.618  6173  6363 I SpamListSync: Call spam module disabled. Skipping spam list syncing. [CONTEXT service_id=150 ]
+12-06 15:51:38.618  6170  7301 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService started execution. cause:5 exec_start_elapsed_seconds: 213 [CONTEXT service_id=218 ]
+12-06 15:51:38.620  6170  7232 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService finished executing. cause:5 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 213 [CONTEXT service_id=218 ]
+12-06 15:51:38.646   524   929 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-06 15:51:38.646   524   929 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-06 15:51:38.648   524   929 D CoreBackPreview: Window{8ecf565 u0 app.ember.audiobooks/app.ember.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9cb1ec7, mPriority=-1, mIsAnimationCallback=false}
+12-06 15:51:38.649   524   929 D CoreBackPreview: Window{8ecf565 u0 app.ember.audiobooks/app.ember.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3c6ecf4, mPriority=0, mIsAnimationCallback=true}
+12-06 15:51:38.649   524   929 D CoreBackPreview: Window{8ecf565 u0 app.ember.audiobooks/app.ember.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9d6c1d, mPriority=0, mIsAnimationCallback=true}
+12-06 15:51:38.875   524  2388 I ImeTracker: app.ember.audiobooks:a1d47fa4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-06 15:51:38.875   524  2388 I ImeTracker: app.ember.audiobooks:a1d47fa4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+--
+12-06 15:51:42.217  7339  7339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 15:51:42.222  7339  7339 I AndroidRuntime: Using default boot image
+12-06 15:51:42.222  7339  7339 I AndroidRuntime: Leaving lock profiling enabled
+12-06 15:51:42.224  7339  7339 I app_process: Core platform API reporting enabled, enforcing=false
+12-06 15:51:42.224  7339  7339 I app_process: Using CollectorTypeCC GC.
+12-06 15:51:42.291  7339  7339 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-06 15:51:42.301  7339  7339 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-06 15:51:42.301  7339  7339 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-06 15:51:42.306  7339  7339 W app_process: Unexpected CPU variant for x86: x86_64.
+12-06 15:51:42.306  7339  7339 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-06 15:51:42.308  7339  7339 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-06 15:51:42.309  7339  7339 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-06 15:51:42.322  7339  7339 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-06 15:51:42.322  7339  7339 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-06 15:51:42.322  7339  7339 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-06 15:51:42.324  7339  7339 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-06 15:51:42.321  7339  7339 W main    : type=1400 audit(0.0:57): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:51:42.321  7339  7339 W main    : type=1400 audit(0.0:58): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:51:42.330  7339  7339 D UiAutomationConnection: Created on user UserHandle{0}
+12-06 15:51:42.330  7339  7339 I UiAutomation: Initialized for user 0 on display 0
+12-06 15:51:42.330  7339  7339 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-06 15:51:42.321  7339  7339 W main    : type=1400 audit(0.0:59): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 15:51:42.335   524  2387 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-06 15:51:42.335   524  2387 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-06 15:51:42.336   524  2387 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 15:51:42.337  1669  4602 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 15:51:42.339   524   524 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-06 15:51:42.341  7339  7353 V UiAutomation: Init UiAutomation@17e4b55[id=3, displayId=0, flags=0]
+12-06 15:51:42.342   524   941 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 15:51:42.343  1669  4602 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Predicting[0]: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: EchoTargets: 
+12-06 15:51:42.344  1669  1734 I AiAiEcho: Filtered by AiAi flag check: 
+--
+12-06 15:51:43.394  7339  7339 D AndroidRuntime: Shutting down VM
+12-06 15:51:43.397   524   524 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-06 15:51:43.398  1798  2408 I A       : NGA disabled due to not being eligible.
+12-06 15:51:43.405  6231  6594 D EGL_emulation: app_time_stats: avg=1164.26ms min=52.70ms max=4379.30ms count=4
+12-06 15:51:43.426   524   615 D ActivityManager: freezing 4049 com.google.android.rkpdapp
+12-06 15:51:43.756   157  7303 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-06 15:51:43.837   845   845 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-06 15:51:43.840   845   918 D EGL_emulation: app_time_stats: avg=43828.93ms min=43828.93ms max=43828.93ms count=1
+12-06 15:51:44.281  1103  1103 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=519.001, y[0]=905.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=218686, downTime=218686, deviceId=-1, source=0x1002, displayId=0, eventId=-640545859 }
+12-06 15:51:44.285  1103  1103 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=519.001, y[0]=905.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=218686, downTime=218686, deviceId=-1, source=0x1002, displayId=0, eventId=-569445544 }
+12-06 15:51:44.294  6231  6231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=androidx.compose.material3.ModalBottomSheetDialogLayout$Api34Impl$createBackCallback$1@d27d6c9
+12-06 15:51:44.295   524   929 D CoreBackPreview: Window{8ecf565 u0 app.ember.audiobooks/app.ember.ui.MainActivity}: Setting back callback null
+12-06 15:51:44.301   524   929 W InputManager-JNI: Input channel object '8ecf565 app.ember.audiobooks/app.ember.ui.MainActivity (client)' was disposed without first being removed with the input manager!
+12-06 15:51:44.312   524   544 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-06 15:51:44.399  6231  6594 D EGL_emulation: app_time_stats: avg=1023.62ms min=65.56ms max=5149.76ms count=6
+12-06 15:51:44.406   524   941 I ImeTracker: app.ember.audiobooks:f4f53204: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-06 15:51:44.406   524   941 I ImeTracker: app.ember.audiobooks:f4f53204: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-06 15:51:44.411  1528  1528 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-06 15:51:44.412  1528  1528 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 15:51:44.412  1528  1528 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.ember.audiobooks fieldId=0 fieldName=null extras=null}, false)
+12-06 15:51:44.412  1528  1528 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 15:51:44.417  1528  1528 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 15:51:45.374   524   941 D OomAdjuster: Not killing cached processes
+12-06 15:51:47.320   524   941 W ActivityTaskManager: callingPackage for (uid=2000, pid=7364) has no WPC
+12-06 15:51:47.323   524   941 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.ember.audiobooks/app.ember.ui.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-06 15:51:47.323   845   881 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{app.ember.audiobooks/app.ember.ui.MainActivity}
