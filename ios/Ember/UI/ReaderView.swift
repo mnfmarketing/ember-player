@@ -82,7 +82,7 @@ struct ReaderScreen: View {
         .task(id: attempt) { await load() }
         .fullScreenCover(isPresented: Binding(get: { playerOpen && !wide }, set: { playerOpen = $0 })) { PlayerView() }
         .playerSheet(open: Binding(get: { playerOpen && wide && player.loaded != nil }, set: { playerOpen = $0 }))
-        .sheet(item: $shared) { s in ShareSheet(items: [s.text]) }
+        .sheet(item: $shared) { s in ReaderShareSheet(items: [s.text]) }
     }
 
     private func load() async {
@@ -134,7 +134,7 @@ private struct SharedText: Identifiable {
     var text: String
 }
 
-private struct ShareSheet: UIViewControllerRepresentable {
+private struct ReaderShareSheet: UIViewControllerRepresentable {
     var items: [Any]
     func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: items, applicationActivities: nil) }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
