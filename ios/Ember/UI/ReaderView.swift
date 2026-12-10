@@ -53,7 +53,8 @@ struct ReaderScreen: View {
                     bottomCover: showBar ? barHeight : 0,
                     onMessage: handle
                 )
-                .ignoresSafeArea()
+                // Inside the safe area (the page's color fills the edges): the web view doesn't report the
+                // notch and home indicator to the reader, so its bars would end up under them.
             } else {
                 VStack(spacing: 14) {
                     ProgressView()

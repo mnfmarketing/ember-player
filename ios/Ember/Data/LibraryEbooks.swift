@@ -144,9 +144,11 @@ extension Library {
     /// Remembers where you are in an ebook. Books that are only ebooks also show it as progress.
     func saveReadPlace(_ bookID: String, cfi: String, fraction: Double) {
         guard !cfi.isEmpty, let b = book(bookID) else { return }
+        // (The reader can report "not a number" before a book's length is known: keep the last good value.)
+        let fraction = fraction.isFinite ? min(max(fraction, 0), 1) : b.readFraction
         let now = Clock.now
         b.readCfi = cfi
-        b.readFraction = min(max(fraction, 0), 1)
+        b.readFraction = fraction
         b.lastReadAt = now
         if b.isEbookOnly {
             b.positionMs = Int64(b.readFraction * Double(Book.ebookScale))
@@ -185,7 +187,8 @@ extension Library {
             n.color = (o["color"] as? String) ?? ""
             n.note = (o["note"] as? String) ?? ""
             n.chapter = (o["chapter"] as? String) ?? ""
-            n.fraction = (o["fraction"] as? Double) ?? Double(int64(o["fraction"]))
+            let f = (o["fraction"] as? Double) ?? Double(int64(o["fraction"]))
+            n.fraction = f.isFinite ? min(max(f, 0), 1) : 0
         }
         for (at, n) in existing where !seen.contains(at) { context.delete(n) }
         changed()
