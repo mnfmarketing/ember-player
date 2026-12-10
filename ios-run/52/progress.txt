@@ -1,0 +1,26 @@
+TIMED OUT: xcrun simctl launch 8670E6AF-5319-4748-8377-A0562972F623 app.ember.audiobooks -EmberDemo YES
+demo ready on 8670E6AF-5319-4748-8377-A0562972F623 after 180s
+demo ready on EC361ABE-55A8-4DB5-ABC2-ECA9423CC4D6 after 3s
+p-f-00-settle
+TIMED OUT: xcrun simctl io 8670E6AF-5319-4748-8377-A0562972F623 screenshot ios-out/p-f-00-settle.png
+TIMED OUT: sample 21207 4 -file ios-out/hangs/p-f-00-settle-21207.txt
+TIMED OUT: sample 23228 4 -file ios-out/hangs/p-f-00-settle-23228.txt
+p-f-01-home-keep-reading
+TIMED OUT: xcrun simctl io 8670E6AF-5319-4748-8377-A0562972F623 screenshot ios-out/p-f-01-home-keep-reading.png
+TIMED OUT: sample 21207 4 -file ios-out/hangs/p-f-01-home-keep-reading-21207.txt
+TIMED OUT: sample 26932 4 -file ios-out/hangs/p-f-01-home-keep-reading-26932.txt
+p-f-02-books-ebooks
+p-f-03-ebook-only-page
+p-f-04-book-with-ebook
+p-f-05-add-ebook
+p-f-06-reader-epub
+p-f-07-reader-epub-bars
+p-f-08-reader-fb2
+p-f-09-reader-pdf
+p-f-10-reader-cbz
+p-f-11-reader-dark
+t-f-01-home-bar
+t-f-02-player-sheet
+t-f-03-books-bar
+t-f-04-reader-bars
+t-f-05-book-page
