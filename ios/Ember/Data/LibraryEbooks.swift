@@ -251,11 +251,13 @@ extension Library {
     /// Audiobooks this ebook looks like, best first (at least "one title contains the other").
     func matchAudiobooks(title: String, author: String) -> [Book] {
         let t = EbookMatch.title(title), a = EbookMatch.lastName(author)
-        return books().filter(\.isPlayable)
-            .map { ($0, EbookMatch.score(ebookTitle: t, ebookAuthor: a, bookTitle: EbookMatch.title($0.title), bookAuthor: EbookMatch.lastName($0.author))) }
-            .filter { $0.1 >= 2 }
-            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.lastPlayedAt > $1.0.lastPlayedAt }
-            .prefix(4).map(\.0)
+        var scored: [(book: Book, score: Int)] = []
+        for b in books() where b.isPlayable {
+            let s = EbookMatch.score(ebookTitle: t, ebookAuthor: a, bookTitle: EbookMatch.title(b.title), bookAuthor: EbookMatch.lastName(b.author))
+            if s >= 2 { scored.append((b, s)) }
+        }
+        scored.sort { x, y in x.score != y.score ? x.score > y.score : x.book.lastPlayedAt > y.book.lastPlayedAt }
+        return scored.prefix(4).map { $0.book }
     }
 
     /// Audiobooks to attach an ebook to, by what you type.
