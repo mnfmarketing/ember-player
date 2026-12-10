@@ -1,12 +1,18 @@
 import SwiftUI
 import AVKit
 
-/// The player: full screen on iPhone (swipe down to close), a column beside the library on iPad.
+/// The player: full screen on iPhone (swipe down to close); on iPad it slides up from the bottom bar.
 struct PlayerView: View {
     @Environment(AppModel.self) private var app
     @Environment(Player.self) private var player
     @Environment(\.dismiss) private var dismiss
     var column = false
+    /// Closes the player when it isn't presented by SwiftUI (the iPad's slide-up sheet).
+    var onClose: (() -> Void)? = nil
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
+    }
 
     @State private var scrubbing: Double?
     @State private var sheet: PlayerSheet?
@@ -27,7 +33,7 @@ struct PlayerView: View {
             VStack(spacing: 12) {
                 Image(systemName: "flame.fill").font(.largeTitle).foregroundStyle(Theme.ember)
                 Text("Nothing playing").font(.headline)
-                if !column { Button("Close") { dismiss() } }
+                if !column { Button("Close") { close() } }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -38,6 +44,41 @@ struct PlayerView: View {
         let deep = Theme.deep(l.color)
         let soft = Theme.soft(l.color)
         GeometryReader { g in
+          if g.size.width > 700, g.size.width > g.size.height * 1.15 {
+            // Wide (the iPad's slide-up player): the cover on the left, everything else on the right.
+            let side = min(g.size.height - 120, g.size.width * 0.42, 520)
+            VStack(spacing: 0) {
+                topBar(l, soft: soft)
+                HStack(spacing: 40) {
+                    CoverView(file: l.coverFile, title: l.title, color: l.color, corner: 16)
+                        .frame(width: side, height: side)
+                        .shadow(color: .black.opacity(0.5), radius: 24, y: 12)
+                        .scaleEffect(player.isPlaying ? 1 : 0.94)
+                        .animation(.spring(duration: 0.4), value: player.isPlaying)
+                    VStack(spacing: 0) {
+                        titleRow(l, soft: soft)
+                        HStack(spacing: 8) {
+                            Pill(title: "Listening log", icon: "clock.arrow.circlepath") { sheet = .log }
+                            if let b = app.library.book(l.id), b.pdf != nil { Pill(title: "PDF", icon: "doc.richtext") { pdf = true } }
+                            Pill(title: "Car", icon: "car.fill") { app.carModeOpen = true }
+                        }
+                        .padding(.top, 10)
+                        chapterLine(l, soft: soft).padding(.top, 14)
+                        scrubber(l, soft: soft).padding(.top, 8)
+                        transport.padding(.top, 8)
+                        actionRow(soft: soft).padding(.top, 18)
+                        if let name = app.cast.deviceName {
+                            Label("Playing on \(name)", systemImage: "tv").font(.caption.weight(.semibold)).foregroundStyle(soft).padding(.top, 6)
+                        }
+                    }
+                    .frame(maxWidth: 460)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 16)
+            .frame(width: g.size.width, height: g.size.height)
+          } else {
             let coverSide = min(g.size.width - 48, g.size.height * 0.38, 360)
             VStack(spacing: 0) {
                 topBar(l, soft: soft)
@@ -68,6 +109,7 @@ struct PlayerView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, column ? 16 : 4)
             .frame(width: g.size.width, height: g.size.height)
+          }
         }
         .foregroundStyle(.white)
         .background(LinearGradient(colors: [deep.opacity(0.95), deep.opacity(0.75), .black.opacity(0.95)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
@@ -77,7 +119,7 @@ struct PlayerView: View {
         .gesture(DragGesture(minimumDistance: 20).onChanged { v in
             if v.translation.height > 0, v.startLocation.y < 420 { drag = v.translation.height }
         }.onEnded { v in
-            if v.translation.height > 140 { dismiss() }
+            if v.translation.height > 140 { close() }
             withAnimation(.spring) { drag = 0 }
         }, including: column ? .none : .all)
         .overlay { if locked { PocketLock(locked: $locked) } }
@@ -105,7 +147,7 @@ struct PlayerView: View {
     private func topBar(_ l: Player.Loaded, soft: Color) -> some View {
         HStack(spacing: 10) {
             if !column {
-                Button { dismiss() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 40, height: 40) }
+                Button { close() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 40, height: 40) }
                     .buttonStyle(.glass).buttonBorderShape(.circle)
                     .accessibilityLabel("Close player")
             }
@@ -121,7 +163,7 @@ struct PlayerView: View {
                 Divider()
                 if !l.isEpisode {
                     Button {
-                        if !column { dismiss() }
+                        if !column { close() }
                         app.openBook = BookRoute(id: l.id)
                     } label: { Label("Book details", systemImage: "info.circle") }
                 }

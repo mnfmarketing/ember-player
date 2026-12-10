@@ -129,6 +129,8 @@ enum Demo {
         app.settings.upNext = ["demo-1", "demo-4", "demo-3"]
         app.settings.lastBookID = "demo-0"
         app.settings.profileName = "Ben"
+        try? lib.context.save()
+        DemoEbooks.add(app)
         seedPodcast(app)
         try? lib.context.save()
         lib.changed()

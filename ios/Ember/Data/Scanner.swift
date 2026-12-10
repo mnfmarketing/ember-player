@@ -21,6 +21,10 @@ struct Scanner {
         var parts: [Int] = []
         /// Books merged by hand keep the name you gave them.
         var forcedTitle: String?
+        /// The book's ebook, beside the audio.
+        var ebook: URL?
+        /// An ebook on its own (`files` is that one file).
+        var ebookOnly = false
     }
 
     struct Scanned {
@@ -45,6 +49,11 @@ struct Scanner {
         let dirs = kids.filter { $0.isDir }.sorted { Names.naturalLess($0.name, $1.name) }
         let folderCover = Scanner.pickCover(images)
         let rel = relative(dir, root)
+        // Ebooks beside the audio go with it (the same base name first, in the best format).
+        let companions = kids.filter { !$0.isDir && EbookInfo.isCompanion($0.name) }.sorted(by: Scanner.betterEbook)
+        func ebookFor(_ base: String?) -> URL? {
+            (companions.first { base != nil && EbookInfo.baseName($0.name) == base } ?? companions.first)?.url
+        }
 
         if audio.isEmpty, dirs.count >= 2, dirs.allSatisfy({ Names.isDiscName($0.name) }) {
             let discs = dirs.map { ($0, list($0.url)) }
@@ -53,7 +62,7 @@ struct Scanner {
                 let parts = discs.map { _, k in k.filter { !$0.isDir && Scanner.audioExt.contains($0.ext) }.sorted { Names.naturalLess($0.name, $1.name) } }
                 let discCover = discs.lazy.compactMap { _, k in Scanner.pickCover(k.filter { Scanner.imageExt.contains($0.ext) }) }.first
                 out.append(Found(key: rel, files: parts.flatMap { $0.map(\.url) }, fallbackTitle: dir.lastPathComponent,
-                                 cover: (folderCover ?? discCover)?.url, pdf: pdfs.first?.url, parts: parts.map(\.count)))
+                                 cover: (folderCover ?? discCover)?.url, pdf: pdfs.first?.url, parts: parts.map(\.count), ebook: ebookFor(nil)))
                 return
             }
         }
@@ -66,10 +75,21 @@ struct Scanner {
                     let base = f.base.lowercased()
                     let cover = images.first { $0.base.lowercased() == base } ?? (audio.count == 1 ? folderCover : nil)
                     let pdf = pdfs.first { $0.base.lowercased() == base } ?? (audio.count == 1 ? pdfs.first : nil)
-                    out.append(Found(key: relative(f.url, root), files: [f.url], fallbackTitle: f.base, cover: cover?.url, pdf: pdf?.url))
+                    let ebook = companions.first { EbookInfo.baseName($0.name) == base }?.url ?? (audio.count == 1 ? companions.first?.url : nil)
+                    out.append(Found(key: relative(f.url, root), files: [f.url], fallbackTitle: f.base, cover: cover?.url, pdf: pdf?.url, ebook: ebook))
                 }
             } else {
-                out.append(Found(key: rel, files: audio.map(\.url), fallbackTitle: dir.lastPathComponent, cover: folderCover?.url, pdf: pdfs.first?.url))
+                out.append(Found(key: rel, files: audio.map(\.url), fallbackTitle: dir.lastPathComponent, cover: folderCover?.url, pdf: pdfs.first?.url, ebook: ebookFor(nil)))
+            }
+        } else if !EbookInfo.isExtrasFolder(dir.lastPathComponent) {
+            // No audio here: each ebook is a book of its own (one per title, in the best format there is).
+            let ebooks = kids.filter { !$0.isDir && EbookInfo.isEbook($0.name, size: $0.size) }
+            let groups = Dictionary(grouping: ebooks) { EbookInfo.baseName($0.name) }
+            for (base, group) in groups.sorted(by: { Names.naturalLess($0.key, $1.key) }) {
+                guard let best = group.sorted(by: Scanner.betterEbook).first else { continue }
+                let onlyTitle = ebooks.count == 1 || (dirs.isEmpty && groups.count == 1)
+                let cover = images.first { $0.base.lowercased() == base } ?? (onlyTitle ? folderCover : nil)
+                out.append(Found(key: relative(best.url, root), files: [best.url], fallbackTitle: EbookInfo.fileTitle(best.name), cover: cover?.url, ebookOnly: true))
             }
         }
         for d in dirs { walk(d.url, root: root, depth: depth + 1, into: &out) }
@@ -90,6 +110,11 @@ struct Scanner {
             }
         }
         let folderCover = cover(images)
+        func betterFile(_ a: DriveFiles.File, _ b: DriveFiles.File) -> Bool {
+            let ra = EbookInfo.rank(a.name), rb = EbookInfo.rank(b.name)
+            return ra != rb ? ra < rb : Names.naturalLess(a.name, b.name)
+        }
+        let companions = kids.filter { !$0.isFolder && EbookInfo.isCompanion($0.name) }.sorted(by: betterFile)
         if audio.isEmpty, dirs.count >= 2, dirs.allSatisfy({ Names.isDiscName($0.name) }) {
             var discs: [[DriveFiles.File]] = []
             for d in dirs { discs.append(try await drive.list(d.id)) }
@@ -97,7 +122,7 @@ struct Scanner {
                 let parts = discs.map { $0.filter(\.isAudio).sorted { Names.naturalLess($0.name, $1.name) } }
                 let c = folderCover ?? discs.lazy.compactMap { cover($0.filter(\.isImage)) }.first
                 out.append(Found(key: folderID, files: parts.flatMap { $0.map(DriveFiles.streamURL) }, fallbackTitle: name,
-                                 cover: c.map(DriveFiles.streamURL), parts: parts.map(\.count)))
+                                 cover: c.map(DriveFiles.streamURL), parts: parts.map(\.count), ebook: companions.first.map(DriveFiles.streamURL)))
                 return
             }
         }
@@ -107,26 +132,45 @@ struct Scanner {
             if loose {
                 for f in audio {
                     let c = images.first { $0.base.lowercased() == f.base.lowercased() } ?? (audio.count == 1 ? folderCover : nil)
-                    out.append(Found(key: f.id, files: [DriveFiles.streamURL(f)], fallbackTitle: f.base, cover: c.map(DriveFiles.streamURL)))
+                    let e = companions.first { EbookInfo.baseName($0.name) == f.base.lowercased() } ?? (audio.count == 1 ? companions.first : nil)
+                    out.append(Found(key: f.id, files: [DriveFiles.streamURL(f)], fallbackTitle: f.base, cover: c.map(DriveFiles.streamURL), ebook: e.map(DriveFiles.streamURL)))
                 }
             } else {
-                out.append(Found(key: folderID, files: audio.map(DriveFiles.streamURL), fallbackTitle: name, cover: folderCover.map(DriveFiles.streamURL)))
+                out.append(Found(key: folderID, files: audio.map(DriveFiles.streamURL), fallbackTitle: name, cover: folderCover.map(DriveFiles.streamURL),
+                                 ebook: companions.first.map(DriveFiles.streamURL)))
+            }
+        } else if !EbookInfo.isExtrasFolder(name) {
+            // No audio here: each ebook is a book of its own.
+            let ebooks = kids.filter { !$0.isFolder && EbookInfo.isEbook($0.name, size: $0.size) }
+            let groups = Dictionary(grouping: ebooks) { EbookInfo.baseName($0.name) }
+            for (base, group) in groups.sorted(by: { Names.naturalLess($0.key, $1.key) }) {
+                guard let best = group.sorted(by: betterFile).first else { continue }
+                let onlyTitle = ebooks.count == 1 || (dirs.isEmpty && groups.count == 1)
+                let c = images.first { $0.base.lowercased() == base } ?? (onlyTitle ? folderCover : nil)
+                out.append(Found(key: best.id, files: [DriveFiles.streamURL(best)], fallbackTitle: EbookInfo.fileTitle(best.name),
+                                 cover: c.map(DriveFiles.streamURL), ebookOnly: true))
             }
         }
         for d in dirs { try await walkDrive(drive, folderID: d.id, name: d.name, depth: depth + 1, into: &out) }
+    }
+
+    static func betterEbook(_ a: Entry, _ b: Entry) -> Bool {
+        let ra = EbookInfo.rank(a.name), rb = EbookInfo.rank(b.name)
+        return ra != rb ? ra < rb : Names.naturalLess(a.name, b.name)
     }
 
     struct Entry {
         var url: URL
         var name: String
         var isDir: Bool
+        var size: Int64 = -1
         var ext: String { (name as NSString).pathExtension.lowercased() }
         var base: String { (name as NSString).deletingPathExtension }
     }
 
     private mutating func list(_ dir: URL) -> [Entry] {
         let fm = FileManager.default
-        guard let urls = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey], options: []) else { return [] }
+        guard let urls = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey], options: []) else { return [] }
         var out: [Entry] = []
         for u in urls {
             var name = u.lastPathComponent
@@ -134,15 +178,15 @@ struct Scanner {
             if name.hasPrefix("."), name.hasSuffix(".icloud") {
                 name = String(name.dropFirst().dropLast(".icloud".count))
                 let real = u.deletingLastPathComponent().appendingPathComponent(name)
-                if Scanner.audioExt.contains((name as NSString).pathExtension.lowercased()) {
+                if Scanner.audioExt.contains((name as NSString).pathExtension.lowercased()) || EbookInfo.ext.contains(EbookInfo.extOf(name)) {
                     try? fm.startDownloadingUbiquitousItem(at: real)
                     waiting.append(real)
                 }
                 continue
             }
             if name.hasPrefix(".") { continue }
-            let isDir = (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-            out.append(Entry(url: u, name: name, isDir: isDir == true))
+            let values = try? u.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
+            out.append(Entry(url: u, name: name, isDir: values?.isDirectory == true, size: Int64(values?.fileSize ?? -1)))
         }
         return out
     }

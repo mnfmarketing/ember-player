@@ -40,6 +40,16 @@ final class Book {
     var chaptersEdited: Bool = false
     /// The companion PDF: "lib:<path in the library folder>", "drive:<id>/<name>" or "file:<name in Ember's PDFs>".
     var pdf: String?
+    /// "ebook" for a book that's only an ebook (no audio); "" for an audiobook.
+    var kind: String = ""
+    /// The book's ebook: "lib:<path in the library folder>", "drive:<id>/<name>" or "file:<name in Ember's Ebooks>".
+    var ebook: String?
+    /// You took the ebook off by hand (a rescan won't add it back).
+    var ebookRemoved: Bool = false
+    /// Where you are in the ebook: the reader's place in the text, how far through, and when you last read.
+    var readCfi: String = ""
+    var readFraction: Double = 0
+    var lastReadAt: Int64 = 0
 
     init(id: String, title: String) {
         self.id = id
@@ -53,7 +63,15 @@ final class Book {
     static let statusInProgress = 1
     static let statusFinished = 2
 
+    static let kindEbook = "ebook"
+    /// Books that are only ebooks keep how far through as a position out of this (progress bars work as for audio).
+    static let ebookScale: Int64 = 10_000
+
     var isExternal: Bool { source == Book.sourceExternal }
+    var isEbookOnly: Bool { kind == Book.kindEbook }
+    /// Something to listen to (not an ebook on its own, not a book in another app).
+    var isPlayable: Bool { !isExternal && !isEbookOnly }
+    var hasEbook: Bool { ebook?.isEmpty == false }
     var displayTitle: String { Names.shortTitle(title) }
 
     var progress: Double {
@@ -115,6 +133,35 @@ final class Bookmark {
         self.positionMs = positionMs
         self.note = note
         self.chapterTitle = chapterTitle
+        self.createdAt = createdAt
+    }
+}
+
+/// A highlight or bookmark in a book's ebook (the reader's own format, the same as Android's).
+@Model
+final class EbookNote {
+    var bookID: String
+    /// "highlight" or "bookmark".
+    var kind: String
+    var cfi: String
+    var text: String = ""
+    /// yellow, green, blue, pink or underline.
+    var color: String = ""
+    var note: String = ""
+    var chapter: String = ""
+    var fraction: Double = 0
+    /// Milliseconds since 1970: also what makes a note the same one on every device.
+    var createdAt: Int64
+
+    init(bookID: String, kind: String, cfi: String, text: String = "", color: String = "", note: String = "", chapter: String = "", fraction: Double = 0, createdAt: Int64 = Clock.now) {
+        self.bookID = bookID
+        self.kind = kind
+        self.cfi = cfi
+        self.text = text
+        self.color = color
+        self.note = note
+        self.chapter = chapter
+        self.fraction = fraction
         self.createdAt = createdAt
     }
 }

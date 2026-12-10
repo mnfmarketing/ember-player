@@ -104,18 +104,27 @@ fi
 # Just a few (commit message [few-shots]).
 if [ "${EMBER_SHOTS:-all}" = few ]; then
   xcrun simctl ui "$PHONE" appearance light
-  # Ember-iOS-6: the Fold's Ember-27 to 31 (the player came through in ios-run/41).
-  # The simulator is often slow just after the warm-up: a settling shot first, the book page twice.
+  # Ember-iOS-6: the reader, ebooks in the library, Add an ebook, and the iPad's player bar and slide-up player.
+  # The simulator is often slow just after the warm-up: a settling shot first.
   sleep 20
   shot "$PHONE" "p-f-00-settle" home 10
-  shot "$PHONE" "p-f-01-books-narrators" books 10 -booksView 2 -byNarrator YES
-  shot "$PHONE" "p-f-02-book-page" book 15
-  sleep 15
-  limit 30 xcrun simctl io "$PHONE" screenshot "$OUT/p-f-02b-book-page-30s.png"
-  shot "$PHONE" "p-f-03-books-series" books 12 -booksView 1 -booksFilters ""
-  shot "$PHONE" "p-f-04-settings-playback" settings-playback 10
-  shot "$PHONE" "p-f-05-book-page-again" book 25
-  shot "$PAD" "t-f-01-book-page" book 25
+  shot "$PHONE" "p-f-01-home-keep-reading" home 10
+  shot "$PHONE" "p-f-02-books-ebooks" ebooks 10
+  shot "$PHONE" "p-f-03-ebook-only-page" ebook-book 12
+  shot "$PHONE" "p-f-04-book-with-ebook" book 12
+  shot "$PHONE" "p-f-05-add-ebook" home 12 -EmberSheet addebook
+  shot "$PHONE" "p-f-06-reader-epub" read 20
+  shot "$PHONE" "p-f-07-reader-epub-bars" read 20 -EmberReaderBars YES
+  shot "$PHONE" "p-f-08-reader-fb2" read-fb2 20
+  shot "$PHONE" "p-f-09-reader-pdf" read-pdf 22
+  shot "$PHONE" "p-f-10-reader-cbz" read-cbz 20
+  xcrun simctl ui "$PHONE" appearance dark
+  shot "$PHONE" "p-f-11-reader-dark" read 20
+  shot "$PAD" "t-f-01-home-bar" home 14
+  shot "$PAD" "t-f-02-player-sheet" player 14
+  shot "$PAD" "t-f-03-books-bar" books 12
+  shot "$PAD" "t-f-04-reader-bars" read 22 -EmberReaderBars YES
+  shot "$PAD" "t-f-05-book-page" book 14
   crashes
   xcrun simctl shutdown all > /dev/null 2>&1 < /dev/null || true
   exit 0

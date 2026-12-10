@@ -42,7 +42,14 @@ struct HomeView: View {
                     }
                 }
 
-                let upNext = app.settings.upNext.compactMap { id in books.first { $0.id == id } }
+                // Ebooks you're partway through (including audiobooks whose ebook you've opened).
+                let reading = books.filter { $0.lastReadAt > 0 && !($0.isEbookOnly && $0.status == Book.statusFinished) && $0.readFraction < 0.995 }
+                    .sorted { $0.lastReadAt > $1.lastReadAt }.prefix(10)
+                if !reading.isEmpty {
+                    BookRow(title: "Keep reading", books: Array(reading), numbered: false, reading: true)
+                }
+
+                let upNext = app.settings.upNext.compactMap { id in books.first { $0.id == id && $0.isPlayable } }
                 if !upNext.isEmpty {
                     BookRow(title: "Up Next", books: upNext, numbered: true)
                 }
@@ -61,9 +68,10 @@ struct HomeView: View {
         .navigationDestination(item: Binding(get: { app.selectedTab == .home ? app.openBook : nil }, set: { app.openBook = $0 })) { BookView(bookID: $0.id) }
     }
 
+    /// The top card. A book you've finished (or marked finished) leaves it, unless you start it again.
     private var continueBook: Book? {
-        if let id = player.loaded?.id, let b = books.first(where: { $0.id == id }) { return b }
-        return books.first { $0.status == Book.statusInProgress && !$0.isExternal }
+        if let id = player.loaded?.id, let b = books.first(where: { $0.id == id }), player.isPlaying || b.status != Book.statusFinished { return b }
+        return books.first { $0.status == Book.statusInProgress && $0.isPlayable }
     }
 }
 
@@ -189,9 +197,12 @@ struct GoalCard: View {
 }
 
 private struct BookRow: View {
+    @Environment(AppModel.self) private var app
     let title: String
     let books: [Book]
     let numbered: Bool
+    /// Keep reading: a tap opens the reader, and the line under shows how far you've read.
+    var reading = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -199,20 +210,28 @@ private struct BookRow: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(Array(books.enumerated()), id: \.element.id) { i, b in
-                        NavigationLink(value: BookRoute(id: b.id)) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                CoverView(file: b.coverFile, title: b.displayTitle, color: b.coverColor, corner: 8)
-                                    .frame(width: 120, height: 120)
-                                    .overlay(alignment: .topLeading) {
-                                        if numbered {
-                                            Text("\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(.white)
-                                                .frame(width: 22, height: 22).background(.black.opacity(0.6), in: Circle()).padding(6)
-                                        }
+                        let tile = VStack(alignment: .leading, spacing: 6) {
+                            CoverView(file: b.coverFile, title: b.displayTitle, color: b.coverColor, corner: 8)
+                                .frame(width: 120, height: 120)
+                                .overlay(alignment: .topLeading) {
+                                    if numbered {
+                                        Text("\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(.white)
+                                            .frame(width: 22, height: 22).background(.black.opacity(0.6), in: Circle()).padding(6)
                                     }
-                                Text(b.displayTitle).font(.footnote.weight(.semibold)).lineLimit(1).foregroundStyle(.primary)
-                                Text(Fmt.duration(b.durationMs)).font(.caption).foregroundStyle(.secondary)
+                                }
+                                .overlay(alignment: .topTrailing) { if b.isEbookOnly { EbookBadge().padding(6) } }
+                            if reading { ProgressLine(value: b.readFraction, tint: .accentColor) }
+                            Text(b.displayTitle).font(.footnote.weight(.semibold)).lineLimit(1).foregroundStyle(.primary)
+                            Text(reading ? "\(Int(b.readFraction * 100))% read" : (b.isEbookOnly ? "Ebook" : Fmt.duration(b.durationMs)))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        .frame(width: 120)
+                        Group {
+                            if reading {
+                                Button { app.reading = ReadRoute(id: b.id) } label: { tile }
+                            } else {
+                                NavigationLink(value: BookRoute(id: b.id)) { tile }
                             }
-                            .frame(width: 120)
                         }
                         .buttonStyle(.plain)
                         .bookMenu(b)

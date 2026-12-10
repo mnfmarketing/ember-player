@@ -24,6 +24,8 @@ struct BookView: View {
     @State private var detailsOpen = false
     @State private var finishOpen = false
     @State private var moreText = false
+    @State private var addingEbook = false
+    @State private var notesOpen = true
 
     init(bookID: String) {
         self.bookID = bookID
@@ -80,12 +82,31 @@ struct BookView: View {
 
                 if b.isExternal {
                     ExternalControls(book: b, deep: deep)
+                } else if b.isEbookOnly {
+                    // A book that's only an ebook: read it.
+                    Button { app.reading = ReadRoute(id: b.id) } label: {
+                        Label(b.status == Book.statusFinished ? "Read again" : (b.lastReadAt > 0 ? "Continue reading" : "Read"), systemImage: "book.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.white)
+                    .foregroundStyle(deep)
+                    VStack(spacing: 6) {
+                        ProgressLine(value: b.status == Book.statusFinished ? 1 : b.readFraction, tint: .white)
+                        HStack {
+                            Text(b.status == Book.statusFinished ? "Finished" : b.lastReadAt > 0 ? "\(Int(b.readFraction * 100))% read" : "Not started")
+                            Spacer()
+                            Text(app.library.ebookExt(b).uppercased())
+                        }
+                        .font(.caption).foregroundStyle(soft)
+                    }
                 } else {
                 HStack(spacing: 10) {
                     Button {
                         let was = playing && player.isPlaying
                         if playing { player.toggle() } else { player.playBook(b.id) }
-                        if !was, UIDevice.current.userInterfaceIdiom == .phone { app.playerOpen = true }
+                        if !was { app.playerOpen = true }
                     } label: {
                         Label(resumeLabel(b, playing: playing, chapter: chapters.indices.contains(current) ? chapters[current].title : nil),
                               systemImage: playing && player.isPlaying ? "pause.fill" : "play.fill")
@@ -107,7 +128,7 @@ struct BookView: View {
                 }
                 }
 
-                if !b.isExternal {
+                if b.isPlayable {
                     // How far along, and the chapter you're in.
                     VStack(spacing: 6) {
                         ProgressLine(value: b.durationMs > 0 ? Double(pos) / Double(b.durationMs) : 0, tint: .white)
@@ -135,7 +156,13 @@ struct BookView: View {
                 }
 
                 // Four quick ones, like the player's bottom row.
+                if !b.isEbookOnly {
                 HStack(spacing: 0) {
+                    if b.hasEbook {
+                        QuickAction(title: "Read", icon: "book") { app.reading = ReadRoute(id: b.id) }
+                    } else if b.isPlayable {
+                        QuickAction(title: "Add ebook", icon: "book.badge.plus") { addingEbook = true }
+                    }
                     QuickAction(title: "Listening log", icon: "clock.arrow.circlepath") { showLog = true }
                     if b.pdf != nil { QuickAction(title: "PDF", icon: "doc.richtext") { readingPDF = true } }
                     QuickAction(title: "Bookmarks", icon: "bookmark") { showMarks = true }
@@ -145,6 +172,7 @@ struct BookView: View {
                 .padding(.vertical, 6)
                 .overlay(alignment: .top) { Divider().overlay(.white.opacity(0.2)) }
                 .overlay(alignment: .bottom) { Divider().overlay(.white.opacity(0.2)) }
+                }
 
                 HStack {
                     Text("Your rating").font(.subheadline).foregroundStyle(soft)
@@ -177,6 +205,38 @@ struct BookView: View {
                         if !moreText, b.desc.count > 220 { Button("More") { moreText = true }.font(.subheadline.weight(.semibold)).foregroundStyle(.white) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                // Your highlights and bookmarks in the ebook: tap one to open the reader there.
+                let notes = app.library.ebookNotes(b.id)
+                if !notes.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        SectionToggle(title: "Highlights & notes", extra: "\(notes.count)", open: $notesOpen)
+                        if notesOpen {
+                            VStack(spacing: 0) {
+                                ForEach(Array(notes.enumerated()), id: \.element.createdAt) { i, n in
+                                    Button { app.reading = ReadRoute(id: b.id, at: n.cfi) } label: {
+                                        HStack(alignment: .top, spacing: 10) {
+                                            RoundedRectangle(cornerRadius: 2).fill(EbookNoteColors.color(n)).frame(width: 4)
+                                            VStack(alignment: .leading, spacing: 3) {
+                                                Text(n.kind == "bookmark" ? "Bookmark" + (n.chapter.isEmpty ? "" : " · \(n.chapter)") : "“\(n.text)”")
+                                                    .font(.subheadline).lineLimit(4).multilineTextAlignment(.leading)
+                                                if !n.note.isEmpty { Text(n.note).font(.caption).foregroundStyle(.secondary).lineLimit(3) }
+                                                Text((n.chapter.isEmpty || n.kind == "bookmark" ? "" : n.chapter + " · ") + "\(Int(n.fraction * 100))%")
+                                                    .font(.caption2).foregroundStyle(.secondary)
+                                            }
+                                            Spacer(minLength: 0)
+                                        }
+                                        .padding(.horizontal, 16).padding(.vertical, 12)
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    if i < notes.count - 1 { Divider().padding(.leading, 30) }
+                                }
+                            }
+                            .background(Color(.secondarySystemBackground).opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        }
+                    }
                 }
 
                 if !chapters.isEmpty {
@@ -222,7 +282,9 @@ struct BookView: View {
                 if detailsOpen {
                     let listened = app.library.listenedMs(b.id, playingHere: playing && player.isPlaying)
                     VStack(spacing: 8) {
-                        if !b.isExternal {
+                        if b.isEbookOnly {
+                            Detail(label: "Format", value: app.library.ebookExt(b).uppercased())
+                        } else if !b.isExternal {
                             Detail(label: "Length", value: Fmt.duration(b.durationMs))
                             if listened >= 60_000 { Detail(label: "Time listened", value: Fmt.duration(listened)) }
                         }
@@ -259,7 +321,13 @@ struct BookView: View {
                     Button { app.library.resetProgress(b.id) } label: { Label("Start over", systemImage: "backward.end") }
                     Divider()
                     Button { editing = true } label: { Label("Edit details", systemImage: "pencil") }
-                    if !b.isExternal {
+                    if b.isPlayable {
+                        Button { addingEbook = true } label: { Label(b.hasEbook ? "Change the ebook" : "Add the ebook", systemImage: "book.badge.plus") }
+                        if b.hasEbook {
+                            Button { app.library.removeEbook(b.id) } label: { Label("Remove the ebook", systemImage: "book.closed") }
+                        }
+                    }
+                    if b.isPlayable {
                         Button { editingChapters = true } label: { Label("Edit chapters", systemImage: "list.number") }
                         Button { lookupChapters = true } label: { Label("Get chapter names", systemImage: "text.magnifyingglass") }
                         Button { showSound = true } label: { Label("Sound", systemImage: "slider.horizontal.3") }
@@ -292,6 +360,7 @@ struct BookView: View {
         .navigationDestination(isPresented: $lookupChapters) { ChapterEditorView(bookID: b.id, startLookup: true).environment(\.colorScheme, scheme) }
         .navigationDestination(isPresented: $readingPDF) { PDFScreen(bookID: b.id).environment(\.colorScheme, scheme) }
         .sheet(isPresented: $merging) { MergeSheet(bookID: b.id).environment(\.colorScheme, scheme) }
+        .ebookAdder(isPresented: $addingEbook, bookID: b.id)
         .confirmationDialog("Split this book into its parts?", isPresented: $confirmSplit, titleVisibility: .visible) {
             Button("Split") { Task { await app.library.split(b.id); dismiss() } }
         } message: {
@@ -478,5 +547,19 @@ private struct Detail: View {
             Text(value)
         }
         .font(.subheadline)
+    }
+}
+
+/// The reader's highlight colors, for lists of your notes.
+enum EbookNoteColors {
+    static func color(_ n: EbookNote) -> Color {
+        switch n.kind == "bookmark" ? "bookmark" : n.color {
+        case "green": return Color(hex: 0x7CD17C)
+        case "blue": return Color(hex: 0x6FB4F0)
+        case "pink": return Color(hex: 0xF08AB4)
+        case "underline": return Color(hex: 0xE87A2E)
+        case "bookmark": return .secondary
+        default: return Color(hex: 0xF5D34A)
+        }
     }
 }

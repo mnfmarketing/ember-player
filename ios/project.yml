@@ -29,6 +29,10 @@ targets:
     sources:
       - path: Ember
       - path: Shared
+      # The ebook reader (the same one the Fold and the web version use), copied into the app as a folder.
+      - path: ../reader
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: GoogleCast
         product: GoogleCastDynamic

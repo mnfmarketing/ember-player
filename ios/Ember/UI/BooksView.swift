@@ -5,13 +5,14 @@ import UniformTypeIdentifiers
 struct BooksView: View {
     @Environment(AppModel.self) private var app
     @Query(sort: [SortDescriptor(\Book.addedAt, order: .reverse)]) private var books: [Book]
-    /// Chips that are on, comma-separated tags (1 listening, 2 not started, 3 finished); "" = All.
+    /// Chips that are on, comma-separated tags (1 listening, 2 not started, 3 finished, 4 ebooks); "" = All.
     @AppStorage("booksFilters") private var filters = ""
     @AppStorage("booksSort") private var sort = "recent"
     /// 0 All, 1 Series, 2 Authors (or narrators).
     @AppStorage("booksView") private var view = 0
     @State private var picking = false
     @State private var addingExternal = false
+    @State private var addingEbook = false
     @Environment(\.horizontalSizeClass) private var hSize
 
     var body: some View {
@@ -93,6 +94,7 @@ struct BooksView: View {
                 Button { app.openDownloads = true } label: { DownloadIcon() }
                 Menu {
                     Button { picking = true } label: { Label("Add a folder", systemImage: "folder.badge.plus") }
+                    Button { addingEbook = true } label: { Label("Add an ebook", systemImage: "book.badge.plus") }
                     Button { addingExternal = true } label: { Label("Add from Audible, Libby or Spotify", systemImage: "arrow.up.forward.app") }
                 } label: { Image(systemName: "plus") }
                 .accessibilityLabel("Add books")
@@ -104,6 +106,8 @@ struct BooksView: View {
             if case .success(let url) = result { Task { await app.library.addFolder(url) } }
         }
         .sheet(isPresented: $addingExternal) { AddExternalView() }
+        // (Its own view: two file pickers on one view would stop one of them working.)
+        .background { Color.clear.ebookAdder(isPresented: $addingEbook) }
         .navigationDestination(for: BookRoute.self) { BookView(bookID: $0.id) }
         .navigationDestination(for: CollectionRoute.self) { CollectionView(route: $0) }
         .navigationDestination(item: Binding(get: { app.selectedTab == .books ? app.openBook : nil }, set: { app.openBook = $0 })) { BookView(bookID: $0.id) }
@@ -111,10 +115,10 @@ struct BooksView: View {
     }
 
     static let chips: [(tag: Int, label: String)] = [
-        (0, "All"), (1, "Listening"), (2, "Not started"), (3, "Finished"),
+        (0, "All"), (1, "Listening"), (2, "Not started"), (3, "Finished"), (4, "Ebooks"),
     ]
 
-    private var picked: Set<Int> { Set(filters.split(separator: ",").compactMap { Int($0) }.filter { (1...3).contains($0) }) }
+    private var picked: Set<Int> { Set(filters.split(separator: ",").compactMap { Int($0) }.filter { (1...4).contains($0) }) }
 
     private func toggle(_ tag: Int) {
         var next = picked
@@ -129,7 +133,9 @@ struct BooksView: View {
         if on.contains(1) { statuses.insert(Book.statusInProgress) }
         if on.contains(2) { statuses.insert(Book.statusNew) }
         if on.contains(3) { statuses.insert(Book.statusFinished) }
-        return statuses.isEmpty ? books : books.filter { statuses.contains($0.status) }
+        let list = statuses.isEmpty ? books : books.filter { statuses.contains($0.status) }
+        // Ebooks: books that are only ebooks, and audiobooks that have their ebook.
+        return on.contains(4) ? list.filter { $0.isEbookOnly || $0.hasEbook } : list
     }
 
     /// Each series with a book that matches the chips, as a stack (counts are for the whole series).
@@ -222,6 +228,7 @@ struct BookTile: View {
         VStack(alignment: .leading, spacing: 4) {
             CoverView(file: book.coverFile, title: book.displayTitle, color: book.coverColor)
                 .shadow(color: .black.opacity(0.18), radius: 10, y: 5)
+                .overlay(alignment: .topTrailing) { if book.isEbookOnly { EbookBadge().padding(8) } }
                 .overlay(alignment: .bottomTrailing) {
                     if book.status == Book.statusFinished {
                         Image(systemName: "checkmark").font(.caption.weight(.bold))
@@ -240,10 +247,10 @@ struct BookTile: View {
     }
 
     private var detail: String {
-        let who = book.author.isEmpty ? Fmt.duration(book.durationMs) : book.author
+        let who = book.author.isEmpty ? (book.isEbookOnly ? "Ebook" : Fmt.duration(book.durationMs)) : book.author
         switch book.status {
         case Book.statusFinished: return "\(who) · Finished"
-        case Book.statusInProgress: return "\(who) · \(Int(book.progress * 100))%"
+        case Book.statusInProgress: return "\(who) · \(Int(book.progress * 100))%\(book.isEbookOnly ? " read" : "")"
         default: return "\(who) · New"
         }
     }
@@ -256,10 +263,20 @@ struct BookMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         content.contextMenu {
-            Button { app.player.playBook(book.id) } label: {
-                Label(book.status == Book.statusInProgress ? "Resume" : "Play", systemImage: "play.fill")
+            if book.isEbookOnly {
+                Button { app.reading = ReadRoute(id: book.id) } label: {
+                    Label(book.status == Book.statusInProgress ? "Continue reading" : "Read", systemImage: "book.fill")
+                }
+            } else {
+                Button { app.player.playBook(book.id) } label: {
+                    Label(book.status == Book.statusInProgress ? "Resume" : "Play", systemImage: "play.fill")
+                }
+                if book.hasEbook {
+                    Button { app.reading = ReadRoute(id: book.id) } label: { Label("Read", systemImage: "book") }
+                }
             }
-            if app.settings.upNext.contains(book.id) {
+            if !book.isPlayable {
+            } else if app.settings.upNext.contains(book.id) {
                 Button { app.settings.upNext.removeAll { $0 == book.id } } label: { Label("Remove from Up Next", systemImage: "text.badge.minus") }
             } else {
                 Button { app.settings.upNext.append(book.id) } label: { Label("Add to Up Next", systemImage: "text.line.last.and.arrowtriangle.forward") }
@@ -288,4 +305,15 @@ struct BookMenu: ViewModifier {
 
 extension View {
     func bookMenu(_ book: Book) -> some View { modifier(BookMenu(book: book)) }
+}
+
+/// The "Ebook" mark on the cover of a book that's only an ebook.
+struct EbookBadge: View {
+    var body: some View {
+        Label("Ebook", systemImage: "book.pages")
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(.black.opacity(0.62), in: Capsule())
+            .foregroundStyle(.white)
+    }
 }

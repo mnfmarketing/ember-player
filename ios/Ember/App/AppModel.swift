@@ -24,6 +24,8 @@ final class AppModel {
 
     /// What's open: the full player, the profile sheet.
     var playerOpen = false
+    /// The book open in the ebook reader.
+    var reading: ReadRoute?
     var carModeOpen = false
     var profileOpen = false
     var selectedTab: AppTab = .home
@@ -64,7 +66,7 @@ final class AppModel {
 
     init() {
         let schema = Schema([Book.self, Track.self, Chapter.self, Bookmark.self, ListenEvent.self, DayListening.self,
-                             Shelf.self, LibraryFolder.self, Podcast.self, Episode.self, QueueItem.self, Clip.self, BookMerge.self])
+                             Shelf.self, LibraryFolder.self, Podcast.self, Episode.self, QueueItem.self, Clip.self, BookMerge.self, EbookNote.self])
         // SwiftData keeps the library in Application Support; make sure the folder is there first.
         try? FileManager.default.createDirectory(at: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0], withIntermediateDirectories: true)
         let config = ModelConfiguration(schema: schema)
@@ -85,6 +87,8 @@ final class AppModel {
         player.podcasts = podcasts
         library.drive = DriveFiles(auth: google)
         sync.player = player
+        // A book that's only an ebook opens in the reader instead of playing.
+        player.onRead = { [weak self] id in self?.reading = ReadRoute(id: id) }
         player.onSyncWorthy = { [weak self] reason in
             guard let self else { return }
             self.sync.request(reason, delay: reason == "playing" ? 1 : 4)

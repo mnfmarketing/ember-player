@@ -213,16 +213,29 @@ final class SyncService {
         var s = Snapshot()
         let me = deviceID
         for b in library.books().sorted(by: { $0.lastPlayedAt > $1.lastPlayedAt }) {
-            guard let bk = SyncKeys.book(title: b.title, author: b.author, external: b.isExternal), s.books[bk] == nil else { continue }
+            guard let bk = SyncKeys.book(title: b.title, author: b.author, external: b.isExternal, ebook: b.isEbookOnly), s.books[bk] == nil else { continue }
             s.books[bk] = b
             s.keyOf[b.id] = bk
             s.owners.insert(bk)
-            s.items["b/\(bk)/pos"] = LocalItem(v: Canon.obj([("p", .int(b.positionMs)), ("lp", .int(b.lastPlayedAt)), ("d", .int(b.durationMs / 1000))]), o: bk, hint: b.lastPlayedAt, hinted: true)
+            if !b.isEbookOnly {
+                s.items["b/\(bk)/pos"] = LocalItem(v: Canon.obj([("p", .int(b.positionMs)), ("lp", .int(b.lastPlayedAt)), ("d", .int(b.durationMs / 1000))]), o: bk, hint: b.lastPlayedAt, hinted: true)
+                s.items["b/\(bk)/speed"] = LocalItem(v: Canon.obj([("v", .int(Int64((b.speed * 100).rounded())))]), o: bk)
+                s.items["b/\(bk)/sound"] = LocalItem(v: Canon.obj([("ce", .bool(b.customEffects)), ("ts", .bool(b.trimSilence)), ("vb", .bool(b.voiceBoost)),
+                                                                   ("si", .int(Int64(b.skipIntroSec))), ("so", .int(Int64(b.skipOutroSec)))]), o: bk)
+            }
             s.items["b/\(bk)/status"] = LocalItem(v: Canon.obj([("s", .int(Int64(b.status))), ("f", .int(b.finishedAt))]), o: bk)
-            s.items["b/\(bk)/speed"] = LocalItem(v: Canon.obj([("v", .int(Int64((b.speed * 100).rounded())))]), o: bk)
             s.items["b/\(bk)/rating"] = LocalItem(v: Canon.obj([("v", .int(Int64(b.rating)))]), o: bk)
-            s.items["b/\(bk)/sound"] = LocalItem(v: Canon.obj([("ce", .bool(b.customEffects)), ("ts", .bool(b.trimSilence)), ("vb", .bool(b.voiceBoost)),
-                                                               ("si", .int(Int64(b.skipIntroSec))), ("so", .int(Int64(b.skipOutroSec)))]), o: bk)
+            // Where you are in the book's ebook (the place in the text, its format, and how far through).
+            if b.lastReadAt > 0 {
+                s.items["b/\(bk)/read"] = LocalItem(v: Canon.obj([("c", .str(b.readCfi)), ("f", .int(Int64((b.readFraction * 10_000).rounded()))),
+                                                                   ("lr", .int(b.lastReadAt)), ("x", .str(library.ebookExt(b)))]),
+                                                    o: bk, hint: b.lastReadAt, hinted: true)
+            }
+        }
+        for n in library.allEbookNotes() {
+            guard let bk = s.keyOf[n.bookID] else { continue }
+            s.items["note/\(n.createdAt)"] = LocalItem(v: Canon.obj([("b", .str(bk)), ("k", .str(n.kind)), ("c", .str(n.cfi)), ("t", .str(n.text)), ("co", .str(n.color)),
+                                                                      ("n", .str(n.note)), ("ch", .str(n.chapter)), ("f", .int(Int64((n.fraction * 10_000).rounded())))]), o: bk)
         }
         for m in library.allBookmarks() {
             guard let bk = s.keyOf[m.bookID] else { continue }
@@ -311,6 +324,8 @@ final class SyncService {
                 applyBook(key, e, v, s)
             } else if key.hasPrefix("mark/") {
                 applyMark(key, v, s)
+            } else if key.hasPrefix("note/") {
+                applyNote(key, v, s)
             } else if key.hasPrefix("clip/") {
                 applyClip(key, v, s)
             } else if key.hasPrefix("shelf/") {
@@ -357,7 +372,8 @@ final class SyncService {
         let parts = key.split(separator: "/").map(String.init)
         guard parts.count == 3, let b = s.books[parts[1]] else { return }
         switch parts[2] {
-        case "pos": applyPlace(key, b, v, e)
+        case "pos": if !b.isEbookOnly { applyPlace(key, b, v, e) }
+        case "read": applyRead(b, v)
         case "status":
             b.status = Int(int64(v["s"]))
             b.finishedAt = int64(v["f"])
@@ -390,6 +406,38 @@ final class SyncService {
         if prompt?.key == key { prompt = nil }
         b.positionMs = target
         b.lastPlayedAt = lp
+    }
+
+    /// Another device's place in the ebook. The place in the text only works in the same kind of file
+    /// (an EPUB here and a MOBI there count pages differently), so otherwise just how far through.
+    private func applyRead(_ b: Book, _ v: [String: Any]) {
+        let fraction = min(max(Double(int64(v["f"])) / 10_000, 0), 1)
+        b.readCfi = (v["x"] as? String) == library.ebookExt(b) ? ((v["c"] as? String) ?? "") : ""
+        b.readFraction = fraction
+        b.lastReadAt = int64(v["lr"])
+        if b.isEbookOnly { b.positionMs = Int64(fraction * Double(Book.ebookScale)) }
+    }
+
+    private func applyNote(_ key: String, _ v: [String: Any]?, _ s: Snapshot) {
+        guard let created = Int64(key.dropFirst(5)) else { return }
+        let existing = (try? library.context.fetch(FetchDescriptor<EbookNote>(predicate: #Predicate { $0.createdAt == created }))) ?? []
+        guard let v else {
+            for n in existing { library.context.delete(n) }
+            return
+        }
+        guard let book = s.books[(v["b"] as? String) ?? ""] else { return }
+        let n = existing.first { $0.bookID == book.id } ?? {
+            let nn = EbookNote(bookID: book.id, kind: "highlight", cfi: "", createdAt: created)
+            library.context.insert(nn)
+            return nn
+        }()
+        n.kind = (v["k"] as? String) ?? "highlight"
+        n.cfi = (v["c"] as? String) ?? ""
+        n.text = (v["t"] as? String) ?? ""
+        n.color = (v["co"] as? String) ?? ""
+        n.note = (v["n"] as? String) ?? ""
+        n.chapter = (v["ch"] as? String) ?? ""
+        n.fraction = Double(int64(v["f"])) / 10_000
     }
 
     private func applyMark(_ key: String, _ v: [String: Any]?, _ s: Snapshot) {

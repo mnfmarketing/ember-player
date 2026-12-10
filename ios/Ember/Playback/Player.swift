@@ -44,6 +44,8 @@ final class Player {
     var finished: String?
 
     let sleep = SleepTimer()
+    /// Opens a book that's only an ebook in the reader (set by the app).
+    @ObservationIgnored var onRead: ((String) -> Void)?
     let sound = SoundFX()
     let flip = FlipDetector()
     private let av = AVPlayer()
@@ -124,6 +126,10 @@ final class Player {
             return
         }
         guard let b = library.book(id), !b.isExternal else { return }
+        if b.isEbookOnly {
+            onRead?(id)
+            return
+        }
         let tracks = library.tracks(id)
         guard !tracks.isEmpty else { return }
         saveProgress()
@@ -636,7 +642,7 @@ final class Player {
         let series = book.series.trimmingCharacters(in: .whitespaces)
         guard !series.isEmpty else { return nil }
         let same = library.books().filter {
-            $0.id != book.id && !$0.isExternal && $0.series.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(series) == .orderedSame && $0.status != Book.statusFinished
+            $0.id != book.id && $0.isPlayable && $0.series.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(series) == .orderedSame && $0.status != Book.statusFinished
         }
         if let idx = book.seriesIndex {
             return same.filter { ($0.seriesIndex ?? -1) > idx }.min { ($0.seriesIndex ?? 0) < ($1.seriesIndex ?? 0) }

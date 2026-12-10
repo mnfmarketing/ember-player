@@ -1,0 +1,5 @@
+foliate-js 78914aef4466eb960965702401634c2cb348e9b1
+Patched: paginator.js setStylesImportant skips a missing element (some MOBI sections have no body).
+Patched: paginator.js render and #afterScroll skip a section that has no document yet (a resize or scroll during a page change).
+Patched: pdf.js loads the worker through pdf.worker-ember.mjs (fills in newer JavaScript for older engines).
+Replaced: vendor/pdfjs pdf.mjs and pdf.worker.mjs with the legacy build of pdfjs-dist 5.5.207 (works on older web engines).

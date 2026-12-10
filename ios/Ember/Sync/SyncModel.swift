@@ -160,11 +160,12 @@ enum SyncKeys {
         return String(out)
     }
 
-    /// A book's key: its title and author ("x|" in front for books in other apps). Nil without a title.
-    static func book(title: String, author: String, external: Bool) -> String? {
+    /// A book's key: its title and author ("x|" in front for books in other apps, "e|" for books that are
+    /// only ebooks, so an ebook never takes the place of the audiobook of the same title). Nil without a title.
+    static func book(title: String, author: String, external: Bool, ebook: Bool = false) -> String? {
         let t = norm(title)
         if t.isEmpty { return nil }
-        return (external ? "x|" : "") + t + "|" + norm(author)
+        return (external ? "x|" : (ebook ? "e|" : "")) + t + "|" + norm(author)
     }
 
     static func show(_ feedURL: String) -> String { "f|" + feedURL.trimmingCharacters(in: .whitespaces) }
@@ -178,7 +179,7 @@ enum SyncKeys {
     }
 
     static func deletable(_ key: String) -> Bool {
-        key.hasPrefix("mark/") || key.hasPrefix("clip/") || key.hasPrefix("shelf/") || key.hasPrefix("shelfbook/") || key.hasPrefix("show/")
+        key.hasPrefix("mark/") || key.hasPrefix("clip/") || key.hasPrefix("shelf/") || key.hasPrefix("shelfbook/") || key.hasPrefix("show/") || key.hasPrefix("note/")
     }
 }
 

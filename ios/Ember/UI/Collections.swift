@@ -42,7 +42,7 @@ enum Collections {
 
     /// For each series you've finished a book in and aren't in the middle of: the next one to start.
     static func nextUp(_ all: [Book]) -> [Book] {
-        Dictionary(grouping: all.filter { !$0.series.trimmingCharacters(in: .whitespaces).isEmpty && !$0.isExternal }) { seriesKey($0.series) }
+        Dictionary(grouping: all.filter { !$0.series.trimmingCharacters(in: .whitespaces).isEmpty && $0.isPlayable }) { seriesKey($0.series) }
             .values
             .compactMap { g -> (Book, Int64)? in
                 guard !g.contains(where: { $0.status == Book.statusInProgress }) else { return nil }

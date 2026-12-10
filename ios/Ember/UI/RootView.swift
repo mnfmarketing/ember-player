@@ -30,13 +30,18 @@ struct RootView: View {
         .tabViewStyle(.sidebarAdaptable)
         .tabBarMinimizeBehavior(.onScrollDown)
         .miniPlayer(!wide && app.player.loaded != nil)
-        // iPad: the player stays open beside the library, like the Fold unfolded.
-        .inspector(isPresented: .constant(wide && app.player.loaded != nil)) {
-            PlayerView(column: true)
-                .inspectorColumnWidth(min: 320, ideal: 360, max: 520)
+        // iPad: the player is a bar along the bottom (screens end above it), as in Apple Music.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if wide, app.player.loaded != nil {
+                PlayerBar(wide: true) { app.playerOpen = true }
+                    .background(.bar)
+                    .overlay(alignment: .top) { Divider() }
+            }
         }
-        .fullScreenCover(isPresented: $app.playerOpen) { PlayerView() }
+        .fullScreenCover(isPresented: Binding(get: { app.playerOpen && !wide }, set: { app.playerOpen = $0 })) { PlayerView() }
         .background { Color.clear.fullScreenCover(isPresented: $app.carModeOpen) { CarModeView() } }
+        // The ebook reader takes the whole screen.
+        .background { Color.clear.fullScreenCover(item: $app.reading) { r in ReaderScreen(route: r) } }
         .sheet(item: Binding(get: { app.settings.rateOnFinish ? app.player.finished.map(FinishedItem.init) : nil },
                              set: { if $0 == nil { app.player.finished = nil } })) { f in
             FinishedSheet(bookID: f.id).presentationDetents([.height(520), .large])
@@ -74,6 +79,8 @@ struct RootView: View {
             TestSheet(name: s.id)
         }
         .tint(Theme.accent(settings: app.settings, bookColor: app.player.loaded?.color, dark: scheme == .dark))
+        // iPad: tapping the bar slides the player up from the bottom.
+        .playerSheet(open: Binding(get: { app.playerOpen && wide && app.player.loaded != nil }, set: { app.playerOpen = $0 }))
         .task(id: app.testRoute) { openTestRoute() }
     }
 
@@ -91,12 +98,22 @@ struct RootView: View {
         case "books": app.selectedTab = .books
         case "podcasts": app.selectedTab = .podcasts
         case "search": app.selectedTab = .search
-        case "player": if hSize != .regular { app.playerOpen = true }  // iPad: the player column is already open
+        case "player": app.playerOpen = true
+        case "read": app.reading = ReadRoute(id: app.settings.lastBookID ?? "demo-0")
+        case "read-fb2": app.reading = ReadRoute(id: "demo-ebook-fb2")
+        case "read-pdf": app.reading = ReadRoute(id: "demo-ebook-pdf")
+        case "read-cbz": app.reading = ReadRoute(id: "demo-ebook-cbz")
+        case "ebooks":
+            app.selectedTab = .books
+            UserDefaults.standard.set("4", forKey: "booksFilters")
+        case "ebook-book":
+            app.selectedTab = .home
+            app.openBook = BookRoute(id: "demo-ebook-fb2")
         case "profile": app.profileOpen = true
         case "car": app.carModeOpen = true
         case "widgets": widgets = true
         case "clip":
-            if hSize != .regular { app.playerOpen = true }
+            app.playerOpen = true
             app.testPlayerSheet = "clip"
         case "finished":
             app.selectedTab = .home
@@ -289,6 +306,9 @@ private struct TestSheet: View {
 
     var body: some View {
         let book = app.settings.lastBookID ?? "demo-0"
+        if name == "addebook", let p = testPick() {
+            AddEbookSheet(pick: p) {}
+        } else {
         NavigationStack {
             switch name {
             case "recap": RecapView()
@@ -305,5 +325,14 @@ private struct TestSheet: View {
             default: Text(name)
             }
         }
+        }
+    }
+
+    /// Add an ebook, as if you'd picked the first demo audiobook's EPUB.
+    private func testPick() -> Library.EbookPick? {
+        guard let b = app.library.book("demo-0") else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(b.title).epub")
+        if !FileManager.default.fileExists(atPath: url.path) { try? DemoEbooks.epub(title: b.title, author: b.author).write(to: url) }
+        return app.library.inspectEbook(url)
     }
 }

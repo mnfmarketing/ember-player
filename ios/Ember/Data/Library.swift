@@ -141,6 +141,7 @@ final class Library {
     }
 
     func deleteBook(_ id: String) {
+        let kept = book(id)?.ebook
         if let b = book(id) {
             Covers.remove(b.coverFile)
             context.delete(b)
@@ -149,6 +150,8 @@ final class Library {
         try? context.delete(model: Chapter.self, where: #Predicate { $0.bookID == id })
         try? context.delete(model: Bookmark.self, where: #Predicate { $0.bookID == id })
         try? context.delete(model: ListenEvent.self, where: #Predicate { $0.bookID == id })
+        try? context.delete(model: EbookNote.self, where: #Predicate { $0.bookID == id })
+        if let e = kept, e.hasPrefix("file:") { try? FileManager.default.removeItem(at: Self.ebookDir.appendingPathComponent(String(e.dropFirst(5)))) }
         for s in shelves() where s.books.contains(id) { s.books.removeAll { $0 == id } }
         settings.upNext.removeAll { $0 == id }
         changed()
@@ -225,9 +228,15 @@ final class Library {
         for f in found {
             let id = Ids.nameUUID(folder.id + ":" + f.key)
             keep.insert(id)
+            if f.ebookOnly {
+                await importEbook(id: id, folder: folder, found: f, root: root)
+                continue
+            }
             // (A book read without its length, from a file the system's reader couldn't open, is read again.)
             if let existing = book(id), tracks(id).count == f.files.count, !tracks(id).contains(where: { $0.durationMs <= 0 }) {
                 if existing.pdf == nil, let p = f.pdf { existing.pdf = pdfRef(p, root: root) }
+                // An ebook added to the folder later still shows up (unless you took it off by hand).
+                if existing.ebook == nil, !existing.ebookRemoved, let e = f.ebook { existing.ebook = ebookRef(e, root: root) }
                 await recheckChapters(existing)
                 continue
             }
@@ -283,9 +292,15 @@ final class Library {
         for f in found {
             let id = Ids.nameUUID("drive:" + f.key)
             keep.insert(id)
+            if f.ebookOnly {
+                await importEbook(id: id, folder: folder, found: f, root: nil)
+                changed()
+                continue
+            }
             // (A book read without its length, from a file the system's reader couldn't open, is read again.)
             if let existing = book(id), tracks(id).count == f.files.count, !tracks(id).contains(where: { $0.durationMs <= 0 }) {
                 if existing.pdf == nil, let p = f.pdf { existing.pdf = pdfRef(p, root: nil) }
+                if existing.ebook == nil, !existing.ebookRemoved, let e = f.ebook { existing.ebook = ebookRef(e, root: nil) }
                 await recheckChapters(existing)
                 continue
             }
@@ -359,6 +374,8 @@ final class Library {
         let keepChapters = b.chaptersEdited && b.durationMs == s.durationMs && tracks(id).count == s.tracks.count
         b.durationMs = s.durationMs
         if b.pdf == nil || b.pdf?.hasPrefix("file:") == false, let pdf = found.pdf { b.pdf = pdfRef(pdf, root: root) ?? b.pdf }
+        if b.ebook == nil, !b.ebookRemoved, let e = found.ebook { b.ebook = ebookRef(e, root: root) }
+        b.kind = ""
         if b.coverFile == nil, let art = s.art, let saved = Covers.save(id: id, data: art) {
             b.coverFile = saved.0
             b.coverColor = saved.1

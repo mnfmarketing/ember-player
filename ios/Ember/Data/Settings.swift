@@ -69,6 +69,8 @@ final class Settings {
     // From the Fold's Ember-28 to 31.
     /// The player's middle label shows percent complete instead of time left.
     var showPercent: Bool { didSet { d.set(showPercent, forKey: "showPercent") } }
+    /// The ebook reader's text and page settings (its own JSON, kept for every book).
+    var readerPrefs: String { didSet { d.set(readerPrefs, forKey: "readerPrefs") } }
     /// When other apps play sound: 0 pause, 1 lower Ember's volume, 2 keep playing together.
     var otherAudio: Int { didSet { d.set(otherAudio, forKey: "otherAudio"); Task { @MainActor in Player.shared?.activateSession() } } }
     /// A book counts as finished this close to the end (seconds; 0 = only at the very end).
@@ -92,6 +94,7 @@ final class Settings {
         lastBookID = d.string(forKey: "lastBookID")
         bookTimeLeft = bool("bookTimeLeft", false)
         showPercent = bool("showPercent", false)
+        readerPrefs = d.string(forKey: "readerPrefs") ?? ""
         otherAudio = int("otherAudio", 1)
         finishWithinSec = int("finishWithinSec", 120)
         levelLoudness = bool("levelLoudness", false)
