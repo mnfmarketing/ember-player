@@ -1,0 +1,1 @@
+Ember/UI/ReaderView.swift:137:16: error: invalid redeclaration of 'ShareSheet'
